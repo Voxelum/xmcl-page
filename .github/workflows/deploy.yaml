@@ -15,6 +15,8 @@ on:
       - vite.config.ts
       - staticwebapp.config.json
       - scripts/build.ts
+      - scripts/theme_catalog.py
+      - theme-catalog/**
       - wrangler.jsonc
       - package.json
       - pnpm-lock.yaml
@@ -58,6 +60,13 @@ jobs:
           VITE_SHARED_HOSTING_API_BASE: ${{ github.ref_name == 'staging' && 'https://api-staging.xmcl.app' || 'https://api.xmcl.app' }}
           VITE_ADMIN_API_BASE: ${{ github.ref_name == 'staging' && 'https://api-staging.xmcl.app' || 'https://api.xmcl.app' }}
           VITE_DISABLE_APPEARANCE: ${{ github.ref_name == 'staging' && 'true' || 'false' }}
+      - uses: actions/setup-python@v5
+        if: github.ref == 'refs/heads/master'
+        with:
+          python-version: '3.12'
+      - name: Generate the published theme registry and assets
+        if: github.ref == 'refs/heads/master'
+        run: python -B scripts/theme_catalog.py --output .vitepress/dist
       - name: Deploy Azure
         if: github.ref_name == 'master'
         id: builddeploy

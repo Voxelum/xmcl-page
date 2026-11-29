@@ -93,6 +93,8 @@ export function loadTheme(location: string, locale: string) {
     ]
     nav.splice(1, 0, { text: localeMessages.features?.label || 'Features', link: `/${locale}/features/`, activeMatch: `/${locale}/features/(.+)?` })
 
+    nav.push({ text: locale === 'zh' ? '社区主题' : 'Community Themes', link: '/themes' })
+
     const guideSection = loadSidebarSection(location, locale, 'guide')
     const protocolSection = loadSidebarSection(location, locale, 'protocol')
     const changelogFiles = getChangelogsFiles(location)

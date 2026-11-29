@@ -1,6 +1,7 @@
 {
   "navigationFallback": {
-    "rewrite": "/en/"
+    "rewrite": "/en/",
+    "exclude": ["/themes.json", "/theme-files/*"]
   },
   "trailingSlash": "auto",
   "routes": [
@@ -13,6 +14,9 @@
       "rewrite": "/api/lookup-auth"
     }
   ],
+  "mimeTypes": {
+    ".xtheme": "application/octet-stream"
+  },
   "platform": {
     "apiRuntime": "node:20"
   }
