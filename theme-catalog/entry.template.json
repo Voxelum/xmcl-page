@@ -1,0 +1,10 @@
+{
+  "id": "your-theme",
+  "version": "1.0.0",
+  "name": "Your theme",
+  "author": "Your name",
+  "description": "Describe the palette.",
+  "license": "Your redistribution license",
+  "tags": ["color"],
+  "withdrawn": false
+}
