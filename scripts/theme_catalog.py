@@ -24,11 +24,11 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def read_file(path, limit):
+def read_file(path, limit=None):
     require(path.is_file() and not path.is_symlink(), f'expected regular file: {path}')
     with path.open('rb') as file:
-        data = file.read(limit + 1)
-    require(len(data) <= limit, f'file too large: {path}')
+        data = file.read() if limit is None else file.read(limit + 1)
+    require(limit is None or len(data) <= limit, f'file too large: {path}')
     return data
 
 
@@ -127,7 +127,7 @@ def build_catalog(entries, output=None):
                 isinstance(tag, str) and len(tag) <= 32 and re.fullmatch(SLUG, tag) for tag in tags
             ) and len(set(tags)) == len(tags), 'invalid tags')
             require(type(meta['withdrawn']) is bool, 'withdrawn must be a boolean')
-            package = read_file(directory / 'theme.xtheme', 32 * 1024)
+            package = read_file(directory / 'theme.xtheme')
             preview = read_file(directory / 'preview.png', 2 * 1024 * 1024)
             package = validate_package(package)
             validate_preview(preview)
