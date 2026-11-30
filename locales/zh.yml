@@ -63,6 +63,13 @@ download-zip: 压缩包
 download-zip-32: 压缩包 (x86)
 download-appx: AppX 安装包
 download-appinstaller: 网络安装包
+download-deskgap: DeskGap EXE（预览版）
+deskgap:
+  badge: 未签名预览版
+  title: 什么是 DeskGap？它与 Electron 版本有何区别？
+  summary: DeskGap 是实验性的轻量级 Windows x64 版本，使用系统内置的 WebView2 代替打包完整 Chromium（Electron）。
+  diffSize: "体积显著缩小（约 20 MB，而 Electron/APPX 约 150 MB），内存占用更低。"
+  diffSigning: "仅限手动安装：未进行 Authenticode 代码签名且未启用自动更新（启动器会主动拒绝未签名的 EXE 自动更新）。如需签名版本与自动更新，请使用网络安装包或 APPX。"
 download-portable: 便携版
 download-dmg: DMG
 download-snap: Snap

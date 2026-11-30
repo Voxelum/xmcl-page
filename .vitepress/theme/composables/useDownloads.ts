@@ -40,6 +40,7 @@ export function useDownloads() {
   const winWeb = computed(() => getUrl(a => a.name.endsWith('.appinstaller')))
   const winZip = computed(() => getUrl(a => a.name.endsWith('win32-x64.zip')))
   const winAppx = computed(() => getUrl(a => a.name.endsWith('.appx')))
+  const winDeskGap = computed(() => getUrl(a => a.name.includes('deskgap') && a.name.endsWith('.exe')))
   const macDmg = computed(() => getUrl(a => a.name.endsWith('.dmg') && a.name.indexOf('arm64') === -1))
   const macDmgArm64 = computed(() => getUrl(a => a.name.endsWith('.dmg') && a.name.indexOf('arm64') !== -1))
   const deb = computed(() => getUrl(a => a.name.endsWith('.deb') && a.name.indexOf('arm64') === -1))
@@ -58,6 +59,7 @@ export function useDownloads() {
     winWeb,
     winZip,
     winAppx,
+    winDeskGap,
     macDmg,
     deb,
     debArm64,

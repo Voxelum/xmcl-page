@@ -35,6 +35,13 @@ download-zip: Zip
 download-zip-32: Zip (32 бита)
 download-appx: AppX Package
 download-appinstaller: App Installer
+download-deskgap: DeskGap EXE (Превью)
+deskgap:
+  badge: Неподписанное превью
+  title: Что такое DeskGap и чем он отличается от Electron?
+  summary: DeskGap — экспериментальная лёгкая сборка для Windows x64, использующая встроенный в Windows движок WebView2 вместо отдельного Chromium (Electron).
+  diffSize: "Значительно меньше размер (~20 МБ против ~150 МБ у Electron/APPX) и ниже потребление ОЗУ."
+  diffSigning: "Только для ручной установки: сборка не подписана Authenticode, а автообновления отключены (лаунчер намеренно отклоняет неподписанные EXE). Для подписанной версии с автообновлениями используйте App Installer или APPX."
 download-portable: Portable
 download-dmg: DMG
 download-snap: Snap
