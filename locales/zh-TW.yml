@@ -63,6 +63,8 @@ download-appx: AppX 安裝包
 download-appinstaller: 應用程式安裝程式
 download-deskgap: DeskGap EXE（預覽版）
 deskgap:
+  infoBtn: 關於 DeskGap
+  close: 關閉
   badge: 未簽署預覽版
   title: 什麼是 DeskGap？與 Electron 版本有何不同？
   summary: DeskGap 是實驗性的輕量級 Windows x64 版本，使用系統內建的 WebView2 取代完整封裝的 Chromium（Electron）。

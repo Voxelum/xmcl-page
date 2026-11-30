@@ -69,6 +69,8 @@ download-appx: AppX Package
 download-appinstaller: App Installer
 download-deskgap: DeskGap EXE (Preview)
 deskgap:
+  infoBtn: About DeskGap
+  close: Close
   badge: Unsigned Preview
   title: What is DeskGap & how does it differ from Electron?
   summary: DeskGap is an experimental lightweight Windows x64 build that uses Windows' built-in WebView2 instead of bundling Chromium (Electron).

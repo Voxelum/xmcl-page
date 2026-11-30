@@ -64,6 +64,8 @@ download-appx: AppX Пакет
 download-appinstaller: App Інсталятор
 download-deskgap: DeskGap EXE (Прев'ю)
 deskgap:
+  infoBtn: Про DeskGap
+  close: Закрити
   badge: Непідписане прев'ю
   title: Що таке DeskGap і чим він відрізняється від Electron?
   summary: DeskGap — це експериментальна легка збірка для Windows x64, яка використовує вбудований у Windows рушій WebView2 замість окремого Chromium (як в Electron).
