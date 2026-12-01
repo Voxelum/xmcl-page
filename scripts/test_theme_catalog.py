@@ -60,13 +60,18 @@ class CatalogTest(unittest.TestCase):
                         license='Test only', tags=['dark'], withdrawn=False)
             (entry / 'entry.json').write_text(json.dumps(meta))
             (entry / 'preview.png').write_bytes(preview())
-            (entry / 'theme.xtheme').write_bytes(package())
+            data = io.BytesIO(package())
+            with zipfile.ZipFile(data, 'a') as archive:
+                archive.comment = b'x' * (40 * 1024)
+            package_bytes = data.getvalue()
+            (entry / 'theme.xtheme').write_bytes(package_bytes)
             dist = root / 'dist'
             dist.mkdir()
             result = build_catalog(entries, dist)
             self.assertEqual(result, json.loads((dist / 'themes.json').read_text()))
             theme, = result['themes']
             data = (dist / theme['packageUrl'].lstrip('/')).read_bytes()
+            self.assertEqual(data, validate_package(package_bytes))
             self.assertEqual(validate_package(data), data)
             self.assertEqual(theme['bytes'], len(data))
             self.assertEqual(theme['sha256'], hashlib.sha256(data).hexdigest())

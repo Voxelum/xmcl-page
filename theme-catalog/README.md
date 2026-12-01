@@ -4,7 +4,7 @@ Open a pull request against `master`. Add one directory per release under `theme
 
 ## Initial publication profile
 
-Only color palettes are supported. The ZIP must contain exactly one root `theme.json` (up to 16 KiB; package up to 32 KiB). It must use `ui: "keystone"`, `version: 1`, empty `assets`, and supported Keystone color keys with `#RRGGBB` or `#RRGGBBAA` values. Optional settings: `dark` (boolean or `"system"`) and `customCssEnabled: false`. Other exporter settings must be omitted for this profile. Custom CSS (even disabled), media, and external references are deferred. The screenshot must be a non-animated PNG (up to 2 MiB and 2560 × 1440).
+Only color palettes are supported. The ZIP must contain exactly one root `theme.json` (up to 16 KiB uncompressed). It must use `ui: "keystone"`, `version: 1`, empty `assets`, and supported Keystone color keys with `#RRGGBB` or `#RRGGBBAA` values. Optional settings: `dark` (boolean or `"system"`) and `customCssEnabled: false`. Other exporter settings must be omitted for this profile. Custom CSS (even disabled), media, and external references are deferred. The screenshot must be a non-animated PNG (up to 2 MiB and 2560 × 1440).
 
 These rules are a publication subset based on launcher source (`603f346e6fe03996b68b3e1df2b76d53fa2dcdac`: `ThemeService`, runtime API `ThemeData`, and Keystone v1 deserializer). They are not a launcher release compatibility matrix. Before merging a real entry, a maintainer must test manual import of the generated package on the intended launcher release in a disposable profile, compare the result to the screenshot, and review licensing and readability. Screenshot validation checks the PNG container and dimensions, not the image's contents or successful decoding.
 
