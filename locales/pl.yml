@@ -9,7 +9,10 @@ intro:
     body: Zapewnia {diskEfficient} sposób zarządzania wszystkimi swoimi {mods}!
     diskEfficient: oszczędzający miejsce na dysku
     mods: modami
-  description: XMCL to nowoczesny launcher Minecraft, który pozwala zarządzać ogromnymi zasobami, takimi jak paczki modów, paczki zasobów, mody, shadery... Posiada również integrację z Minecraft Forge, Fabric, Quilt, CurseForge i Modrinth.
+  description: XMCL to nowoczesny launcher Minecraft, który pozwala zarządzać
+    ogromnymi zasobami, takimi jak paczki modów, paczki zasobów, mody,
+    shadery... Posiada również integrację z Minecraft Forge, Fabric, Quilt,
+    CurseForge i Modrinth.
 label: Polski
 guide: Przewodnik
 protocol: Protokół
@@ -42,44 +45,62 @@ azure-ms-source: Pobierz z Azure Microsoft CDN
 github-source: Pobierz z Github
 auto-source: Automatyczne wykrywanie źródła pobierania
 authSuccess: Udało się!
-authSuccessTitle: Autoryzacja przebiegła pomyślnie. Zostaniesz przekierowany z powrotem do launchera!
-redirectHelperTitle: Jeśli nie zostałeś przekierowany, możesz spróbować kliknąć przycisk Otwórz w aplikacji, aby przekierować ręcznie.
-redirectHelperMessage: Pojawi się okienko pop-up z prośbą o otwarcie launchera. Jeśli nadal nie działa, możesz spróbować przeciągnąć przycisk do okna launchera!
+authSuccessTitle: Autoryzacja przebiegła pomyślnie. Zostaniesz przekierowany z
+  powrotem do launchera!
+redirectHelperTitle: Jeśli nie zostałeś przekierowany, możesz spróbować kliknąć
+  przycisk Otwórz w aplikacji, aby przekierować ręcznie.
+redirectHelperMessage: Pojawi się okienko pop-up z prośbą o otwarcie launchera.
+  Jeśli nadal nie działa, możesz spróbować przeciągnąć przycisk do okna
+  launchera!
 notWork: Nie działa?
 openInAppButton: Otwórz w launcherze
-nothingWork: Jeśli żadna z powyższych metod nie działa, może warto ponownie pobrać najnowszy launcher
+nothingWork: Jeśli żadna z powyższych metod nie działa, może warto ponownie
+  pobrać najnowszy launcher
 gameInstall:
   title:
     body: Koniec z problemami związanymi z {gameInstall}
     gameInstall: Instalacją gry
-  description: XMCL obsługuje instalację czystego Minecraft, Minecraft Forge, Fabric, a nawet Optifine - wszystko w jednym! Możesz je zainstalować w jednym miejscu w launcherze. Obsługuje również linki lustrzane innych firm, takie jak BMCL API. Możesz nawet dostosować własne lustro w launcherze.
+  description: XMCL obsługuje instalację czystego Minecraft, Minecraft Forge,
+    Fabric, a nawet Optifine - wszystko w jednym! Możesz je zainstalować w
+    jednym miejscu w launcherze. Obsługuje również linki lustrzane innych firm,
+    takie jak BMCL API. Możesz nawet dostosować własne lustro w launcherze.
 optimalDisk:
   title:
     body: "{optimal} przestrzeń dyskowa przy {massiveResources}"
     optimal: Optymalna
     massiveResources: masowych zasobach
-  description: XMCL przechowuje wszystkie mody, paczki zasobów, shadery i paczki modów w jednej lokalizacji. Kiedy próbujesz użyć znanego zasobu, użyje twardego dowiązania, aby zainstalować zasób w instancji bez kopiowania. To oznacza, że nigdy więcej nie zobaczysz zduplikowanych kopii w folderze /mods.
+  description: XMCL przechowuje wszystkie mody, paczki zasobów, shadery i paczki
+    modów w jednej lokalizacji. Kiedy próbujesz użyć znanego zasobu, użyje
+    twardego dowiązania, aby zainstalować zasób w instancji bez kopiowania. To
+    oznacza, że nigdy więcej nie zobaczysz zduplikowanych kopii w folderze
+    /mods.
 cleanWorkspace:
   title:
     body: Utrzymuj swój obszar roboczy {clean} dzięki wielu instancjom
     clean: czysty
-  description: XMCL ma wbudowane wsparcie dla wielu instancji. Możesz łatwo tworzyć wiele instancji. Dzięki temu nie musisz się martwić o mieszanie różnych ustawień uruchamiania.
+  description: XMCL ma wbudowane wsparcie dla wielu instancji. Możesz łatwo
+    tworzyć wiele instancji. Dzięki temu nie musisz się martwić o mieszanie
+    różnych ustawień uruchamiania.
 communityIntegration:
   title:
     body: Integracja z {multipleCommunities}
     multipleCommunities: wieloma społecznościami
-  description: XMCL ma wbudowane wsparcie dla Curseforge i Modrinth. Zapewnia również możliwość obsługi niestandardowych kont użytkowników/systemów skinów, takich jak Blessing Skin.
+  description: XMCL ma wbudowane wsparcie dla Curseforge i Modrinth. Zapewnia
+    również możliwość obsługi niestandardowych kont użytkowników/systemów
+    skinów, takich jak Blessing Skin.
 download-tarxz: Tar.xz
 download-linuxZip: Zip
 joinPeer: Dołącz do grupy {inviter}
-joinPeerDescription: "{inviter} zaprosił cię do dołączenia do grupy {group}, aby razem grać w Minecraft! Zostaniesz przekierowany z powrotem do launchera!"
+joinPeerDescription: "{inviter} zaprosił cię do dołączenia do grupy {group}, aby
+  razem grać w Minecraft! Zostaniesz przekierowany z powrotem do launchera!"
 fullChangelog: Co nowego?
 privacy: Polityka prywatności
 prebuild:
   history: Historia kompilacji
   historyDescription: Poprzednie buildy i wydania
   download: Pobierz wersje prebuild
-  downloadDescription: Prebuild to artefakty generowane podczas procesu rozwoju. Mogą być niestabilne. Używasz na własne ryzyko!
+  downloadDescription: Prebuild to artefakty generowane podczas procesu rozwoju.
+    Mogą być niestabilne. Używasz na własne ryzyko!
   entryHint: Artefakty Prebuild?
   ready: Gotowy
   selected: Wybrany
@@ -98,14 +119,16 @@ prebuild:
   yesterday: Wczoraj
   daysAgo: "{count} dni temu"
 downloadMacHint:
-  content: W przypadku systemu macOS postępuj zgodnie z {link}, aby zainstalować program.
+  content: W przypadku systemu macOS postępuj zgodnie z {link}, aby zainstalować
+    program.
   link: instrukcją instalacji
 features:
   label: Funkcje
   ui:
     kicker: XMCL / KATALOG FUNKCJI
     heading: Funkcje launchera
-    description: Poznaj procesy ułatwiające tworzenie, zrozumienie i udostępnianie zmodyfikowanych konfiguracji Minecraft.
+    description: Poznaj procesy ułatwiające tworzenie, zrozumienie i udostępnianie
+      zmodyfikowanych konfiguracji Minecraft.
     all: Wszystkie funkcje
     search: Szukaj funkcji...
     features: funkcji
@@ -120,7 +143,8 @@ features:
     instances:
       short: Instancje
       title: Instancje i profile
-      description: Zarządzaj każdą konfiguracją Minecraft niezależnie i miej ją zawsze gotową do uruchomienia.
+      description: Zarządzaj każdą konfiguracją Minecraft niezależnie i miej ją zawsze
+        gotową do uruchomienia.
     community:
       short: Społeczność
       title: Mody i treści społeczności
@@ -128,7 +152,8 @@ features:
     mods:
       short: Zarządzanie modami
       title: Zarządzanie modami
-      description: Uporządkuj duże konfiguracje dzięki wyszukiwaniu, grupom i kontroli zależności.
+      description: Uporządkuj duże konfiguracje dzięki wyszukiwaniu, grupom i kontroli
+        zależności.
     world-tools:
       short: Narzędzia świata
       title: Narzędzia świata
@@ -136,108 +161,155 @@ features:
     sharing:
       short: Udostępnianie
       title: Udostępnianie i multiplayer
-      description: Przenoś działającą konfigurację do znajomego, serwera lub innej instalacji.
+      description: Przenoś działającą konfigurację do znajomego, serwera lub innej
+        instalacji.
     accounts:
       short: Konta
       title: Konta i produktywność
-      description: Zarządzaj tożsamością, wyglądem i częstymi działaniami przy swoich światach.
+      description: Zarządzaj tożsamością, wyglądem i częstymi działaniami przy swoich
+        światach.
     diagnostics:
       short: Diagnostyka
       title: Diagnostyka i pomoc
-      description: Po błędzie uruchamiania znajdź dowody i następne działanie w jednym miejscu.
+      description: Po błędzie uruchamiania znajdź dowody i następne działanie w jednym
+        miejscu.
   items:
     instance-library:
       title: Zorganizowana biblioteka instancji
-      benefit: Przeglądaj czyste, zmodyfikowane i eksperymentalne światy w jednym gotowym do gry miejscu.
-      capabilities: Osobne wersje gry i loadery|Błyskawiczny wgląd w mody, zapisy i zasoby|Uruchamiaj konfigurację, której potrzebujesz
+      benefit: Przeglądaj czyste, zmodyfikowane i eksperymentalne światy w jednym
+        gotowym do gry miejscu.
+      capabilities: Osobne wersje gry i loadery|Błyskawiczny wgląd w mody, zapisy i
+        zasoby|Uruchamiaj konfigurację, której potrzebujesz
     instance-create-modloaders:
       title: Tworzenie instancji Java i Bedrock
-      benefit: Rozpocznij nową konfigurację z loaderem i edycją dopasowaną do świata, w który chcesz zagrać.
-      capabilities: Java Edition i eksperymentalna obsługa Bedrock|Forge, Fabric, Quilt, NeoForge, OptiFine i LabyMod|Źródła wersji Minecraft i wersji lokalnych
+      benefit: Rozpocznij nową konfigurację z loaderem i edycją dopasowaną do świata,
+        w który chcesz zagrać.
+      capabilities: Java Edition i eksperymentalna obsługa Bedrock|Forge, Fabric,
+        Quilt, NeoForge, OptiFine i LabyMod|Źródła wersji Minecraft i wersji
+        lokalnych
     instance-folder-groups:
       title: Grupowanie instancji w folderach
-      benefit: Organizuj instancje w foldery, aby różne światy i konfiguracje pozostały czytelne i uporządkowane.
-      capabilities: Grupuj instancje według celu lub projektu|Trzymaj powiązane konfiguracje razem|Przełączaj foldery z bocznego paska instancji
+      benefit: Organizuj instancje w foldery, aby różne światy i konfiguracje
+        pozostały czytelne i uporządkowane.
+      capabilities: Grupuj instancje według celu lub projektu|Trzymaj powiązane
+        konfiguracje razem|Przełączaj foldery z bocznego paska instancji
     instance-settings:
       title: Ustawienia instancji
-      benefit: Dostosowuj Javę, pamięć, wersje, loadery i zachowanie przy starcie bez wpływu na inne konfiguracje.
-      capabilities: Niezależna konfiguracja instancji|Wybór wersji i loadera|Indywidualne ustawienia wyglądu instancji
+      benefit: Dostosowuj Javę, pamięć, wersje, loadery i zachowanie przy starcie bez
+        wpływu na inne konfiguracje.
+      capabilities: Niezależna konfiguracja instancji|Wybór wersji i
+        loadera|Indywidualne ustawienia wyglądu instancji
     instance-theme:
       title: Motyw instancji
-      benefit: Nadaj każdemu światu unikalny charakter za pomocą tła, kolorów, rozmycia, czcionek i własnego CSS.
-      capabilities: Obraz tła i nakładka|Zaokrąglenia rogów i ustawienia czcionek|Eksport i import motywu
+      benefit: Nadaj każdemu światu unikalny charakter za pomocą tła, kolorów,
+        rozmycia, czcionek i własnego CSS.
+      capabilities: Obraz tła i nakładka|Zaokrąglenia rogów i ustawienia
+        czcionek|Eksport i import motywu
     local-server:
       title: Uruchom lokalny serwer
-      benefit: Przekształć instancję w konfigurowalny serwer lokalny ze światem, limitem graczy i plikami gotowymi do eksportu.
-      capabilities: MOTD, port i limit graczy|Wybór świata i plików serwera|Eksport paczki serwera
+      benefit: Przekształć instancję w konfigurowalny serwer lokalny ze światem,
+        limitem graczy i plikami gotowymi do eksportu.
+      capabilities: MOTD, port i limit graczy|Wybór świata i plików serwera|Eksport
+        paczki serwera
     server-list:
       title: Lista serwerów
-      benefit: Trzymaj serwery multiplayer blisko instancji, która z nich korzysta, i sprawdzaj stan połączenia.
-      capabilities: Status serwera i liczba graczy|Przypinanie i usuwanie serwerów|Czytelne komunikaty o błędach połączenia
+      benefit: Trzymaj serwery multiplayer blisko instancji, która z nich korzysta, i
+        sprawdzaj stan połączenia.
+      capabilities: Status serwera i liczba graczy|Przypinanie i usuwanie
+        serwerów|Czytelne komunikaty o błędach połączenia
     modpack-market:
       title: Rynek modpacków
-      benefit: Przeglądaj zawartość Modrinth, CurseForge i FTB z jednego przeszukiwalnego rynku.
-      capabilities: Filtry źródła, wersji, loadera i kategorii|Odkrywanie popularnych i najnowszych paczek|Strona ze szczegółami paczki
+      benefit: Przeglądaj zawartość Modrinth, CurseForge i FTB z jednego
+        przeszukiwalnego rynku.
+      capabilities: Filtry źródła, wersji, loadera i kategorii|Odkrywanie popularnych
+        i najnowszych paczek|Strona ze szczegółami paczki
     online-mod-search:
       title: Wyszukiwanie modów online
-      benefit: Wyszukuj kompatybilne mody na głównych platformach społeczności, zanim trafią do Twojej instancji.
-      capabilities: Źródła Modrinth i CurseForge|Filtry wersji Minecrafta i loadera|Filtry środowiska i kategorii
+      benefit: Wyszukuj kompatybilne mody na głównych platformach społeczności, zanim
+        trafią do Twojej instancji.
+      capabilities: Źródła Modrinth i CurseForge|Filtry wersji Minecrafta i
+        loadera|Filtry środowiska i kategorii
     modpack-detail:
       title: Szczegóły modpacka
-      benefit: Poznaj paczkę przed instalacją — od zrzutów ekranu i autorów po wymagania techniczne.
-      capabilities: Zrzuty ekranu, tagi i statystyki projektu|Instalacja i uruchamianie|Informacje techniczne i zasoby zewnętrzne
+      benefit: Poznaj paczkę przed instalacją — od zrzutów ekranu i autorów po
+        wymagania techniczne.
+      capabilities: Zrzuty ekranu, tagi i statystyki projektu|Instalacja i
+        uruchamianie|Informacje techniczne i zasoby zewnętrzne
     mod-collections:
       title: Kolekcje modów
-      benefit: Zapisuj projekty, do których chcesz wrócić, i przekształcaj kolekcje w gotowe do ponownego użycia konfiguracje.
-      capabilities: Kolekcje w launcherze|Obserwowane projekty Modrinth|Instalacja wsadowa i zarządzanie kolekcją
+      benefit: Zapisuj projekty, do których chcesz wrócić, i przekształcaj kolekcje w
+        gotowe do ponownego użycia konfiguracje.
+      capabilities: Kolekcje w launcherze|Obserwowane projekty Modrinth|Instalacja
+        wsadowa i zarządzanie kolekcją
     mod-detail:
       title: Szczegóły moda
-      benefit: Sprawdź moda przed zmianą instancji i poznaj jego wersje, zależności oraz źródła.
-      capabilities: Wybór wersji i zależności|Loadery, kategorie i linki źródłowe|Opis i zasoby zewnętrzne
+      benefit: Sprawdź moda przed zmianą instancji i poznaj jego wersje, zależności
+        oraz źródła.
+      capabilities: Wybór wersji i zależności|Loadery, kategorie i linki źródłowe|Opis
+        i zasoby zewnętrzne
     local-mods:
       title: Zarządzanie zainstalowanymi modami
-      benefit: Sprawdzaj aktywne elementy, szybko filtruj zawartość i dbaj o spójność działającego zestawu.
-      capabilities: Wyszukiwanie, sortowanie i filtrowanie modów|Sprawdzanie zależności i nieużywanej zawartości|Wybór zasad aktualizacji
+      benefit: Sprawdzaj aktywne elementy, szybko filtruj zawartość i dbaj o spójność
+        działającego zestawu.
+      capabilities: Wyszukiwanie, sortowanie i filtrowanie modów|Sprawdzanie
+        zależności i nieużywanej zawartości|Wybór zasad aktualizacji
     custom-mod-groups:
       title: Własne grupy modów
       benefit: Twórz własne grupy i zapisuj reguły porządkujące złożoną instancję.
-      capabilities: Stosowanie i zapisywanie reguł grupowania|Grupowanie modów z menu kontekstowego|Włączanie, wyłączanie lub sprawdzanie plików
+      capabilities: Stosowanie i zapisywanie reguł grupowania|Grupowanie modów z menu
+        kontekstowego|Włączanie, wyłączanie lub sprawdzanie plików
     save-preview:
       title: Podgląd świata i narzędzia chunków
-      benefit: Obejrzyj świat wizualnie przed uruchomieniem i wprowadzaj precyzyjne zmiany na poziomie chunków.
-      capabilities: Przesuwanie i badanie map świata|Zaznaczanie, kopiowanie lub usuwanie chunków|Odczyt właściwości świata i materiałów
+      benefit: Obejrzyj świat wizualnie przed uruchomieniem i wprowadzaj precyzyjne
+        zmiany na poziomie chunków.
+      capabilities: Przesuwanie i badanie map świata|Zaznaczanie, kopiowanie lub
+        usuwanie chunków|Odczyt właściwości świata i materiałów
     blueprint-preview:
       title: Podgląd blueprintu
-      benefit: Wyświetlaj podgląd struktur w 3D i weryfikuj zgodność oraz materiały przed umieszczeniem ich w grze.
-      capabilities: Formaty Litematica i WorldEdit|Zgodność i stan brakujących modów|Lista materiałów i konwersja formatów
+      benefit: Wyświetlaj podgląd struktur w 3D i weryfikuj zgodność oraz materiały
+        przed umieszczeniem ich w grze.
+      capabilities: Formaty Litematica i WorldEdit|Zgodność i stan brakujących
+        modów|Lista materiałów i konwersja formatów
     modpack-export:
       title: Eksport modpacka
-      benefit: Spakuj instancję dla innych graczy bez utraty metadanych i plików potrzebnych do jej działania.
-      capabilities: Eksport do CurseForge i Modrinth|Metadane autora, opisu i adresu URL|Wybór dołączanych plików i zasobów
+      benefit: Spakuj instancję dla innych graczy bez utraty metadanych i plików
+        potrzebnych do jej działania.
+      capabilities: Eksport do CurseForge i Modrinth|Metadane autora, opisu i adresu
+        URL|Wybór dołączanych plików i zasobów
     server-export:
       title: Eksport serwera
-      benefit: Wybierz odpowiedni świat oraz pliki serwera i wyeksportuj lokalny serwer z przejrzystą konfiguracją.
-      capabilities: Eksport do folderu lub przesłanie|Wybór plików serwera|Konfiguracja MOTD i opcji serwera
+      benefit: Wybierz odpowiedni świat oraz pliki serwera i wyeksportuj lokalny
+        serwer z przejrzystą konfiguracją.
+      capabilities: Eksport do folderu lub przesłanie|Wybór plików
+        serwera|Konfiguracja MOTD i opcji serwera
     account-login:
       title: Wiele usług uwierzytelniania
-      benefit: Wybierz usługę konta dopasowaną do Twojego stylu gry — od Microsoft po konta offline i usługi zewnętrzne.
-      capabilities: Konta Microsoft i offline|Usługi Ely.by i LittleSkin|Dodawanie i zarządzanie usługami uwierzytelniania
+      benefit: Wybierz usługę konta dopasowaną do Twojego stylu gry — od Microsoft po
+        konta offline i usługi zewnętrzne.
+      capabilities: Konta Microsoft i offline|Usługi Ely.by i LittleSkin|Dodawanie i
+        zarządzanie usługami uwierzytelniania
     quick-action:
       title: Szybkie działania
       benefit: Wyszukuj instancje i polecenia bez opuszczania bieżącej strony.
-      capabilities: Szukaj poleceń, instancji i modów|Uruchamiaj lub twórz instancje|Nawigacja z klawiatury za pomocą Ctrl+K
+      capabilities: Szukaj poleceń, instancji i modów|Uruchamiaj lub twórz
+        instancje|Nawigacja z klawiatury za pomocą Ctrl+K
     crash-diagnosis:
       title: Raporty awarii i błędów uruchamiania
-      benefit: Czytaj rzeczywiste logi, raporty awarii i komunikaty serwera wyjaśniające nieudane uruchomienie.
-      capabilities: Logi, raporty awarii i błędy uruchamiania|Błędy zależności modów i kody wyjścia|Kopiowanie promptu dla zewnętrznych narzędzi AI
+      benefit: Czytaj rzeczywiste logi, raporty awarii i komunikaty serwera
+        wyjaśniające nieudane uruchomienie.
+      capabilities: Logi, raporty awarii i błędy uruchamiania|Błędy zależności modów i
+        kody wyjścia|Kopiowanie promptu dla zewnętrznych narzędzi AI
     ai-agent:
       title: Wbudowany agent AI
-      benefit: Pozwól agentowi zbadać wirtualny system plików instancji i zaproponować konkretne rozwiązanie.
-      capabilities: Odczyt plików instancji i raportów|Analiza problemu przed wyciągnięciem wniosków|Zastosowanie gotowej poprawki, gdy to możliwe
+      benefit: Pozwól agentowi zbadać wirtualny system plików instancji i zaproponować
+        konkretne rozwiązanie.
+      capabilities: Odczyt plików instancji i raportów|Analiza problemu przed
+        wyciągnięciem wniosków|Zastosowanie gotowej poprawki, gdy to możliwe
 siteFooter:
   ariaLabel: Stopka strony
   navigation: Nawigacja stopki
-  description: Otwarta infrastruktura Minecraft dla graczy, pulpitów Linux i osób budujących nasze światy.
+  description: Otwarta infrastruktura Minecraft dla graczy, pulpitów Linux i osób
+    budujących nasze światy.
   status: Open source · tworzony publicznie
   explore:
     title: Odkrywaj
@@ -261,7 +333,8 @@ sceneLanding:
   linux:
     eyebrow: XMCL / EDYCJA LINUX
     title: Minecraftowy launcher, który czuje się natywnie na Linuxie.
-    lede: Dopieszczony launcher open source dla komputerów z Linuxem i Steam Decka. Wybierz właściwy pakiet i uruchamiaj każdy świat jednym kliknięciem.
+    lede: Dopieszczony launcher open source dla komputerów z Linuxem i Steam Decka.
+      Wybierz właściwy pakiet i uruchamiaj każdy świat jednym kliknięciem.
     primaryAction: Pobierz dla Linuxa
     secondaryAction: Zobacz workflow Linuxa
     heroNote: Natywne buildy Linux, ARM64 i obsługa Flathub
@@ -271,7 +344,8 @@ sceneLanding:
     visualStatus: GOTOWE NA TWÓJ NASTĘPNY ŚWIAT
     workflowKicker: WORKFLOW LINUX-FIRST
     workflowTitle: Od pakietu do gry bez zbędnych przeszkód.
-    workflowDescription: XMCL łączy przewidywalną instalację, przejrzysty interfejs i niezależne środowiska gry dla graczy Linux.
+    workflowDescription: XMCL łączy przewidywalną instalację, przejrzysty interfejs
+      i niezależne środowiska gry dla graczy Linux.
     download:
       kicker: POBIERZ DLA LINUXA
       title: Zainstaluj XMCL po swojemu.
@@ -294,15 +368,21 @@ sceneLanding:
       install:
         label: 01 / WYBIERZ METODĘ INSTALACJI
         title: Używaj formatu, który rozumie Twoja dystrybucja.
-        description: Pobierz natywny pakiet dla swojego pulpitu lub skorzystaj z Flathuba, gdy potrzebujesz przenośnego rozwiązania przyjaznego dla Steam Decka. XMCL oferuje również kompilacje ARM64 tam, gdzie wymaga tego sprzęt.
+        description: Pobierz natywny pakiet dla swojego pulpitu lub skorzystaj z
+          Flathuba, gdy potrzebujesz przenośnego rozwiązania przyjaznego dla
+          Steam Decka. XMCL oferuje również kompilacje ARM64 tam, gdzie wymaga
+          tego sprzęt.
         point1: DEB i RPM dla popularnych pulpitów Linux
         point2: AppImage i tar.xz do instalacji przenośnych
         point3: Obsługa Flathub dla Steam Decka
-        alt: Okno dialogowe tworzenia instancji w XMCL z wersjami Minecrafta i modloaderami
+        alt: Okno dialogowe tworzenia instancji w XMCL z wersjami Minecrafta i
+          modloaderami
       organize:
         label: 02 / ZACHOWAJ PORZĄDEK
         title: Każda instancja otrzymuje własną, czystą przestrzeń.
-        description: Rozdziel konfiguracje czyste, zmodyfikowane, testowe i serwerowe bez konieczności ręcznego żonglowania folderami. Twoje wersje, loadery, mody, zapisy i ustawienia pozostają razem.
+        description: Rozdziel konfiguracje czyste, zmodyfikowane, testowe i serwerowe
+          bez konieczności ręcznego żonglowania folderami. Twoje wersje,
+          loadery, mody, zapisy i ustawienia pozostają razem.
         point1: Niezależne dane gry i ustawienia uruchamiania
         point2: Forge, Fabric, Quilt, NeoForge i więcej
         point3: Szybkie przełączanie między światami i eksperymentami
@@ -310,7 +390,10 @@ sceneLanding:
       anywhere:
         label: 03 / GRAJ WSZĘDZIE
         title: Desktopowy launcher, który świetnie sprawdza się w podróży.
-        description: Przechodź z komputera z Linuxem do sesji na Steam Decku bez rezygnacji z przejrzystej biblioteki czy niezawodnej konfiguracji. XMCL daje Twojej kolekcji przestrzeń do rozwoju, nie zamieniając jej w arkusz kalkulacyjny.
+        description: Przechodź z komputera z Linuxem do sesji na Steam Decku bez
+          rezygnacji z przejrzystej biblioteki czy niezawodnej konfiguracji.
+          XMCL daje Twojej kolekcji przestrzeń do rozwoju, nie zamieniając jej w
+          arkusz kalkulacyjny.
         point1: Wariant Flathub zaprojektowany z myślą o Steam Decku
         point2: Przejrzysty interfejs na ekranach 4K
         point3: Open source stworzony dla graczy na Linuxie
@@ -318,7 +401,8 @@ sceneLanding:
   creators:
     eyebrow: XMCL / DLA TWÓRCÓW MODPACKÓW
     title: Twórz modpacki z całym cyklem wydawniczym w jednym miejscu.
-    lede: Odkrywaj projekty, rozwiązuj zależności, testuj, analizuj crashe i eksportuj czyste paczki Modrinth lub CurseForge.
+    lede: Odkrywaj projekty, rozwiązuj zależności, testuj, analizuj crashe i
+      eksportuj czyste paczki Modrinth lub CurseForge.
     primaryAction: Odkryj workflow twórcy
     secondaryAction: Otwórz katalog funkcji
     heroNote: Modrinth, CurseForge i diagnostyka wspomagana przez AI
@@ -328,11 +412,13 @@ sceneLanding:
     visualStatus: ZESTAW ROBOCZY ZSYNCHRONIZOWANY
     workflowKicker: CYKL TWÓRCY
     workflowTitle: Od pomysłu do paczki, którą gracze naprawdę uruchomią.
-    workflowDescription: XMCL traktuje modpack jak żywy system i pomaga kontrolować katalogi, zmiany oraz zależności.
+    workflowDescription: XMCL traktuje modpack jak żywy system i pomaga kontrolować
+      katalogi, zmiany oraz zależności.
     cta:
       kicker: WARSZTAT DLA TWOJEGO NASTĘPNEGO WYDANIA
       title: Zbuduj. Wydaj. Utrzymuj paczkę w dobrej kondycji.
-      description: XMCL daje twórcom szybki lokalny cykl odkrywania, testowania, diagnozowania i eksportu.
+      description: XMCL daje twórcom szybki lokalny cykl odkrywania, testowania,
+        diagnozowania i eksportu.
       button: Odkryj wszystkie funkcje
     signals:
       sources:
@@ -351,7 +437,9 @@ sceneLanding:
       discover:
         label: 01 / ODKRYWAJ
         title: Przeszukuj oba ekosystemy bez rozpraszania uwagi.
-        description: Znajduj projekty na platformach Modrinth i CurseForge dzięki filtrom wersji, loadera, środowiska i kategorii. XMCL łączy projekty z obu źródeł, ułatwiając porównywanie tych samych prac bez zgadywania.
+        description: Znajduj projekty na platformach Modrinth i CurseForge dzięki
+          filtrom wersji, loadera, środowiska i kategorii. XMCL łączy projekty z
+          obu źródeł, ułatwiając porównywanie tych samych prac bez zgadywania.
         point1: Wyszukiwanie na Modrinth i CurseForge w jednym miejscu
         point2: Filtry zgodności wersji Minecrafta i loaderów
         point3: Porównywanie projektów między platformami
@@ -359,7 +447,10 @@ sceneLanding:
       build:
         label: 02 / BUDUJ
         title: Uwzględnij zależności już na etapie planowania.
-        description: Gdy mod wymaga innego moda, XMCL może zainstalować tę zależność razem z nim. Kiedy włączasz lub wyłączasz projekt, launcher dba o spójność całego zestawu, zamiast zmuszać Cię do ręcznego analizowania powiązań.
+        description: Gdy mod wymaga innego moda, XMCL może zainstalować tę zależność
+          razem z nim. Kiedy włączasz lub wyłączasz projekt, launcher dba o
+          spójność całego zestawu, zamiast zmuszać Cię do ręcznego analizowania
+          powiązań.
         point1: Automatyczna instalacja zależności
         point2: Włączanie i wyłączanie z uwzględnieniem zależności
         point3: Przegląd wersji, loaderów i metadanych projektu
@@ -367,15 +458,21 @@ sceneLanding:
       curate:
         label: 03 / SELEKCJONUJ
         title: Utrzymuj działający zestaw w zwięzłej i przemyślanej formie.
-        description: Szukaj, sortuj, grupuj, aktualizuj i usuwaj mody, które nie są już potrzebne. Własne grupy ułatwiają testowanie opcjonalnej zawartości, porównywanie profili czy dopracowywanie wersji kandydującej.
+        description: Szukaj, sortuj, grupuj, aktualizuj i usuwaj mody, które nie są już
+          potrzebne. Własne grupy ułatwiają testowanie opcjonalnej zawartości,
+          porównywanie profili czy dopracowywanie wersji kandydującej.
         point1: Automatyczne sprawdzanie aktualizacji modów
         point2: Własne grupy dla zawartości opcjonalnej i testowej
         point3: Wyszukiwanie i usuwanie nieużywanych modów
-        alt: Widok zarządzania zainstalowanymi modami w XMCL z kontrolą wyszukiwania i aktualizacji
+        alt: Widok zarządzania zainstalowanymi modami w XMCL z kontrolą wyszukiwania i
+          aktualizacji
       export:
         label: 04 / EKSPORTUJ
         title: Wydaj jedną paczkę w formacie, którego potrzebują Twoi gracze.
-        description: Eksportuj dopracowany modpack Modrinth lub CurseForge z odpowiednimi metadanymi i wybranymi plikami. Etap wydania staje się powtarzalną częścią pracy, a nie pośpiesznym pakowaniem archiwum na ostatnią chwilę.
+        description: Eksportuj dopracowany modpack Modrinth lub CurseForge z
+          odpowiednimi metadanymi i wybranymi plikami. Etap wydania staje się
+          powtarzalną częścią pracy, a nie pośpiesznym pakowaniem archiwum na
+          ostatnią chwilę.
         point1: Eksport do Modrinth i CurseForge jednym kliknięciem
         point2: Metadane autora, opisu, adresu URL i wersji
         point3: Dokładny wybór dołączanych plików i zasobów
@@ -383,7 +480,9 @@ sceneLanding:
       diagnose:
         label: 05 / DIAGNOZUJ
         title: Pozwól AI przekształcić raporty awarii w gotowe rozwiązania.
-        description: Gdy uruchomienie testowe się nie powiedzie, XMCL gromadzi logi, raporty awarii i agenta AI w jednym miejscu. Agent może zbadać kontekst instancji i wyjaśnić kolejne kroki do wykonania.
+        description: Gdy uruchomienie testowe się nie powiedzie, XMCL gromadzi logi,
+          raporty awarii i agenta AI w jednym miejscu. Agent może zbadać
+          kontekst instancji i wyjaśnić kolejne kroki do wykonania.
         point1: Odczyt logów uruchamiania i raportów awarii w kontekście
         point2: Badanie plików instancji wspomagane przez AI
         point3: Rozwiązywanie konfliktów modów przed publikacją
@@ -392,7 +491,8 @@ commercial:
   server:
     managerEyebrow: Twoje hostowane serwery
     managerTitle: Zarządzanie serwerami
-    managerDescription: Każdy serwer działa i jest rozliczany osobno. Tutaj sprawdzisz stan oraz włączysz lub wyłączysz serwer.
+    managerDescription: Każdy serwer działa i jest rozliczany osobno. Tutaj
+      sprawdzisz stan oraz włączysz lub wyłączysz serwer.
     serverNumber: Serwer {plan} {number}
     start: Uruchom serwer
     stop: Zatrzymaj serwer
@@ -413,21 +513,26 @@ commercial:
       deleted: Usunięty
     eyebrow: XMCL PLAY / ZAWSZE ONLINE
     title: Świat gotowy zawsze wtedy, gdy Wasza grupa.
-    description: Zapewnij swojej grupie stale dostępny zmodyfikowany świat, bez zmuszania jednego ze znajomych do ciągłego trzymania włączonego komputera.
+    description: Zapewnij swojej grupie stale dostępny zmodyfikowany świat, bez
+      zmuszania jednego ze znajomych do ciągłego trzymania włączonego komputera.
     storyLink: Smutna historia XMCL
     billingLink: Płatności i saldo
     from: Od
     priceSuffix: / miesiąc + czas działania
     experienceEyebrow: TOGETHER CAMP · LODGE · VILLAGE
     experienceTitle: Bez gracza-hosta. Bez czekania, aż ktoś wejdzie do sieci.
-    experienceDescription: Utrzymujcie zmodyfikowany świat grupy na stałej infrastrukturze i wybierzcie wydajność dopasowaną do paczki.
+    experienceDescription: Utrzymujcie zmodyfikowany świat grupy na stałej
+      infrastrukturze i wybierzcie wydajność dopasowaną do paczki.
     alwaysAvailable: dostępności świata
     performancePlans: konfiguracji wydajności
     aiBonus: jednostek AI w pakiecie / miesiąc
     alwaysOnTitle: Świat pozostaje z grupą
-    alwaysOnDescription: Znajomi mogą wracać do tego samego trwałego świata bez uzależnienia od komputera czy planu dnia jednego gracza.
+    alwaysOnDescription: Znajomi mogą wracać do tego samego trwałego świata bez
+      uzależnienia od komputera czy planu dnia jednego gracza.
     rightSizeTitle: Dopasuj serwer do modpacka
-    rightSizeDescription: Wybierz wydajność, pamięć i przestrzeń dyskową odpowiednie dla paczki dzisiaj, a potem zwiększ zasoby, gdy grupa będzie potrzebować więcej.
+    rightSizeDescription: Wybierz wydajność, pamięć i przestrzeń dyskową odpowiednie
+      dla paczki dzisiaj, a potem zwiększ zasoby, gdy grupa będzie potrzebować
+      więcej.
     signInTitle: Zaloguj się, aby zarządzać serwerami
     signInDescription: Plany serwerów i subskrypcje są powiązane z Twoim kontem XMCL.
     overview: Subskrypcja serwera
@@ -440,7 +545,8 @@ commercial:
     cancel: Anuluj plan
     plansEyebrow: Hosting współdzielony
     choosePlan: Wybierz plan
-    planDescription: Miesięczny dostęp plus opłata za czas działania. Każdy aktywny plan zawiera wsparcie AI przy konfiguracji modpacka i serwera.
+    planDescription: Miesięczny dostęp plus opłata za czas działania. Każdy aktywny
+      plan zawiera wsparcie AI przy konfiguracji modpacka i serwera.
     current: Bieżący
     perMonth: / miesiąc
     runtimePrice: + {amount} za godzinę działania
@@ -459,18 +565,22 @@ commercial:
     cancelError: Nie udało się anulować subskrypcji.
     plusEyebrow: WOLISZ HOSTING U ZNAJOMEGO?
     plusTitle: Uruchom serwer na własnym komputerze.
-    plusDescription: Together zapewnia stabilną bezpośrednią grę wieloosobową ze znajomymi i oferuje taką samą pomoc przy rozwiązywaniu problemów z modpackami.
+    plusDescription: Together zapewnia stabilną bezpośrednią grę wieloosobową ze
+      znajomymi i oferuje taką samą pomoc przy rozwiązywaniu problemów z
+      modpackami.
     plusAction: Poznaj grę wieloosobową ze znajomymi
   plus:
     eyebrow: XMCL TOGETHER
     title: Najlepszą konfiguracją do Minecrafta są znajomi, z którymi grasz.
-    description: Od tworzenia modpacka i stabilnego połączenia po utrzymanie serwera — XMCL Together pozwala cieszyć się modpackami Minecraft ze znajomymi.
+    description: Od tworzenia modpacka i stabilnego połączenia po utrzymanie serwera
+      — XMCL Together pozwala cieszyć się modpackami Minecraft ze znajomymi.
     storyLink: Smutna historia XMCL
     catalog:
       heroNote: Cztery plany — jeden będzie pasował do waszej grupy.
       eyebrow: Wybierz plan
       title: Zdecydujcie, gdzie działa wasz świat.
-      description: Wszystkie cztery plany mają jeden cel — pomóc grupie utrzymywać wspólny świat z modpackiem i grać w nim.
+      description: Wszystkie cztery plany mają jeden cel — pomóc grupie utrzymywać
+        wspólny świat z modpackiem i grać w nim.
       recommended: Dla większości modpacków
       perMonth: / miesiąc
       flatMonthly: 20 GB przekaźnika w cenie · potem 0,08 $ / GB
@@ -483,10 +593,13 @@ commercial:
       cpu: CPU
       storage: Trwała przestrzeń
       aiIncluded: Usługa AI w prezencie
-      aiIncludedDescription: Pomoc w tworzeniu modpacków, rozwiązywaniu problemów i utrzymaniu serwerów
+      aiIncludedDescription: Pomoc w tworzeniu modpacków, rozwiązywaniu problemów i
+        utrzymaniu serwerów
       home:
         location: Hosting u znajomego
-        description: Tryb wieloosobowy wspierany globalnymi przekaźnikami dla trudnych lub niestabilnych połączeń P2P; 20 GB zwykle wystarcza 3 znajomym na około 65 godzin miesięcznie.
+        description: Tryb wieloosobowy wspierany globalnymi przekaźnikami dla trudnych
+          lub niestabilnych połączeń P2P; 20 GB zwykle wystarcza 3 znajomym na
+          około 65 godzin miesięcznie.
         runsOn: Twoim komputerze
         bestFor: Grup grających okazjonalnie
         connection: Ponad 300 globalnych przekaźników
@@ -494,26 +607,33 @@ commercial:
         description: Mały
         ale wystarczający start dla 2–4 znajomych z lekkim modpackiem.: null
       lodge:
-        description: Zrównoważona wydajność i cena dla 4–6 znajomych ze standardowym modpackiem.
+        description: Zrównoważona wydajność i cena dla 4–6 znajomych ze standardowym
+          modpackiem.
       village:
         description: Więcej miejsca dla 6–10 znajomych
         dużych modpacków i większej liczby graczy naraz.: null
     shared:
       eyebrow: W każdym planie
       title: Więcej niż samo uruchomienie serwera.
-      description: Together pomaga na całej drodze od modpacka do wspólnego świata, zamiast zostawiać wszystkie problemy techniczne jednej osobie.
+      description: Together pomaga na całej drodze od modpacka do wspólnego świata,
+        zamiast zostawiać wszystkie problemy techniczne jednej osobie.
       aiTitle: Tworzenie i utrzymanie z pomocą AI
-      aiDescription: Pomoc w wyborze i dostrajaniu modów, zależnościach, awariach oraz konfiguracji i bieżącym utrzymaniu serwera.
+      aiDescription: Pomoc w wyborze i dostrajaniu modów, zależnościach, awariach oraz
+        konfiguracji i bieżącym utrzymaniu serwera.
       worldTitle: Świat pozostaje z grupą
-      worldDescription: Home ułatwia hosting u znajomego, a plany hostingowe zachowują świat i konfigurację do waszego powrotu.
+      worldDescription: Home ułatwia hosting u znajomego, a plany hostingowe zachowują
+        świat i konfigurację do waszego powrotu.
     runtime:
       eyebrow: CAMP · LODGE · VILLAGE
       title: Płaćcie tylko za faktyczny czas działania.
-      description: Niska opłata miesięczna zachowuje plan, świat, zapisy i konfigurację. Opłata godzinowa obowiązuje tylko podczas pracy serwera.
+      description: Niska opłata miesięczna zachowuje plan, świat, zapisy i
+        konfigurację. Opłata godzinowa obowiązuje tylko podczas pracy serwera.
       playTitle: Uruchamiajcie, gdy potrzeba
-      playDescription: Włączcie serwer, gdy znajomi są gotowi, i płaćcie za faktyczne godziny działania.
+      playDescription: Włączcie serwer, gdy znajomi są gotowi, i płaćcie za faktyczne
+        godziny działania.
       pauseTitle: Wstrzymajcie, gdy nikt nie gra
-      pauseDescription: Po wstrzymaniu opłaty godzinowe ustają; następnym razem wrócicie do tego samego świata.
+      pauseDescription: Po wstrzymaniu opłaty godzinowe ustają; następnym razem
+        wrócicie do tego samego świata.
     confirm:
       serverNumber: "Serwer {plan} #{number}"
       addAnother: Dodaj kolejny serwer
@@ -521,28 +641,37 @@ commercial:
       purchaseEyebrow: Utwórz serwer
       cancelEyebrow: Anuluj serwer
       purchaseTitle: Potwierdź zakup {plan}
-      purchaseDescription: Opłata miesięczna {monthly} jest pobierana od razu. Działanie kosztuje {hourly}/godzinę, a podczas pauzy opłata godzinowa nie jest naliczana. Każdy serwer jest rozliczany osobno i otrzymuje usługę AI w prezencie.
+      purchaseDescription: Opłata miesięczna {monthly} jest pobierana od razu.
+        Działanie kosztuje {hourly}/godzinę, a podczas pauzy opłata godzinowa
+        nie jest naliczana. Każdy serwer jest rozliczany osobno i otrzymuje
+        usługę AI w prezencie.
       regionLabel: Lokalizacja serwera
-      regionDescription: Wybierz lokalizację najbliższą większości graczy. Obecna konfiguracja obsługuje {count} lokalizacji Vultr.
+      regionDescription: Wybierz lokalizację najbliższą większości graczy. Obecna
+        konfiguracja obsługuje {count} lokalizacji Vultr.
       testRegions: Przetestuj i poleć
       testingRegions: Testowanie…
       testComplete: Wybrano {location} z najniższym zmierzonym opóźnieniem ({latency} ms).
       testUnavailable: Test szybkości jest niedostępny. Wybierz lokalizację ręcznie.
       cancelTitle: Potwierdź anulowanie {plan}
-      cancelDescription: Anulowanie zacznie obowiązywać po zakończeniu bieżącego okresu {date}. Do tego czasu serwer pozostaje dostępny.
+      cancelDescription: Anulowanie zacznie obowiązywać po zakończeniu bieżącego
+        okresu {date}. Do tego czasu serwer pozostaje dostępny.
       retentionTitle: Zapisy są przechowywane 30 dni w chłodnym magazynie
-      retentionDescription: Pobierz zapis przed {date} w Zarządzanie serwerami → ten serwer → Dane i eksport. Potem zostanie trwale usunięty.
+      retentionDescription: Pobierz zapis przed {date} w Zarządzanie serwerami → ten
+        serwer → Dane i eksport. Potem zostanie trwale usunięty.
       back: Wróć
       purchase: Potwierdź zakup
       cancel: Potwierdź anulowanie
-    projectBoundary: XMCL pozostaje darmowy i otwartoźródłowy. Together jest opcjonalne, a launcher działa w pełni bez konta Together.
+    projectBoundary: XMCL pozostaje darmowy i otwartoźródłowy. Together jest
+      opcjonalne, a launcher działa w pełni bez konta Together.
     serviceOperator: XMCL Together to opcjonalna usługa internetowa prowadzona przez CI010.
     perMonth: / miesiąc
     from: Od
     priceSuffix: / miesiąc
     experienceEyebrow: TOGETHER HOME · HOSTING U ZNAJOMEGO
     experienceTitle: Mniej problemów technicznych. Więcej czasu we wspólnym świecie.
-    experienceDescription: Together pomaga Twojej grupie rozwiązywać problemy z modpackami i utrzymuje połączenie wieloosobowe, gdy bezpośrednie połączenie zawodzi.
+    experienceDescription: Together pomaga Twojej grupie rozwiązywać problemy z
+      modpackami i utrzymuje połączenie wieloosobowe, gdy bezpośrednie
+      połączenie zawodzi.
     networkLocations: globalnych lokalizacji przekaźników
     automatic: Automatyczne
     nearestRelay: trasowanie do najbliższego przekaźnika
@@ -558,7 +687,8 @@ commercial:
     cancel: Anuluj subskrypcję
     addFunds: Doładuj konto
     inactiveTitle: Rozpocznij XMCL Together
-    inactiveDescription: Aktywuj subskrypcję za pomocą salda XMCL. Opłata za pierwszy miesiąc jest pobierana natychmiast.
+    inactiveDescription: Aktywuj subskrypcję za pomocą salda XMCL. Opłata za
+      pierwszy miesiąc jest pobierana natychmiast.
     activeTitle: XMCL Together jest aktywne
     paymentDueTitle: Wymagana płatność
     paymentDueDescription: Doładuj saldo rozliczeniowe, aby wznowić usługę Together.
@@ -579,19 +709,25 @@ commercial:
     turnEgress: uwierzytelniony ruch przekaźnika
     turnUsage: Wykorzystano {consumed} z {included}
     remainingUnavailable: Informacja o pozostałym zużyciu jest niedostępna.
-    meteringUnavailable: Pomiar zużycia nie jest jeszcze podłączony; jest to limit zawarty w pakiecie, a nie pozostałe saldo.
+    meteringUnavailable: Pomiar zużycia nie jest jeszcze podłączony; jest to limit
+      zawarty w pakiecie, a nie pozostałe saldo.
     sourcesTitle: Aktywne źródła pakietów zasobów
     source:
       plus: "Together: {ai} jednostek AI i {turn} przekaźnika"
       shared_hosting: "Plan serwera: {ai} jednostek AI i brak TURN"
-    serverBonus: Każdy aktywny plan serwera zawiera osobno 200 000 jednostek AI miesięcznie na pomoc w konfiguracji modpacka i serwera.
+    serverBonus: Każdy aktywny plan serwera zawiera osobno 200 000 jednostek AI
+      miesięcznie na pomoc w konfiguracji modpacka i serwera.
     aiTitle: Spraw, by modpack działał
-    aiDescription: Diagnozuj crashe, konflikty zależności i problemy z konfiguracją bez zrzucania całej pomocy technicznej na jednego znajomego.
+    aiDescription: Diagnozuj crashe, konflikty zależności i problemy z konfiguracją
+      bez zrzucania całej pomocy technicznej na jednego znajomego.
     turnTitle: Utrzymuj stałą łączność ze wszystkimi
-    turnDescription: XMCL próbuje najpierw nawiązać połączenie bezpośrednie, a w przypadku problemów z siecią lub routerami automatycznie łączy przez najbliższy dostępny przekaźnik.
+    turnDescription: XMCL próbuje najpierw nawiązać połączenie bezpośrednie, a w
+      przypadku problemów z siecią lub routerami automatycznie łączy przez
+      najbliższy dostępny przekaźnik.
     serverEyebrow: POTRZEBUJESZ WIĘCEJ?
     serverTitle: Zapewnij grupie stale dostępny świat.
-    serverDescription: Wynajmij dedykowany serwer XMCL z trwałą przestrzenią dyskową i konfigurowalną wydajnością, gdy hosting lokalny przestaje wystarczać.
+    serverDescription: Wynajmij dedykowany serwer XMCL z trwałą przestrzenią dyskową
+      i konfigurowalną wydajnością, gdy hosting lokalny przestaje wystarczać.
     serverAction: Zobacz plany serwerów
   common:
     loading: Wczytywanie…
@@ -602,10 +738,12 @@ commercial:
     label: Wybierz, jak gra Twoja grupa
     plusEyebrow: HOSTING U ZNAJOMEGO
     plusTitle: Together Home
-    plusDescription: Uruchom świat lokalnie i korzystaj z Together, gdy bezpośrednie połączenie wieloosobowe wymaga wsparcia.
+    plusDescription: Uruchom świat lokalnie i korzystaj z Together, gdy bezpośrednie
+      połączenie wieloosobowe wymaga wsparcia.
     serverEyebrow: ZAWSZE ONLINE
     serverTitle: Together Camp, Lodge lub Village
-    serverDescription: Utrzymuj jeden trwały świat dostępny nawet wtedy, gdy założyciel grupy jest offline.
+    serverDescription: Utrzymuj jeden trwały świat dostępny nawet wtedy, gdy
+      założyciel grupy jest offline.
   billing:
     eyebrow: ROZLICZENIA XMCL
     title: Płatności i saldo
@@ -618,10 +756,13 @@ commercial:
     signInDescription: Twoje saldo, płatności i użycie są powiązane z Twoim kontem XMCL.
     overview: Przegląd
     accountTitle: Twoje konto rozliczeniowe
-    debt: Kolejne doładowania w pierwszej kolejności pokryją {amount} zaległego salda.
+    debt: Kolejne doładowania w pierwszej kolejności pokryją {amount} zaległego
+      salda.
     available: Dostępne saldo
     availableHint: Gotowe do wykorzystania w usługach XMCL
-    homeFundingRequired: Twoje saldo jest niewystarczające dla Together Home. Doładuj co najmniej {amount}, a następnie wróć do Together, aby dokonać zakupu.
+    homeFundingRequired: Twoje saldo jest niewystarczające dla Together Home.
+      Doładuj co najmniej {amount}, a następnie wróć do Together, aby dokonać
+      zakupu.
     reserved: Zarezerwowane
     reservedHint: Zablokowane na poczet aktywnego użycia
     history: Historia
@@ -644,14 +785,17 @@ commercial:
     noUsage: Brak naliczonego użycia.
     loadError: Nie udało się wczytać danych rozliczeniowych.
     securedTitle: Płatności zabezpieczone przez Waffo
-    securedDescription: Dane karty i kupującego są przetwarzane na bezpiecznej stronie płatności Waffo Pancake. XMCL nigdy nie otrzymuje numeru Twojej karty.
+    securedDescription: Dane karty i kupującego są przetwarzane na bezpiecznej
+      stronie płatności Waffo Pancake. XMCL nigdy nie otrzymuje numeru Twojej
+      karty.
   checkout:
     title: Doładuj konto
     description: Bezpiecznie doładuj saldo XMCL za pomocą Waffo Pancake.
     amount: Kwota
     preparing: Przygotowywanie płatności…
     add: Dodaj {amount}
-    providerNote: Zostaniesz przekierowany do bramki płatności Waffo, aby dokończyć transakcję.
+    providerNote: Zostaniesz przekierowany do bramki płatności Waffo, aby dokończyć
+      transakcję.
     legalNote: Kontynuując, akceptujesz dla XMCL Together
     terms: Regulamin
     and: oraz
@@ -661,13 +805,17 @@ commercial:
     newTopUp: Rozpocznij nowe doładowanie
     invalidAmount: Wprowadź dodatnią liczbę całkowitą przed kontynuowaniem.
     unsafeUrl: Usługa nie zwróciła bezpiecznego adresu URL płatności Waffo.
-    opened: Dokończ lub anuluj płatność w bramce Waffo, a następnie wróć tutaj. XMCL zaktualizuje zamówienie i saldo.
-    blocked: Okno autoryzacji zostało zablokowane. Zezwól na nie w przeglądarce i spróbuj ponownie z tym samym zamiarem płatności.
+    opened: Dokończ lub anuluj płatność w bramce Waffo, a następnie wróć tutaj. XMCL
+      zaktualizuje zamówienie i saldo.
+    blocked: Okno autoryzacji zostało zablokowane. Zezwól na nie w przeglądarce i
+      spróbuj ponownie z tym samym zamiarem płatności.
     returnRecorded: Zarejestrowano powrót z bramki płatności.
     returnDetected: Wykryto powrót z bramki płatności.
     refreshFailed: XMCL podjął próbę odświeżenia zamówienia i salda.
-    restoreFailed: Nie udało się przywrócić poprzedniej sesji płatności. Ponowna próba użyje tego samego zamiaru płatności.
-    newIntent: Można teraz utworzyć nowy zamiar płatności. Nie używaj poprzedniego linku do płatności Waffo.
+    restoreFailed: Nie udało się przywrócić poprzedniej sesji płatności. Ponowna
+      próba użyje tego samego zamiaru płatności.
+    newIntent: Można teraz utworzyć nowy zamiar płatności. Nie używaj poprzedniego
+      linku do płatności Waffo.
   accountLinks:
     title: Usługi XMCL
     plusTitle: Poznaj Together
@@ -698,7 +846,8 @@ modernHome:
   workflow:
     kicker: PROCES XMCL
     title: Wszystko, czego potrzebują Twoje światy.
-    description: Stworzony dla graczy, którzy oczekują możliwości zmodyfikowanej gry bez uciążliwej konserwacji.
+    description: Stworzony dla graczy, którzy oczekują możliwości zmodyfikowanej gry
+      bez uciążliwej konserwacji.
     stageLabel: XMCL / PROCES
     scrollHint: PRZEWIŃ, ABY ODKRYĆ
   openSource:
@@ -714,11 +863,13 @@ modernHome:
     statsNote: Statystyki projektu GitHub zarejestrowane podczas budowania tej strony.
     contributors: WSPÓŁTWÓRCY
     inView: WIDOCZNYCH
-    contributorsCopy: Każde zgłoszenie problemu, pull request, tłumaczenie i pomysł pomagają kształtować kolejne wydanie.
+    contributorsCopy: Każde zgłoszenie problemu, pull request, tłumaczenie i pomysł
+      pomagają kształtować kolejne wydanie.
   sponsor:
     label: WESPRZYJ XMCL
     title: Pomóż rozwijać launcher.
-    description: Wspieraj utrzymanie projektu, nowe wydania i osoby tworzące XMCL otwarcie dla wszystkich.
+    description: Wspieraj utrzymanie projektu, nowe wydania i osoby tworzące XMCL
+      otwarcie dla wszystkich.
     supportedBy: WSPIERANY PRZEZ
   download:
     kicker: TWOJA KOLEJNA PRZYGODA
@@ -730,24 +881,56 @@ modernHome:
     setup:
       title: Każda konfiguracja, jeden launcher
       short: Wiele loaderów, wiele instancji
-      description: Twórz i zarządzaj osobnymi instancjami Minecrafta z Forge, Fabric, Quilt, NeoForge, OptiFine, LabyMod i eksperymentalną obsługą Bedrock — instalacją zajmiemy się za Ciebie.
-      alt: Okno dialogowe tworzenia gry w XMCL z wieloma modloaderami i Bedrock Edition
+      description: Twórz i zarządzaj osobnymi instancjami Minecrafta z Forge, Fabric,
+        Quilt, NeoForge, OptiFine, LabyMod i eksperymentalną obsługą Bedrock —
+        instalacją zajmiemy się za Ciebie.
+      alt: Okno dialogowe tworzenia gry w XMCL z wieloma modloaderami i Bedrock
+        Edition
       link: Poznaj konfigurację instancji
     discover:
       title: Odkrywaj treści społeczności
       short: Modrinth, CurseForge i FTB
-      description: Przeglądaj modpacki i projekty społeczności, filtruj je według wersji oraz loadera i przejdź od odkrywania prosto do gry.
+      description: Przeglądaj modpacki i projekty społeczności, filtruj je według
+        wersji oraz loadera i przejdź od odkrywania prosto do gry.
       alt: Rynek modpacków XMCL z filtrami treści społeczności
       link: Odkrywaj treści społeczności
     mods:
       title: Miej zmodyfikowane środowisko pod kontrolą
       short: Szukaj, grupuj, aktualizuj
-      description: Zarządzaj zainstalowanymi modami, sprawdzaj zależności, twórz własne grupy i zachowaj przejrzystość nawet w rozbudowanych konfiguracjach.
+      description: Zarządzaj zainstalowanymi modami, sprawdzaj zależności, twórz
+        własne grupy i zachowaj przejrzystość nawet w rozbudowanych
+        konfiguracjach.
       alt: Zarządzanie lokalnymi modami w XMCL z filtrami i kontrolą aktualizacji
       link: Poznaj zarządzanie modami
     accounts:
       title: Twoje konta, po Twojemu
       short: Microsoft, offline i więcej
-      description: Podłącz usługę konta dopasowaną do Twoich potrzeb — od profili Microsoft i offline po zewnętrzne systemy uwierzytelniania, bez wychodzenia z launchera.
+      description: Podłącz usługę konta dopasowaną do Twoich potrzeb — od profili
+        Microsoft i offline po zewnętrzne systemy uwierzytelniania, bez
+        wychodzenia z launchera.
       alt: Okno dialogowe logowania konta w XMCL z wieloma usługami uwierzytelniania
       link: Poznaj obsługę kont
+themes:
+  nav: Motywy
+  kicker: Galeria społeczności
+  title: Motywy społeczności
+  subtitle: Przeglądaj palety kolorów, animowane tła, muzykę i style CSS stworzone
+    dla XMCL. Pobierz plik .xtheme i zaimportuj go w ustawieniach motywu
+    launchera.
+  submit: Dodaj motyw
+  repository: Repozytorium motywów
+  filterByTag: Filtruj po tagu
+  allThemes: Wszystkie motywy
+  loading: Ładowanie motywów…
+  unavailable: Katalog motywów społeczności jest chwilowo niedostępny.
+  empty: Nie opublikowano jeszcze żadnych motywów społeczności.
+  searchPlaceholder: Szukaj motywów po nazwie, autorze lub tagu…
+  inView: "Widocznych motywów: {count}"
+  noMatch: Żaden motyw nie pasuje do filtra.
+  zoom: Powiększ
+  downloadsCount: "Pobrań: {count}"
+  download: Pobierz .xtheme
+  downloading: Pobieranie…
+  close: Zamknij
+  prev: Poprzedni
+  next: Następny

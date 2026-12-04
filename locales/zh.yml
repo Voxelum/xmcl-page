@@ -71,7 +71,8 @@ deskgap:
   title: 什么是 DeskGap？它与 Electron 版本有何区别？
   summary: DeskGap 是实验性的轻量级 Windows x64 版本，使用系统内置的 WebView2 代替打包完整 Chromium（Electron）。
   diffSize: "体积显著缩小（约 20 MB，而 Electron/APPX 约 150 MB），内存占用更低。"
-  diffSigning: "仅限手动安装：未进行 Authenticode 代码签名且未启用自动更新（启动器会主动拒绝未签名的 EXE 自动更新）。如需签名版本与自动更新，请使用网络安装包或 APPX。"
+  diffSigning: "仅限手动安装：未进行 Authenticode 代码签名且未启用自动更新（启动器会主动拒绝未签名的 EXE
+    自动更新）。如需签名版本与自动更新，请使用网络安装包或 APPX。"
 download-portable: 便携版
 download-dmg: DMG
 download-snap: Snap
@@ -815,3 +816,25 @@ docGroups:
   gameAndMods: 02 / 游戏与模组
   multiplayerAndTroubleshooting: 03 / 联机与故障诊断
   coreAndDev: 04 / 核心架构与 API
+themes:
+  nav: 社区主题
+  kicker: 社区画廊
+  title: 社区主题
+  subtitle: 浏览社区为 XMCL 制作的配色方案、动态背景、背景音乐和自定义 CSS 样式。下载 .xtheme 文件并在启动器主题设置中导入。
+  submit: 提交主题
+  repository: 主题仓库
+  filterByTag: 按标签筛选
+  allThemes: 全部主题
+  loading: 正在加载主题…
+  unavailable: 社区主题目录暂时不可用。
+  empty: 暂无已发布的社区主题。
+  searchPlaceholder: 按名称、作者或标签搜索主题…
+  inView: 当前显示 {count} 个主题
+  noMatch: 没有符合筛选条件的主题。
+  zoom: 放大
+  downloadsCount: "{count} 次下载"
+  download: 下载 .xtheme
+  downloading: 下载中…
+  close: 关闭
+  prev: 上一张
+  next: 下一张

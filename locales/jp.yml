@@ -792,3 +792,26 @@ docGroups:
   gameAndMods: 02 / ゲームとMOD
   multiplayerAndTroubleshooting: 03 / マルチプレイと診断
   coreAndDev: 04 / コアアーキテクチャとAPI
+themes:
+  nav: テーマ
+  kicker: コミュニティギャラリー
+  title: コミュニティテーマ
+  subtitle: XMCL 向けのカスタム配色、アニメーション背景、BGM、CSS スタイルを探しましょう。.xtheme
+    をダウンロードしてランチャーのテーマ設定からインポートできます。
+  submit: テーマを投稿
+  repository: テーマリポジトリ
+  filterByTag: タグで絞り込み
+  allThemes: すべてのテーマ
+  loading: テーマを読み込み中…
+  unavailable: コミュニティテーマカタログは一時的に利用できません。
+  empty: 公開されているコミュニティテーマはまだありません。
+  searchPlaceholder: 名前・作者・タグでテーマを検索…
+  inView: "{count} 件のテーマを表示中"
+  noMatch: 条件に一致するテーマがありません。
+  zoom: 拡大
+  downloadsCount: "{count} ダウンロード"
+  download: .xtheme をダウンロード
+  downloading: ダウンロード中…
+  close: 閉じる
+  prev: 前へ
+  next: 次へ

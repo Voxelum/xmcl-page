@@ -93,7 +93,11 @@ export function loadTheme(location: string, locale: string) {
     ]
     nav.splice(1, 0, { text: localeMessages.features?.label || 'Features', link: `/${locale}/features/`, activeMatch: `/${locale}/features/(.+)?` })
 
-    nav.push({ text: locale === 'zh' ? '社区主题' : 'Community Themes', link: '/themes' })
+    nav.push({
+        text: localeMessages.themes?.nav || 'Themes',
+        link: locale === 'ru' ? '/themes' : `/${locale}/themes`,
+        activeMatch: '^/(?:[a-zA-Z-]+/)?themes'
+    })
 
     const guideSection = loadSidebarSection(location, locale, 'guide')
     const protocolSection = loadSidebarSection(location, locale, 'protocol')

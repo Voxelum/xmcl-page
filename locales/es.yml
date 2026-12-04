@@ -925,3 +925,27 @@ docGroups:
   gameAndMods: 02 / Juego y Mods
   multiplayerAndTroubleshooting: 03 / Multijugador y Diagnóstico
   coreAndDev: 04 / Arquitectura Core y API
+themes:
+  nav: Temas
+  kicker: Galería de la comunidad
+  title: Temas de la comunidad
+  subtitle: Explora paletas, fondos animados, música ambiental y estilos CSS
+    creados para XMCL. Descarga un paquete .xtheme e impórtalo en los ajustes
+    del lanzador.
+  submit: Enviar tema
+  repository: Repositorio de temas
+  filterByTag: Filtrar por etiqueta
+  allThemes: Todos los temas
+  loading: Cargando temas…
+  unavailable: El catálogo de temas no está disponible temporalmente.
+  empty: Aún no se han publicado temas de la comunidad.
+  searchPlaceholder: Buscar temas por nombre, autor o etiqueta…
+  inView: "{count} temas visibles"
+  noMatch: Ningún tema coincide con tu filtro.
+  zoom: Ampliar
+  downloadsCount: "{count} descargas"
+  download: Descargar .xtheme
+  downloading: Descargando…
+  close: Cerrar
+  prev: Anterior
+  next: Siguiente

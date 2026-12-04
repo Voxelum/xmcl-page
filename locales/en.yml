@@ -9,10 +9,9 @@ intro:
     diskEfficient: Disk Efficient
     mods: Mods
   description: >-
-    XMCL is a modern Minecraft launcher that lets you
-    manage your massive resources like modpacks, resource packs, mods, shader
-    packs... It also has integration with Minecraft Forge, Fabric, Quilt,
-    CurseForge and Modrinth.
+    XMCL is a modern Minecraft launcher that lets you manage your massive
+    resources like modpacks, resource packs, mods, shader packs... It also has
+    integration with Minecraft Forge, Fabric, Quilt, CurseForge and Modrinth.
 label: English
 search:
   button:
@@ -32,14 +31,16 @@ documentation: Documentation
 docHub:
   kicker: Official Documentation
   title: XMCL Documentation Hub
-  description: Everything you need to install, configure, mod, play together, and understand XMCL architecture.
+  description: Everything you need to install, configure, mod, play together, and
+    understand XMCL architecture.
   searchPlaceholder: Search documentation, guides, settings, keywords...
   quickTopics: Quick topics
   viewSection: Explore section
   articlesCount: "{count} articles"
   backToHub: Back to Documentation Hub
   needHelp: Need Help?
-  needHelpDesc: Can't find what you are looking for? Join our community or contribute to the docs.
+  needHelpDesc: Can't find what you are looking for? Join our community or
+    contribute to the docs.
   joinDiscord: Join Discord
   githubRepo: GitHub Repository
   contributeDocs: Edit or Improve Docs
@@ -73,9 +74,13 @@ deskgap:
   close: Close
   badge: Unsigned Preview
   title: What is DeskGap & how does it differ from Electron?
-  summary: DeskGap is an experimental lightweight Windows x64 build that uses Windows' built-in WebView2 instead of bundling Chromium (Electron).
-  diffSize: "Much lighter (~20 MB vs ~150 MB for Electron/APPX) with lower memory footprint."
-  diffSigning: "Manual installation only: not Authenticode-signed and auto-updates are disabled (XMCL intentionally rejects unsigned EXEs for auto-updates). Use App Installer or APPX for signed builds and automatic updates."
+  summary: DeskGap is an experimental lightweight Windows x64 build that uses
+    Windows' built-in WebView2 instead of bundling Chromium (Electron).
+  diffSize: "Much lighter (~20 MB vs ~150 MB for Electron/APPX) with lower memory
+    footprint."
+  diffSigning: "Manual installation only: not Authenticode-signed and auto-updates
+    are disabled (XMCL intentionally rejects unsigned EXEs for auto-updates).
+    Use App Installer or APPX for signed builds and automatic updates."
 download-portable: Portable
 download-dmg: DMG
 download-snap: Snap
@@ -172,7 +177,8 @@ features:
   ui:
     kicker: XMCL / FEATURE CATALOG
     heading: The launcher, mapped.
-    description: Explore the workflows that make a modded Minecraft setup easier to build, understand, and share.
+    description: Explore the workflows that make a modded Minecraft setup easier to
+      build, understand, and share.
     all: All features
     search: Search features...
     features: features
@@ -187,120 +193,170 @@ features:
     instances:
       short: Instances
       title: Instances and profiles
-      description: Keep every Minecraft setup independent, visible, and ready to launch without losing the details that make it yours.
+      description: Keep every Minecraft setup independent, visible, and ready to
+        launch without losing the details that make it yours.
     community:
       short: Community
       title: Mods and community content
-      description: Discover, inspect, and install the projects that turn a Minecraft version into your next world.
+      description: Discover, inspect, and install the projects that turn a Minecraft
+        version into your next world.
     mods:
       short: Mod control
       title: Mod management
-      description: Keep a large modded setup understandable with search, grouping, dependency checks, and deliberate update controls.
+      description: Keep a large modded setup understandable with search, grouping,
+        dependency checks, and deliberate update controls.
     world-tools:
       short: World tools
       title: World tools
-      description: "Work with the worlds behind your instances: inspect their shape, select their pieces, and understand their materials."
+      description: "Work with the worlds behind your instances: inspect their shape,
+        select their pieces, and understand their materials."
     sharing:
       short: Sharing
       title: Sharing and multiplayer
-      description: Move a working setup from your machine to a friend, a server, or another install with the details intact.
+      description: Move a working setup from your machine to a friend, a server, or
+        another install with the details intact.
     accounts:
       short: Accounts
       title: Accounts and productivity
-      description: Keep identity, customization, and frequent actions close to the worlds you play.
+      description: Keep identity, customization, and frequent actions close to the
+        worlds you play.
     diagnostics:
       short: Diagnostics
       title: Diagnostics and assistance
-      description: When a launch fails, XMCL puts the evidence and the next action in the same place.
+      description: When a launch fails, XMCL puts the evidence and the next action in
+        the same place.
   items:
     instance-library:
       title: One organized instance library
-      benefit: See vanilla, modded, and experimental worlds together in one launch-ready home.
-      capabilities: Separate game versions and loaders|See Mods, Saves, and resources at a glance|Launch the setup you need
+      benefit: See vanilla, modded, and experimental worlds together in one
+        launch-ready home.
+      capabilities: Separate game versions and loaders|See Mods, Saves, and resources
+        at a glance|Launch the setup you need
     instance-create-modloaders:
       title: Create Java and Bedrock Instances
-      benefit: Start a new setup with the loader and edition that matches the world you want to play.
-      capabilities: Java Edition and experimental Bedrock support|Forge, Fabric, Quilt, NeoForge, OptiFine, and LabyMod|Minecraft and local version sources
+      benefit: Start a new setup with the loader and edition that matches the world
+        you want to play.
+      capabilities: Java Edition and experimental Bedrock support|Forge, Fabric,
+        Quilt, NeoForge, OptiFine, and LabyMod|Minecraft and local version
+        sources
     instance-folder-groups:
       title: Instance Folder Groups
-      benefit: Arrange many instances into folders so different worlds and setups stay easy to scan.
-      capabilities: Group instances by purpose or project|Keep related setups together|Switch between folders from the instance rail
+      benefit: Arrange many instances into folders so different worlds and setups stay
+        easy to scan.
+      capabilities: Group instances by purpose or project|Keep related setups
+        together|Switch between folders from the instance rail
     instance-settings:
       title: Instance settings
-      benefit: Tune Java, memory, versions, loaders, and launch behavior without touching another setup.
-      capabilities: Independent instance configuration|Version and loader selection|Per-instance appearance controls
+      benefit: Tune Java, memory, versions, loaders, and launch behavior without
+        touching another setup.
+      capabilities: Independent instance configuration|Version and loader
+        selection|Per-instance appearance controls
     instance-theme:
       title: Instance Theme
-      benefit: Give each world its own identity with backgrounds, colors, blur, fonts, and custom CSS.
-      capabilities: Background image and overlay|Rounded corners and font controls|Export and import a theme
+      benefit: Give each world its own identity with backgrounds, colors, blur, fonts,
+        and custom CSS.
+      capabilities: Background image and overlay|Rounded corners and font
+        controls|Export and import a theme
     local-server:
       title: Launch a local server
-      benefit: Turn an instance into a configurable local server with a world, player limit, and exportable files.
-      capabilities: MOTD, port, and player limit|World and server file selection|Export a server package
+      benefit: Turn an instance into a configurable local server with a world, player
+        limit, and exportable files.
+      capabilities: MOTD, port, and player limit|World and server file
+        selection|Export a server package
     server-list:
       title: Server List
-      benefit: Keep multiplayer destinations close to the instance that uses them and see their connection state.
-      capabilities: Server status and player count|Pin and remove destinations|Show connection failures clearly
+      benefit: Keep multiplayer destinations close to the instance that uses them and
+        see their connection state.
+      capabilities: Server status and player count|Pin and remove destinations|Show
+        connection failures clearly
     modpack-market:
       title: Modpack Market
-      benefit: Browse Modrinth, CurseForge, and FTB content from one searchable marketplace.
-      capabilities: Source, version, loader, and category filters|Trending and latest pack discovery|Open a pack detail page
+      benefit: Browse Modrinth, CurseForge, and FTB content from one searchable
+        marketplace.
+      capabilities: Source, version, loader, and category filters|Trending and latest
+        pack discovery|Open a pack detail page
     online-mod-search:
       title: Online Mod Search
-      benefit: Find compatible Mods across the major community platforms before they reach your instance.
-      capabilities: Modrinth and CurseForge sources|Minecraft version and loader filters|Environment and category filters
+      benefit: Find compatible Mods across the major community platforms before they
+        reach your instance.
+      capabilities: Modrinth and CurseForge sources|Minecraft version and loader
+        filters|Environment and category filters
     modpack-detail:
       title: Modpack Detail
-      benefit: Understand a pack before installing it, from screenshots and authors to technical requirements.
-      capabilities: Screenshots, tags, and project stats|Install and launch actions|Technical information and external resources
+      benefit: Understand a pack before installing it, from screenshots and authors to
+        technical requirements.
+      capabilities: Screenshots, tags, and project stats|Install and launch
+        actions|Technical information and external resources
     mod-collections:
       title: Mod Collections
-      benefit: Save projects you want to revisit and turn a collection into a reusable setup.
-      capabilities: Launcher collections|Followed Modrinth projects|Batch install and collection management
+      benefit: Save projects you want to revisit and turn a collection into a reusable
+        setup.
+      capabilities: Launcher collections|Followed Modrinth projects|Batch install and
+        collection management
     mod-detail:
       title: Mod Detail
-      benefit: Inspect a Mod before changing your instance and understand its versions, dependencies, and sources.
-      capabilities: Version selection and dependencies|Loaders, categories, and source links|Description and external resources
+      benefit: Inspect a Mod before changing your instance and understand its
+        versions, dependencies, and sources.
+      capabilities: Version selection and dependencies|Loaders, categories, and source
+        links|Description and external resources
     local-mods:
       title: Installed Mod Management
       benefit: See what is enabled, filter it quickly, and keep the working set healthy.
-      capabilities: Search, sort, and filter Mods|Check dependencies and unused content|Choose an update policy
+      capabilities: Search, sort, and filter Mods|Check dependencies and unused
+        content|Choose an update policy
     custom-mod-groups:
       title: Custom Mod Groups
-      benefit: Build your own groups and save the rules that organize a complex instance.
-      capabilities: Apply and save grouping rules|Group Mods from the context menu|Enable, disable, or inspect files
+      benefit: Build your own groups and save the rules that organize a complex
+        instance.
+      capabilities: Apply and save grouping rules|Group Mods from the context
+        menu|Enable, disable, or inspect files
     save-preview:
       title: Save Preview and Chunk Tools
-      benefit: Read a world visually before launching it and make precise Chunk-level changes.
-      capabilities: Pan and inspect world maps|Select, copy, or delete Chunks|Read world properties and materials
+      benefit: Read a world visually before launching it and make precise Chunk-level
+        changes.
+      capabilities: Pan and inspect world maps|Select, copy, or delete Chunks|Read
+        world properties and materials
     blueprint-preview:
       title: Blueprint Preview
-      benefit: Preview a structure in 3D and verify compatibility and materials before placing it in-game.
-      capabilities: Litematica and WorldEdit formats|Compatibility and missing Mod status|Materials list and format conversion
+      benefit: Preview a structure in 3D and verify compatibility and materials before
+        placing it in-game.
+      capabilities: Litematica and WorldEdit formats|Compatibility and missing Mod
+        status|Materials list and format conversion
     modpack-export:
       title: Modpack Export
-      benefit: Package an instance for other players without losing the metadata and files that make it work.
-      capabilities: CurseForge and Modrinth export|Author, description, and URL metadata|Choose files and assets to include
+      benefit: Package an instance for other players without losing the metadata and
+        files that make it work.
+      capabilities: CurseForge and Modrinth export|Author, description, and URL
+        metadata|Choose files and assets to include
     server-export:
       title: Server Export
-      benefit: Select the right world and server files, then export a local server with a clear configuration.
-      capabilities: Export to a folder or upload|Select server files|Configure MOTD and server options
+      benefit: Select the right world and server files, then export a local server
+        with a clear configuration.
+      capabilities: Export to a folder or upload|Select server files|Configure MOTD
+        and server options
     account-login:
       title: Multiple Auth Services
-      benefit: Choose the account service that matches how you play, from Microsoft to offline and third-party services.
-      capabilities: Microsoft and offline accounts|Ely.by and LittleSkin services|Add and manage authentication services
+      benefit: Choose the account service that matches how you play, from Microsoft to
+        offline and third-party services.
+      capabilities: Microsoft and offline accounts|Ely.by and LittleSkin services|Add
+        and manage authentication services
     quick-action:
       title: Quick Action
       benefit: Find instances and commands without leaving the page you are working on.
-      capabilities: Search commands, instances, and Mods|Launch or create an instance|Keyboard-first navigation with Ctrl+K
+      capabilities: Search commands, instances, and Mods|Launch or create an
+        instance|Keyboard-first navigation with Ctrl+K
     crash-diagnosis:
       title: Crash and Launch Failure Reports
-      benefit: Read the actual logs, crash reports, and server output behind a failed launch.
-      capabilities: Logs, crash reports, and launch failures|Mod resolution errors and exit codes|Copy a prompt for external AI tools
+      benefit: Read the actual logs, crash reports, and server output behind a failed
+        launch.
+      capabilities: Logs, crash reports, and launch failures|Mod resolution errors and
+        exit codes|Copy a prompt for external AI tools
     ai-agent:
       title: Built-in AI Agent
-      benefit: Let an agent inspect the instance virtual filesystem and explain an actionable fix.
-      capabilities: Read instance files and reports|Investigate before making a conclusion|Apply an actionable fix when possible
+      benefit: Let an agent inspect the instance virtual filesystem and explain an
+        actionable fix.
+      capabilities: Read instance files and reports|Investigate before making a
+        conclusion|Apply an actionable fix when possible
 modernHome:
   kicker: OPEN SOURCE MINECRAFT LAUNCHER
   visualLabel: BUILT FOR MODDED WORLDS
@@ -320,7 +376,8 @@ modernHome:
   workflow:
     kicker: THE XMCL WORKFLOW
     title: Everything your worlds need.
-    description: Designed for players who want the power of a modded setup without the maintenance overhead.
+    description: Designed for players who want the power of a modded setup without
+      the maintenance overhead.
     stageLabel: XMCL / WORKFLOW
     scrollHint: SCROLL TO EXPLORE
   openSource:
@@ -336,7 +393,8 @@ modernHome:
     statsNote: GitHub project signals captured when this site was built.
     contributors: CONTRIBUTORS
     inView: IN VIEW
-    contributorsCopy: Every issue, pull request, translation, and idea helps shape the next release.
+    contributorsCopy: Every issue, pull request, translation, and idea helps shape
+      the next release.
   sponsor:
     label: SPONSOR XMCL
     title: Keep the launcher moving.
@@ -352,31 +410,38 @@ modernHome:
     setup:
       title: Every setup, one launcher
       short: Multi-loader, multi-instance
-      description: Create and manage separate Minecraft instances across Forge, Fabric, Quilt, NeoForge, OptiFine, LabyMod, and experimental Bedrock support, with installation handled for you.
+      description: Create and manage separate Minecraft instances across Forge,
+        Fabric, Quilt, NeoForge, OptiFine, LabyMod, and experimental Bedrock
+        support, with installation handled for you.
       alt: XMCL Create Game dialog with multiple Mod Loaders and Bedrock Edition
       link: Explore instance setup
     discover:
       title: Find community content
       short: Modrinth, CurseForge, and FTB
-      description: Browse modpacks and community projects, filter them by version and loader, and move from discovery to play.
+      description: Browse modpacks and community projects, filter them by version and
+        loader, and move from discovery to play.
       alt: XMCL modpack market with community content filters
       link: Explore community content
     mods:
       title: Keep modded setups under control
       short: Search, group, update
-      description: Manage installed Mods, inspect dependencies, organize custom groups, and keep a large setup understandable.
+      description: Manage installed Mods, inspect dependencies, organize custom
+        groups, and keep a large setup understandable.
       alt: XMCL local Mod management with filters and update controls
       link: Explore Mod management
     accounts:
       title: Your accounts, your way
       short: Microsoft, offline, and more
-      description: Connect the account service that fits your setup, from Microsoft and offline profiles to third-party authentication services, without leaving the launcher.
+      description: Connect the account service that fits your setup, from Microsoft
+        and offline profiles to third-party authentication services, without
+        leaving the launcher.
       alt: XMCL account login dialog with multiple authentication services
       link: Explore account support
 siteFooter:
   ariaLabel: Site footer
   navigation: Footer navigation
-  description: Open-source Minecraft infrastructure for players, Linux desktops, and the people who build the worlds we play.
+  description: Open-source Minecraft infrastructure for players, Linux desktops,
+    and the people who build the worlds we play.
   status: Open source · built in public
   explore:
     title: Explore
@@ -400,7 +465,9 @@ sceneLanding:
   linux:
     eyebrow: XMCL / LINUX EDITION
     title: The Minecraft launcher that feels native on Linux.
-    lede: A polished, open-source launcher for Linux desktops and Steam Deck. Pick the package your distribution expects, plug into a 4K display, and keep every world one clear launch away.
+    lede: A polished, open-source launcher for Linux desktops and Steam Deck. Pick
+      the package your distribution expects, plug into a 4K display, and keep
+      every world one clear launch away.
     primaryAction: Download for Linux
     secondaryAction: See the Linux workflow
     heroNote: Native Linux builds, ARM64 options, and Flathub support
@@ -410,7 +477,9 @@ sceneLanding:
     visualStatus: READY FOR YOUR NEXT WORLD
     workflowKicker: A LINUX-FIRST WORKFLOW
     workflowTitle: From package manager to play session without the friction.
-    workflowDescription: 'XMCL keeps the things Linux players care about close: predictable installs, a sharp interface, and independent game environments that stay easy to move between.'
+    workflowDescription: 'XMCL keeps the things Linux players care about close:
+      predictable installs, a sharp interface, and independent game environments
+      that stay easy to move between.'
     signals:
       packages:
         number: '05'
@@ -428,7 +497,9 @@ sceneLanding:
       install:
         label: 01 / CHOOSE YOUR INSTALL
         title: Use the format your distribution understands.
-        description: Download a native package for your desktop or use Flathub when you want a portable, Steam Deck-friendly route. XMCL also offers ARM64 builds where the hardware calls for them.
+        description: Download a native package for your desktop or use Flathub when you
+          want a portable, Steam Deck-friendly route. XMCL also offers ARM64
+          builds where the hardware calls for them.
         point1: DEB and RPM for mainstream Linux desktops
         point2: AppImage and tar.xz for portable installs
         point3: Flathub support for Steam Deck
@@ -436,7 +507,9 @@ sceneLanding:
       organize:
         label: 02 / KEEP IT ORGANIZED
         title: Every instance gets its own clean runway.
-        description: Separate vanilla, modded, testing, and server setups without juggling folders by hand. Your versions, loaders, mods, saves, and settings stay together.
+        description: Separate vanilla, modded, testing, and server setups without
+          juggling folders by hand. Your versions, loaders, mods, saves, and
+          settings stay together.
         point1: Independent game data and launch settings
         point2: Forge, Fabric, Quilt, NeoForge, and more
         point3: Fast switching between worlds and experiments
@@ -444,7 +517,9 @@ sceneLanding:
       anywhere:
         label: 03 / PLAY ANYWHERE
         title: A desktop launcher that travels well.
-        description: Move from a Linux desktop to a Steam Deck session without giving up a clear library or a dependable setup. XMCL gives your collection room to grow without turning it into a spreadsheet.
+        description: Move from a Linux desktop to a Steam Deck session without giving up
+          a clear library or a dependable setup. XMCL gives your collection room
+          to grow without turning it into a spreadsheet.
         point1: Flathub path designed for Steam Deck
         point2: A focused interface on 4K displays
         point3: Open source and built for Linux players
@@ -452,12 +527,15 @@ sceneLanding:
     download:
       kicker: DOWNLOAD FOR LINUX
       title: Install XMCL your way.
-      description: Choose the package that belongs on your system, or use Flathub to bring XMCL to Steam Deck.
+      description: Choose the package that belongs on your system, or use Flathub to
+        bring XMCL to Steam Deck.
       link: See every release and prebuild
   creators:
     eyebrow: XMCL / FOR MODPACK CREATORS
     title: Build modpacks with the whole release loop in one place.
-    lede: Discover projects, resolve dependencies, test a working set, diagnose crashes, and export a clean Modrinth or CurseForge pack without leaving your launcher.
+    lede: Discover projects, resolve dependencies, test a working set, diagnose
+      crashes, and export a clean Modrinth or CurseForge pack without leaving
+      your launcher.
     primaryAction: Explore creator workflows
     secondaryAction: Open the feature catalog
     heroNote: Modrinth and CurseForge workflows, with AI-assisted diagnosis
@@ -467,7 +545,9 @@ sceneLanding:
     visualStatus: WORKING SET IN SYNC
     workflowKicker: THE CREATOR LOOP
     workflowTitle: A faster path from rough idea to a pack players can actually launch.
-    workflowDescription: 'XMCL treats a modpack as a living system. Explore both catalogs, make deliberate changes, and let the launcher surface the relationships that keep your release healthy.'
+    workflowDescription: 'XMCL treats a modpack as a living system. Explore both
+      catalogs, make deliberate changes, and let the launcher surface the
+      relationships that keep your release healthy.'
     signals:
       sources:
         number: '2×'
@@ -485,7 +565,9 @@ sceneLanding:
       discover:
         label: 01 / DISCOVER
         title: Search both ecosystems without splitting your focus.
-        description: Find projects across Modrinth and CurseForge with version, loader, environment, and category filters. XMCL maps projects across both sources so you can compare the same work with less guesswork.
+        description: Find projects across Modrinth and CurseForge with version, loader,
+          environment, and category filters. XMCL maps projects across both
+          sources so you can compare the same work with less guesswork.
         point1: Modrinth and CurseForge search in one flow
         point2: Minecraft version and loader compatibility filters
         point3: Cross-platform project mapping
@@ -493,7 +575,9 @@ sceneLanding:
       build:
         label: 02 / BUILD
         title: Make dependencies part of the plan.
-        description: When a mod needs another mod, XMCL can install the dependency with it. When you enable or disable a project, the launcher helps keep the resulting set coherent instead of making you trace the graph manually.
+        description: When a mod needs another mod, XMCL can install the dependency with
+          it. When you enable or disable a project, the launcher helps keep the
+          resulting set coherent instead of making you trace the graph manually.
         point1: Automatic dependency installation
         point2: Dependency-aware enable and disable actions
         point3: Inspect versions, loaders, and project metadata
@@ -501,7 +585,9 @@ sceneLanding:
       curate:
         label: 03 / CURATE
         title: Keep the working set lean and intentional.
-        description: Search, sort, group, update, and remove the mods that no longer belong. Custom groups make it easy to test optional content, compare profiles, or keep a release candidate focused.
+        description: Search, sort, group, update, and remove the mods that no longer
+          belong. Custom groups make it easy to test optional content, compare
+          profiles, or keep a release candidate focused.
         point1: Automatic mod update checks
         point2: Custom groups for optional and test content
         point3: Find and remove unused mods
@@ -509,7 +595,9 @@ sceneLanding:
       export:
         label: 04 / EXPORT
         title: Ship one pack in the format your players need.
-        description: Export a polished Modrinth or CurseForge modpack with the right metadata and selected files. The release step becomes a repeatable part of the workflow, not a last-minute archive operation.
+        description: Export a polished Modrinth or CurseForge modpack with the right
+          metadata and selected files. The release step becomes a repeatable
+          part of the workflow, not a last-minute archive operation.
         point1: One-click Modrinth and CurseForge export
         point2: Author, description, URL, and version metadata
         point3: Choose exactly which files and assets ship
@@ -517,7 +605,9 @@ sceneLanding:
       diagnose:
         label: 05 / DIAGNOSE
         title: Let AI help turn crash reports into fixes.
-        description: When a test launch fails, XMCL puts logs, crash reports, and an AI agent in the same place. The agent can inspect the instance context and explain an actionable next step.
+        description: When a test launch fails, XMCL puts logs, crash reports, and an AI
+          agent in the same place. The agent can inspect the instance context
+          and explain an actionable next step.
         point1: Read launch logs and crash reports in context
         point2: AI-assisted investigation of instance files
         point3: Resolve mod conflicts before release
@@ -525,7 +615,9 @@ sceneLanding:
     cta:
       kicker: A WORKBENCH FOR YOUR NEXT RELEASE
       title: Make the pack. Ship the pack. Keep it healthy.
-      description: XMCL gives creators a fast local loop for discovery, testing, diagnosis, and export across the two ecosystems your players already use.
+      description: XMCL gives creators a fast local loop for discovery, testing,
+        diagnosis, and export across the two ecosystems your players already
+        use.
       button: Explore every feature
 commercial:
   common:
@@ -556,7 +648,8 @@ commercial:
     debt: Future top-ups first settle {amount} of outstanding balance.
     available: Available balance
     availableHint: Ready to use across XMCL services
-    homeFundingRequired: Your balance is not enough for Together Home. Add at least {amount}, then return to Together to purchase it.
+    homeFundingRequired: Your balance is not enough for Together Home. Add at least
+      {amount}, then return to Together to purchase it.
     reserved: Reserved
     reservedHint: Held for active usage
     history: History
@@ -579,7 +672,8 @@ commercial:
     noUsage: No metered usage yet.
     loadError: Billing data could not be loaded.
     securedTitle: Payments secured by Waffo
-    securedDescription: Card and buyer details are handled on Waffo Pancake’s hosted checkout. XMCL never receives your card number.
+    securedDescription: Card and buyer details are handled on Waffo Pancake’s hosted
+      checkout. XMCL never receives your card number.
   checkout:
     title: Add funds
     description: Top up your XMCL balance securely with Waffo Pancake.
@@ -596,31 +690,39 @@ commercial:
     newTopUp: Start a new top-up
     invalidAmount: Enter a positive whole amount before continuing.
     unsafeUrl: The service did not return a safe Waffo checkout URL.
-    opened: Complete or cancel in Waffo checkout, then return here. XMCL will refresh the order and balance.
-    blocked: The approval window was blocked. Allow it, then try again with the same checkout intent.
+    opened: Complete or cancel in Waffo checkout, then return here. XMCL will
+      refresh the order and balance.
+    blocked: The approval window was blocked. Allow it, then try again with the same
+      checkout intent.
     returnRecorded: Checkout return recorded.
     returnDetected: Checkout return detected.
     refreshFailed: XMCL attempted to refresh the order and balance.
-    restoreFailed: The previous checkout could not be restored. Retry uses the same payment intent.
-    newIntent: A new payment intent can now be created. Do not use the previous Waffo checkout link.
+    restoreFailed: The previous checkout could not be restored. Retry uses the same
+      payment intent.
+    newIntent: A new payment intent can now be created. Do not use the previous
+      Waffo checkout link.
   server:
     eyebrow: XMCL PLAY / ALWAYS ONLINE
     title: A world that is ready whenever your group is.
-    description: Give your group an always-available modded world, without making one friend keep a computer online.
+    description: Give your group an always-available modded world, without making
+      one friend keep a computer online.
     storyLink: XMCL's sad backstory
     billingLink: Billing & balance
     from: From
     priceSuffix: / month + runtime
     experienceEyebrow: TOGETHER CAMP · LODGE · VILLAGE
     experienceTitle: No host player. No waiting for someone to come online.
-    experienceDescription: Keep the group's modded world on persistent infrastructure and choose the capacity that fits the pack.
+    experienceDescription: Keep the group's modded world on persistent
+      infrastructure and choose the capacity that fits the pack.
     alwaysAvailable: world availability
     performancePlans: performance configurations
     aiBonus: included AI units / month
     alwaysOnTitle: The world stays with the group
-    alwaysOnDescription: Friends can return to the same persistent world without depending on one player's computer or schedule.
+    alwaysOnDescription: Friends can return to the same persistent world without
+      depending on one player's computer or schedule.
     rightSizeTitle: Match the server to the modpack
-    rightSizeDescription: Choose the performance, memory, and storage that fit the pack today, then move up when the group needs more.
+    rightSizeDescription: Choose the performance, memory, and storage that fit the
+      pack today, then move up when the group needs more.
     signInTitle: Sign in to manage servers
     signInDescription: Server plans and subscriptions belong to your XMCL account.
     overview: Server subscription
@@ -633,7 +735,8 @@ commercial:
     cancel: Cancel plan
     plansEyebrow: Shared hosting
     choosePlan: Choose a plan
-    planDescription: Monthly access plus metered runtime. Every active plan includes AI assistance for modpack and server setup.
+    planDescription: Monthly access plus metered runtime. Every active plan includes
+      AI assistance for modpack and server setup.
     current: Current
     perMonth: / month
     runtimePrice: + {amount} per running hour
@@ -652,13 +755,15 @@ commercial:
     cancelError: The subscription could not be cancelled.
     managerEyebrow: Your hosted servers
     managerTitle: Server management
-    managerDescription: Each server runs and bills independently. Check its status and power it on or off here.
+    managerDescription: Each server runs and bills independently. Check its status
+      and power it on or off here.
     serverNumber: '{plan} server {number}'
     start: Start server
     stop: Stop server
     cpuUsage: CPU usage
     memoryUsage: Memory usage
-    launcherGuide: Use the XMCL launcher to change mods, modpacks, worlds, and other detailed settings.
+    launcherGuide: Use the XMCL launcher to change mods, modpacks, worlds, and other
+      detailed settings.
     operationError: Unable to change the server state.
     status:
       pending: Waiting for capacity
@@ -673,13 +778,16 @@ commercial:
       deleted: Deleted
     plusEyebrow: PREFER FRIEND-HOSTED?
     plusTitle: Start from your own computer instead.
-    plusDescription: Together keeps direct friend multiplayer reliable and includes the same kind of modpack troubleshooting assistance.
+    plusDescription: Together keeps direct friend multiplayer reliable and includes
+      the same kind of modpack troubleshooting assistance.
     plusAction: Explore friend multiplayer
   plus:
     eyebrow: XMCL TOGETHER
     title: The best Minecraft setup is the friends you play with.
-    description: From building the modpack and staying connected to maintaining the server, XMCL Together lets you enjoy Minecraft modpacks with friends.
-    projectBoundary: XMCL remains free and open source. Together is optional, and the launcher works without a Together account.
+    description: From building the modpack and staying connected to maintaining the
+      server, XMCL Together lets you enjoy Minecraft modpacks with friends.
+    projectBoundary: XMCL remains free and open source. Together is optional, and
+      the launcher works without a Together account.
     serviceOperator: XMCL Together is an optional online service operated by CI010.
     storyLink: The story of XMCL
     perMonth: / month
@@ -689,7 +797,8 @@ commercial:
       heroNote: Four plans. One will fit your group.
       eyebrow: Choose a plan
       title: Decide where the world runs.
-      description: All four plans serve the same goal—helping your group maintain and play in one shared modpack world.
+      description: All four plans serve the same goal—helping your group maintain and
+        play in one shared modpack world.
       recommended: Most modpacks
       perMonth: / month
       flatMonthly: 20 GB relay included · $0.08 / GB after
@@ -705,32 +814,42 @@ commercial:
       aiIncludedDescription: Help building modpacks, troubleshooting, and maintaining servers
       home:
         location: Friend-hosted
-        description: Relay-enhanced multiplayer built for friends whose P2P connections are difficult or unstable; 20 GB typically gives 3 friends about 65 hours each month.
+        description: Relay-enhanced multiplayer built for friends whose P2P connections
+          are difficult or unstable; 20 GB typically gives 3 friends about 65
+          hours each month.
         runsOn: Your own computer
         bestFor: Groups that play occasionally
         connection: 300+ global relay locations
       camp:
-        description: A small but capable starting point for 2–4 friends playing a lighter modpack.
+        description: A small but capable starting point for 2–4 friends playing a
+          lighter modpack.
       lodge:
-        description: Balanced performance and price for 4–6 friends playing a typical modpack.
+        description: Balanced performance and price for 4–6 friends playing a typical
+          modpack.
       village:
-        description: Room for 6–10 friends, larger modpacks, more content, and more concurrent players.
+        description: Room for 6–10 friends, larger modpacks, more content, and more
+          concurrent players.
     shared:
       eyebrow: Included with every plan
       title: More than keeping a server online.
-      description: Together helps with the whole journey from modpack to shared world instead of leaving one friend with every technical problem.
+      description: Together helps with the whole journey from modpack to shared world
+        instead of leaving one friend with every technical problem.
       aiTitle: AI-assisted creation and maintenance
-      aiDescription: Get help choosing and tuning mods, resolving dependencies and crashes, and handling server setup and routine maintenance.
+      aiDescription: Get help choosing and tuning mods, resolving dependencies and
+        crashes, and handling server setup and routine maintenance.
       worldTitle: The world stays with the group
-      worldDescription: Home makes friend hosting easier to reach; hosted plans preserve the world and configuration until the group returns.
+      worldDescription: Home makes friend hosting easier to reach; hosted plans
+        preserve the world and configuration until the group returns.
     runtime:
       eyebrow: CAMP · LODGE · VILLAGE
       title: Pay for the hours the server actually runs.
-      description: A low monthly fee keeps the plan, world, saves, and configuration. Hourly charges apply only while the server is running.
+      description: A low monthly fee keeps the plan, world, saves, and configuration.
+        Hourly charges apply only while the server is running.
       playTitle: Start it when needed
       playDescription: Turn it on when friends are ready and pay for actual running hours.
       pauseTitle: Pause when nobody is playing
-      pauseDescription: Runtime charges stop while paused; continue from the same world next time.
+      pauseDescription: Runtime charges stop while paused; continue from the same
+        world next time.
     confirm:
       serverNumber: '{plan} server #{number}'
       addAnother: Add another server
@@ -738,23 +857,29 @@ commercial:
       purchaseEyebrow: Create a server
       cancelEyebrow: Cancel a server
       purchaseTitle: Confirm {plan} purchase
-      purchaseDescription: The {monthly} monthly fee is charged immediately. Runtime costs {hourly}/hour and stops while paused. Each server is billed independently and includes complimentary AI service.
+      purchaseDescription: The {monthly} monthly fee is charged immediately. Runtime
+        costs {hourly}/hour and stops while paused. Each server is billed
+        independently and includes complimentary AI service.
       regionLabel: Server location
-      regionDescription: Choose the location closest to most players. The current configuration supports {count} Vultr locations.
+      regionDescription: Choose the location closest to most players. The current
+        configuration supports {count} Vultr locations.
       testRegions: Test and recommend
       testingRegions: Testing…
       testComplete: Selected {location}, with the lowest measured latency ({latency} ms).
       testUnavailable: The speed test is unavailable. Please choose a location manually.
       cancelTitle: Confirm cancellation of {plan}
-      cancelDescription: Cancellation takes effect at the end of the current period on {date}. The server remains available until then.
+      cancelDescription: Cancellation takes effect at the end of the current period on
+        {date}. The server remains available until then.
       retentionTitle: Saves move to cold storage for 30 days
-      retentionDescription: Download the save before {date} from Server management → this server → Data & export. It is permanently deleted after that date.
+      retentionDescription: Download the save before {date} from Server management →
+        this server → Data & export. It is permanently deleted after that date.
       back: Go back
       purchase: Confirm purchase
       cancel: Confirm cancellation
     experienceEyebrow: TOGETHER HOME · FRIEND-HOSTED
     experienceTitle: Less troubleshooting. More time in the same world.
-    experienceDescription: Together helps your group solve modpack problems and keeps multiplayer moving when a direct connection cannot.
+    experienceDescription: Together helps your group solve modpack problems and
+      keeps multiplayer moving when a direct connection cannot.
     networkLocations: global relay locations
     automatic: Automatic
     nearestRelay: nearest-location routing
@@ -770,7 +895,8 @@ commercial:
     cancel: Cancel subscription
     addFunds: Add funds
     inactiveTitle: Start XMCL Together
-    inactiveDescription: Subscribe using your XMCL cash balance. The first month is charged immediately.
+    inactiveDescription: Subscribe using your XMCL cash balance. The first month is
+      charged immediately.
     activeTitle: XMCL Together is active
     paymentDueTitle: Payment required
     paymentDueDescription: Add funds to your billing balance to resume Together.
@@ -791,19 +917,25 @@ commercial:
     turnEgress: authenticated relay traffic
     turnUsage: '{consumed} used of {included}'
     remainingUnavailable: Remaining usage is not available.
-    meteringUnavailable: Usage metering is not connected yet; this is the included allowance, not a remaining balance.
+    meteringUnavailable: Usage metering is not connected yet; this is the included
+      allowance, not a remaining balance.
     sourcesTitle: Active allowance sources
     source:
       plus: 'Together: {ai} AI units and {turn} relay'
       shared_hosting: 'Server plan: {ai} AI units and no TURN'
-    serverBonus: Every active server plan separately includes 200,000 AI units each month to help with modpack and server setup.
+    serverBonus: Every active server plan separately includes 200,000 AI units each
+      month to help with modpack and server setup.
     aiTitle: Get the modpack working
-    aiDescription: Diagnose crashes, dependency conflicts, and configuration problems without making one friend become the group's full-time support desk.
+    aiDescription: Diagnose crashes, dependency conflicts, and configuration
+      problems without making one friend become the group's full-time support
+      desk.
     turnTitle: Keep everyone connected
-    turnDescription: XMCL tries a direct connection first, then automatically uses the nearest available relay when networks or routers get in the way.
+    turnDescription: XMCL tries a direct connection first, then automatically uses
+      the nearest available relay when networks or routers get in the way.
     serverEyebrow: NEED MORE?
     serverTitle: Give the group an always-available world.
-    serverDescription: Rent a dedicated XMCL server when peer hosting is no longer enough, with persistent storage and selectable performance.
+    serverDescription: Rent a dedicated XMCL server when peer hosting is no longer
+      enough, with persistent storage and selectable performance.
     serverAction: View server plans
   accountLinks:
     title: XMCL services
@@ -815,3 +947,27 @@ commercial:
     serverEyebrow: Servers
     serverTitle: Shared hosting
     serverDescription: Choose a server plan and manage its subscription.
+themes:
+  nav: Themes
+  kicker: Community Gallery
+  title: Community Themes
+  subtitle: Browse custom palettes, animated backgrounds, ambient music, and CSS
+    styles made for XMCL. Download an .xtheme package and import it from
+    launcher theme settings.
+  submit: Submit a Theme
+  repository: Theme Repository
+  filterByTag: Filter by tag
+  allThemes: All Themes
+  loading: Loading themes…
+  unavailable: The community theme catalog is temporarily unavailable.
+  empty: No community themes have been published yet.
+  searchPlaceholder: Search themes by name, author, or tag…
+  inView: "{count} themes in view"
+  noMatch: No themes match your filter.
+  zoom: Zoom
+  downloadsCount: "{count} downloads"
+  download: Download .xtheme
+  downloading: Downloading…
+  close: Close
+  prev: Prev
+  next: Next
