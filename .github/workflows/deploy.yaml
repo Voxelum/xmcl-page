@@ -28,6 +28,8 @@ jobs:
     environment: ${{ github.ref_name == 'staging' && 'staging' || 'production' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          lfs: true
       - uses: actions/checkout@v4
         with:
           repository: voxelum/minecraft-launcher-core-node

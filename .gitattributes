@@ -1,0 +1,1 @@
+theme-catalog/entries/**/*.xtheme filter=lfs diff=lfs merge=lfs -text

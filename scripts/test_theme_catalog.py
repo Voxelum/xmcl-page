@@ -45,6 +45,15 @@ class CatalogTest(unittest.TestCase):
             with self.subTest(data=data[:30]), self.assertRaises((ValueError, zipfile.BadZipFile)):
                 validate_package(data)
 
+    def test_lfs_pointer_rejected(self):
+        pointer = (
+            b'version https://git-lfs.github.com/spec/v1\n'
+            b'oid sha256:4d7a214614ab2935c943f9e0ff69d22eadbb8f32b1258daaa5e2ca24d17e2393\n'
+            b'size 12345\n'
+        )
+        with self.assertRaisesRegex(ValueError, 'Git LFS pointer'):
+            validate_package(pointer)
+
     def test_bad_previews(self):
         for data in (b'<svg/>', preview(2561), preview()[:-4], preview() + b'trailing'):
             with self.subTest(data=data[:30]), self.assertRaises(ValueError):

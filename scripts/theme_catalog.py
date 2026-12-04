@@ -42,7 +42,12 @@ def decode(data):
     return result
 
 
+LFS_POINTER_PREFIX = b'version https://git-lfs.github.com/spec/v1'
+
+
 def validate_package(data):
+    require(not data.startswith(LFS_POINTER_PREFIX),
+            'theme.xtheme is a Git LFS pointer; fetch LFS objects before validating')
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         entries = archive.infolist()
         require(len(entries) == 1 and entries[0].orig_filename == 'theme.json',
