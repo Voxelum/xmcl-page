@@ -136,12 +136,12 @@ function getDownloadCount(theme: Theme): number {
 
 async function loadDownloadCounts(list: Theme[]) {
   const local = readLocalCounts()
-  const merged: Record<string, number> = {}
+  const fallback: Record<string, number> = {}
   for (const theme of list) {
     const key = getKey(theme)
-    merged[key] = local[key] || 0
+    fallback[key] = local[key] || 0
   }
-  downloadCounts.value = merged
+  downloadCounts.value = fallback
   if (!list.length) return
   try {
     const ids = list.map(getKey).join(',')
@@ -149,10 +149,10 @@ async function loadDownloadCounts(list: Theme[]) {
     if (!response.ok) return
     const payload = await response.json()
     if (payload && payload.counts && typeof payload.counts === 'object') {
-      const next = { ...downloadCounts.value }
-      for (const [key, value] of Object.entries(payload.counts)) {
-        const numeric = Number(value) || 0
-        next[key] = Math.max(next[key] || 0, numeric)
+      const next: Record<string, number> = {}
+      for (const theme of list) {
+        const key = getKey(theme)
+        next[key] = Number(payload.counts[key]) || 0
       }
       downloadCounts.value = next
       writeLocalCounts(next)
@@ -177,7 +177,7 @@ async function recordDownload(theme: Theme) {
     if (typeof payload?.count === 'number') {
       downloadCounts.value = {
         ...downloadCounts.value,
-        [key]: Math.max(optimistic, payload.count),
+        [key]: payload.count,
       }
       writeLocalCounts(downloadCounts.value)
     }
