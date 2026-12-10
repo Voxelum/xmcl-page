@@ -948,15 +948,25 @@ commercial:
     serverTitle: Shared hosting
     serverDescription: Choose a server plan and manage its subscription.
   dedicated:
-    eyebrow: DEDICATED SERVERS · PREVIEW
-    title: On-demand dedicated Minecraft servers
-    description: Provision a dedicated cloud VM when your group plays, then pause to snapshot the world and stop hourly billing.
+    eyebrow: SERVERS · PREVIEW
+    title: On-demand cloud Minecraft servers
+    description: Start a cloud server when your group plays, then pause to snapshot the world and stop hourly billing.
     refresh: Refresh
     stagingBadge: Preview
     perMonth: / month
     hourlyRate: '+ {hourly} / running hour · {hours}h cold-start minimum'
     perHourShort: /hr
     namePlaceholder: Server name (optional)
+    subdomainPlaceholder: Subdomain (optional)
+    subdomainLabel: Server domain
+    subdomainEdit: Edit domain
+    subdomainSave: Save
+    subdomainCancel: Cancel
+    subdomainUpdated: Server domain updated.
+    subdomainError: Server domain could not be updated.
+    subdomainTaken: That subdomain is already taken. Subdomains are first-come, first-served—please choose another one.
+    subdomainInvalid: Invalid subdomain. Use 3–32 lowercase letters, numbers, or hyphens (cannot start or end with a hyphen).
+    subdomainReserved: That subdomain is reserved. Please choose another one.
     subscribe: Create server
     working: Working…
     start: Start server
@@ -967,11 +977,11 @@ commercial:
     copied: Copied
     lastSaved: 'Last world snapshot: {size} · {time}'
     noSnapshotYet: Fresh world will be created on first start.
-    empty: No dedicated servers yet. Create one from an offer above to begin.
-    loadError: Dedicated servers could not be loaded.
-    createError: Dedicated server could not be created.
-    startError: Dedicated server could not be started.
-    stopError: Dedicated server could not be stopped.
+    empty: No servers yet. Create one from a plan above to begin.
+    loadError: Servers could not be loaded.
+    createError: Server could not be created.
+    startError: Server could not be started.
+    stopError: Server could not be stopped.
     stage:
       idle: Paused
       creating: Provisioning VM
@@ -985,13 +995,13 @@ commercial:
       failed: Needs attention
     stageHint:
       idle: World is safely archived in cloud storage. Hourly billing is paused.
-      creating: Allocating a fresh dedicated cloud VM in the selected region…
+      creating: Allocating a fresh cloud server in the selected region…
       bootstrapping: Installing the hardened runtime and verifying the server agent…
       enrolled: Downloading server files and restoring the latest world snapshot…
-      ready: Your dedicated server is online. Copy the address below to join in Minecraft.
+      ready: Your server is online. Copy the address below to join in Minecraft.
       stopping: Gracefully shutting down Minecraft and uploading a verified world snapshot…
-      saved: World snapshot verified and committed. Releasing the cloud VM…
-      releasing: Confirming the cloud VM is released and settling runtime billing…
+      saved: World snapshot verified and committed. Releasing the cloud server…
+      releasing: Confirming the cloud server is released and settling runtime billing…
       released: World is safely archived in cloud storage. Hourly billing is paused.
       failed: Startup did not complete. Unused pre-readiness reservations are refunded automatically.
 themes:

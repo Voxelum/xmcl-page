@@ -8,6 +8,9 @@ export interface DedicatedRentalOffer {
   offerId: string
   version: number
   displayName: string
+  tier?: 'camp' | 'lodge' | 'village'
+  description?: string
+  recommendedPlayers?: string
   provider: 'lightnode'
   regionCode: string
   zoneCode: string
@@ -19,6 +22,11 @@ export interface DedicatedRentalOffer {
   monthlyBaseMinor: number
   hourlyMinor: number
   minimumSeconds: number
+}
+
+export interface DedicatedRentalOffersCatalog {
+  offers: DedicatedRentalOffer[]
+  dnsBaseDomain?: string
 }
 
 export type DedicatedRentalAllocationStage =
@@ -88,6 +96,8 @@ export interface DedicatedRentalServiceRecord {
   serviceId: string
   accountId: string
   name: string
+  subdomain?: string
+  hostname?: string
   offer: DedicatedRentalOffer
   status: 'active' | 'cancelled'
   generation: number
@@ -158,9 +168,11 @@ export interface DedicatedRentalApiOptions {
 
 export interface DedicatedRentalApi {
   listOffers(): Promise<DedicatedRentalOffer[]>
+  listOffersCatalog?(): Promise<DedicatedRentalOffersCatalog>
   listServices(): Promise<DedicatedRentalServiceRecord[]>
   getService(serviceId: string): Promise<DedicatedRentalServiceDetail>
-  createService(input: { offerId: string; offerVersion: number; name?: string }): Promise<DedicatedRentalServiceRecord>
+  createService(input: { offerId: string; offerVersion: number; name?: string; subdomain?: string }): Promise<DedicatedRentalServiceRecord>
+  updateSubdomain(serviceId: string, subdomain: string): Promise<DedicatedRentalServiceRecord>
   startService(serviceId: string): Promise<DedicatedRentalAllocation>
   reconcileService(serviceId: string): Promise<DedicatedRentalReconcileResult>
   bootstrapService(serviceId: string): Promise<DedicatedRentalBootstrapResult>
@@ -168,11 +180,41 @@ export interface DedicatedRentalApi {
   releaseService(serviceId: string, options?: { forceEmergency?: boolean }): Promise<DedicatedRentalReleaseResult>
 }
 
-export function formatDedicatedAddress(allocation?: Pick<DedicatedRentalAllocation, 'ip' | 'mcPort'>): string {
-  if (!allocation?.ip) return ''
-  return allocation.mcPort && allocation.mcPort !== 25565
-    ? `${allocation.ip}:${allocation.mcPort}`
-    : allocation.ip
+const RESERVED_SUBDOMAINS = new Set([
+  'www', 'api', 'app', 'play', 'staging', 'admin', 'root', 'mail', 'smtp',
+  'imap', 'pop', 'ns', 'ns1', 'ns2', 'dns', 'ftp', 'ssh', 'vpn', 'cdn',
+  'static', 'assets', 'media', 'blog', 'docs', 'help', 'support', 'status',
+  'auth', 'login', 'oauth', 'account', 'accounts', 'billing', 'pay', 'shop',
+  'store', 'xmcl', 'minecraft', 'mojang', 'microsoft', 'server', 'servers',
+  'localhost', 'test', 'dev', 'prod', 'beta', 'alpha', 'preview', 'demo',
+])
+
+export function sanitizeSubdomainSuggestion(raw?: string): string {
+  if (!raw) return ''
+  const normalized = raw
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_]+/g, '-')
+    .replace(/[^a-z0-9-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 32)
+    .replace(/-+$/g, '')
+
+  if (normalized.length < 3 || normalized.length > 32) return ''
+  if (RESERVED_SUBDOMAINS.has(normalized)) return ''
+  return normalized
+}
+
+export function formatDedicatedAddress(
+  allocation?: Pick<DedicatedRentalAllocation, 'ip' | 'mcPort'>,
+  hostname?: string,
+): string {
+  const host = hostname?.trim() || allocation?.ip?.trim()
+  if (!host) return ''
+  return allocation?.mcPort && allocation.mcPort !== 25565
+    ? `${host}:${allocation.mcPort}`
+    : host
 }
 
 export function isDedicatedTransitionalStage(stage?: DedicatedRentalAllocationStage): boolean {
@@ -197,9 +239,17 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
     this.createProof = options.createDpopProof ?? createDpopProof
   }
 
+  async listOffersCatalog(): Promise<DedicatedRentalOffersCatalog> {
+    const res = await this.request<{ offers?: DedicatedRentalOffer[]; dnsBaseDomain?: string }>('/v1/dedicated-rental/offers', { method: 'GET' })
+    return {
+      offers: res.offers ?? [],
+      dnsBaseDomain: res.dnsBaseDomain,
+    }
+  }
+
   async listOffers(): Promise<DedicatedRentalOffer[]> {
-    const res = await this.request<{ offers: DedicatedRentalOffer[] }>('/v1/dedicated-rental/offers', { method: 'GET' })
-    return res.offers ?? []
+    const res = await this.listOffersCatalog()
+    return res.offers
   }
 
   async listServices(): Promise<DedicatedRentalServiceRecord[]> {
@@ -214,16 +264,27 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
     )
   }
 
-  createService(input: { offerId: string; offerVersion: number; name?: string }): Promise<DedicatedRentalServiceRecord> {
+  createService(input: { offerId: string; offerVersion: number; name?: string; subdomain?: string }): Promise<DedicatedRentalServiceRecord> {
     return this.request<DedicatedRentalServiceRecord>('/v1/dedicated-rental/services', {
       method: 'POST',
       body: JSON.stringify({
         offerId: input.offerId,
         offerVersion: input.offerVersion,
         ...(input.name?.trim() ? { name: input.name.trim() } : {}),
+        ...(input.subdomain?.trim() ? { subdomain: input.subdomain.trim().toLowerCase() } : {}),
       }),
       idempotencyKey: this.createIdempotencyKey(),
     })
+  }
+
+  updateSubdomain(serviceId: string, subdomain: string): Promise<DedicatedRentalServiceRecord> {
+    return this.request<DedicatedRentalServiceRecord>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/subdomain`,
+      {
+        method: 'PUT',
+        body: JSON.stringify({ subdomain: subdomain.trim().toLowerCase() }),
+      },
+    )
   }
 
   startService(serviceId: string): Promise<DedicatedRentalAllocation> {
@@ -272,7 +333,7 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
 
   private async request<T>(
     path: string,
-    init: { method: 'GET' | 'POST'; body?: string; idempotencyKey?: string },
+    init: { method: 'GET' | 'POST' | 'PUT'; body?: string; idempotencyKey?: string },
   ): Promise<T> {
     let session = await this.options.getSession?.()
     if (!session?.accessToken) {
