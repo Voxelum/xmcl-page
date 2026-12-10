@@ -798,15 +798,25 @@ commercial:
     serverTitle: 共享托管
     serverDescription: 选择服务器套餐并管理订阅。
   dedicated:
-    eyebrow: 独享服务器 · 预览版
-    title: 按需启停的独享 Minecraft 服务器
-    description: 游玩时按需创建独立云主机，停服后自动校验并归档存档、释放主机并停止小时计费。
+    eyebrow: 云端服务器 · 预览版
+    title: 按需启停的云端 Minecraft 服务器
+    description: 游玩时按需启动云端服务器，停服后自动校验并归档存档、释放主机并停止小时计费。
     refresh: 刷新
     stagingBadge: 预览
     perMonth: / 月
     hourlyRate: '+ {hourly} / 运行小时 · 每次开机最低计费 {hours} 小时'
     perHourShort: /小时
     namePlaceholder: 服务器名称（可选）
+    subdomainPlaceholder: 子域名（可选）
+    subdomainLabel: 服务器域名
+    subdomainEdit: 修改域名
+    subdomainSave: 保存
+    subdomainCancel: 取消
+    subdomainUpdated: 服务器域名已更新。
+    subdomainError: 无法更新服务器域名。
+    subdomainTaken: 该子域名已被占用。子域名遵循先到先得原则，请更换其他子域名。
+    subdomainInvalid: 子域名格式无效，请使用 3–32 位小写字母、数字或连字符（不能以连字符开头或结尾）。
+    subdomainReserved: 该子域名为系统保留名称，请更换其他子域名。
     subscribe: 创建服务器
     working: 处理中…
     start: 启动服务器
@@ -817,11 +827,11 @@ commercial:
     copied: 已复制
     lastSaved: '最新存档：{size} · {time}'
     noSnapshotYet: 首次启动将自动创建新世界。
-    empty: 还没有独享服务器，从上方方案创建一个即可开始。
-    loadError: 无法加载独享服务器列表。
-    createError: 无法创建独享服务器。
-    startError: 无法启动独享服务器。
-    stopError: 无法停止独享服务器。
+    empty: 还没有云端服务器，从上方套餐创建一个即可开始。
+    loadError: 无法加载服务器列表。
+    createError: 无法创建服务器。
+    startError: 无法启动服务器。
+    stopError: 无法停止服务器。
     stage:
       idle: 已暂停
       creating: 正在分配云主机
@@ -835,10 +845,10 @@ commercial:
       failed: 需要处理
     stageHint:
       idle: 世界存档已安全保存在云端，当前不产生运行小时费用。
-      creating: 正在所选区域创建新的独享云主机…
+      creating: 正在所选区域创建新的云端服务器…
       bootstrapping: 正在安装并校验非 root 隔离运行环境与代理程序…
       enrolled: 正在加载服务端并恢复最新世界存档…
-      ready: 独享服务器已就绪，复制下方地址即可在 Minecraft 中加入。
+      ready: 服务器已就绪，复制下方地址即可在 Minecraft 中加入。
       stopping: 正在优雅关闭 Minecraft 并上传校验世界存档…
       saved: 世界存档已校验并提交，正在释放云主机…
       releasing: 正在确认云主机已释放并自动结算运行费用…

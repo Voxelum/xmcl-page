@@ -5,6 +5,7 @@ import {
   DedicatedRentalApiClient,
   formatDedicatedAddress,
   isDedicatedTransitionalStage,
+  sanitizeSubdomainSuggestion,
   type DedicatedRentalApi,
   type DedicatedRentalOffer,
   type DedicatedRentalServiceRecord,
@@ -109,6 +110,7 @@ test('advanceDedicatedRentalStep drives creating -> bootstrapping -> saved -> re
     listServices: async () => [],
     getService: async () => { throw new Error('unused') },
     createService: async () => { throw new Error('unused') },
+    updateSubdomain: async () => { throw new Error('unused') },
     startService: async () => { throw new Error('unused') },
     reconcileService: async (id) => { invoked.push(`reconcile:${id}`); return { allocationId: 'a1', providerFound: true, stage: 'bootstrapping' } },
     bootstrapService: async (id) => { invoked.push(`bootstrap:${id}`); return { ok: true, allocationId: 'a1', ip: '1.2.3.4', pinnedHostFingerprint: 'SHA256:x' } },
@@ -164,6 +166,68 @@ test('advanceDedicatedRentalStep drives creating -> bootstrapping -> saved -> re
   ])
   assert.equal(formatDedicatedAddress({ ip: '1.2.3.4', mcPort: 25565 }), '1.2.3.4')
   assert.equal(formatDedicatedAddress({ ip: '1.2.3.4', mcPort: 25566 }), '1.2.3.4:25566')
+  assert.equal(formatDedicatedAddress({ ip: '1.2.3.4', mcPort: 25565 }, 'my-smp.play.xmcl.app'), 'my-smp.play.xmcl.app')
+  assert.equal(formatDedicatedAddress({ ip: '1.2.3.4', mcPort: 25566 }, 'my-smp.play.xmcl.app'), 'my-smp.play.xmcl.app:25566')
   assert.equal(isDedicatedTransitionalStage('creating'), true)
   assert.equal(isDedicatedTransitionalStage('ready'), false)
+})
+
+test('DedicatedRentalApiClient supports subdomain on createService, updateSubdomain, and listOffersCatalog', async () => {
+  const seen: Array<{ path: string; method?: string; body?: string }> = []
+  const client = new DedicatedRentalApiClient({
+    baseUrl: 'https://api-staging.xmcl.app',
+    getSession: () => ({ accessToken: 'bearer-tok' }),
+    createIdempotencyKey: () => 'idem-sub',
+    fetch: async (url, init) => {
+      const u = new URL(String(url))
+      seen.push({
+        path: u.pathname,
+        method: init?.method,
+        body: typeof init?.body === 'string' ? init.body : undefined,
+      })
+      if (u.pathname === '/v1/dedicated-rental/offers') {
+        return new Response(JSON.stringify({ offers: [sampleOffer], dnsBaseDomain: 'play-staging.xmcl.app' }), { status: 200 })
+      }
+      return new Response(JSON.stringify({
+        serviceId: 'dsvc_1',
+        subdomain: 'cool-smp',
+        hostname: 'cool-smp.play-staging.xmcl.app',
+      }), { status: 200 })
+    },
+  })
+
+  const catalog = await client.listOffersCatalog()
+  assert.equal(catalog.dnsBaseDomain, 'play-staging.xmcl.app')
+  assert.equal(catalog.offers.length, 1)
+
+  await client.createService({
+    offerId: 'dedicated-tpe-4g',
+    offerVersion: 1,
+    name: 'My SMP',
+    subdomain: ' Cool-SMP ',
+  })
+  const updated = await client.updateSubdomain('dsvc_1', 'New-World')
+  assert.equal(updated.hostname, 'cool-smp.play-staging.xmcl.app')
+
+  assert.deepEqual(seen, [
+    { path: '/v1/dedicated-rental/offers', method: 'GET', body: undefined },
+    {
+      path: '/v1/dedicated-rental/services',
+      method: 'POST',
+      body: JSON.stringify({ offerId: 'dedicated-tpe-4g', offerVersion: 1, name: 'My SMP', subdomain: 'cool-smp' }),
+    },
+    {
+      path: '/v1/dedicated-rental/services/dsvc_1/subdomain',
+      method: 'PUT',
+      body: JSON.stringify({ subdomain: 'new-world' }),
+    },
+  ])
+})
+
+test('sanitizeSubdomainSuggestion normalizes valid names and rejects short/reserved values', () => {
+  assert.equal(sanitizeSubdomainSuggestion('  Steve_Plays MC! '), 'steve-plays-mc')
+  assert.equal(sanitizeSubdomainSuggestion('ab'), '')
+  assert.equal(sanitizeSubdomainSuggestion('admin'), '')
+  assert.equal(sanitizeSubdomainSuggestion('www'), '')
+  assert.equal(sanitizeSubdomainSuggestion('a'.repeat(40)), 'a'.repeat(32))
 })
