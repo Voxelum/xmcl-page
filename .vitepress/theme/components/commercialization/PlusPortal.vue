@@ -42,6 +42,13 @@
         <p v-if="allowanceStatus">{{ allowanceStatus }}</p>
       </section>
 
+      <DedicatedRentalPanel
+        v-if="!initializing && dedicatedRentalEnabled && accountSession.session"
+        :api-base-url="billingBaseUrl"
+        :enabled="dedicatedRentalEnabled"
+        @balance-changed="refresh"
+      />
+
       <section v-if="!initializing && serverManagementEnabled && accountSession.session && serverServices.length" class="server-manager">
         <header>
           <div>
@@ -251,6 +258,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
 import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type SharedHostingPlan, type SharedHostingRegion, type SharedHostingService, type SharedHostingSubscription, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import DedicatedRentalPanel from './DedicatedRentalPanel.vue'
 
 const { locale, t } = useI18n()
 const initializing = ref(true)
@@ -274,6 +282,7 @@ const regionTestMessage = ref('')
 const regionTestController = ref<AbortController>()
 const purchaseRegions = ref<SharedHostingRegion[]>([])
 const serverManagementEnabled = false
+const dedicatedRentalEnabled = import.meta.env.VITE_DEDICATED_RENTAL_ENABLED === 'true'
 const confirmation = ref<
   | { kind: 'purchase'; planId: SharedHostingPlan['planId'] }
   | { kind: 'cancel'; subscription: SharedHostingSubscription }
