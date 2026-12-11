@@ -4,6 +4,8 @@ import {
   type DpopSession,
 } from '../dpop'
 
+export type DedicatedRentalAvailabilityStatus = 'available' | 'coming_soon'
+
 export interface DedicatedRentalOffer {
   offerId: string
   version: number
@@ -13,6 +15,10 @@ export interface DedicatedRentalOffer {
   recommendedPlayers?: string
   provider: 'lightnode'
   regionCode: string
+  regionName?: string
+  regionGroup?: string
+  continent?: string
+  availabilityStatus?: DedicatedRentalAvailabilityStatus
   zoneCode: string
   packageCode: string
   vcpu: number
@@ -27,6 +33,20 @@ export interface DedicatedRentalOffer {
 export interface DedicatedRentalOffersCatalog {
   offers: DedicatedRentalOffer[]
   dnsBaseDomain?: string
+  recommendedRegionCode?: string
+}
+
+export interface DedicatedRentalRegionGroup {
+  regionCode: string
+  regionName: string
+  regionGroup: string
+  continent?: string
+  availabilityStatus: DedicatedRentalAvailabilityStatus
+  startingHourlyMinor: number
+  startingMonthlyBaseMinor: number
+  currency: string
+  recommended: boolean
+  offers: DedicatedRentalOffer[]
 }
 
 export type DedicatedRentalAllocationStage =
@@ -144,6 +164,24 @@ export interface DedicatedRentalReleaseResult {
   releasedReservation?: { currency: string; amountMinor: number }
 }
 
+export interface DedicatedRentalWorldDownloadResult {
+  downloadUrl: string
+  expiresAt: string
+  revisionId: string
+  sizeBytes: number
+  sha256: string
+}
+
+export interface DedicatedRentalConsoleResult {
+  lines: string[]
+  cursor?: string
+}
+
+export interface DedicatedRentalConsoleCommandResult {
+  ok: true
+  output?: string
+}
+
 export class DedicatedRentalApiError extends Error {
   constructor(
     message: string,
@@ -178,6 +216,11 @@ export interface DedicatedRentalApi {
   bootstrapService(serviceId: string): Promise<DedicatedRentalBootstrapResult>
   stopService(serviceId: string): Promise<DedicatedRentalAllocation>
   releaseService(serviceId: string, options?: { forceEmergency?: boolean }): Promise<DedicatedRentalReleaseResult>
+  cancelDedicatedRentalService?(serviceId: string): Promise<DedicatedRentalServiceRecord>
+  getDedicatedRentalWorldDownload?(serviceId: string): Promise<DedicatedRentalWorldDownloadResult>
+  resetDedicatedRentalWorld?(serviceId: string): Promise<DedicatedRentalServiceRecord>
+  getDedicatedRentalConsole?(serviceId: string): Promise<DedicatedRentalConsoleResult>
+  sendDedicatedRentalConsoleCommand?(serviceId: string, command: string): Promise<DedicatedRentalConsoleCommandResult>
 }
 
 const RESERVED_SUBDOMAINS = new Set([
@@ -226,6 +269,140 @@ export function isDedicatedTransitionalStage(stage?: DedicatedRentalAllocationSt
     || stage === 'releasing'
 }
 
+const TIER_ORDER: Record<string, number> = {
+  camp: 0,
+  lodge: 1,
+  village: 2,
+}
+
+const REGION_FALLBACK_NAMES: Record<string, { regionName: string; regionGroup: string; continent: string }> = {
+  'cn-taiwan-2': { regionName: 'Taipei II', regionGroup: 'East Asia', continent: 'AS' },
+  'ger-frankfurt-1': { regionName: 'Frankfurt', regionGroup: 'Europe', continent: 'EU' },
+  'us-siliconvalley-2': { regionName: 'Silicon Valley II', regionGroup: 'North America', continent: 'NA' },
+  'sgp-singapore-1': { regionName: 'Singapore', regionGroup: 'Southeast Asia', continent: 'AS' },
+  'br-saopaulo-1': { regionName: 'São Paulo', regionGroup: 'South America', continent: 'SA' },
+}
+
+export function inferRecommendedRegionFromTimezone(timeZone?: string): string | undefined {
+  const tz = (timeZone ?? safeIntlTimeZone())?.trim()
+  if (!tz) return undefined
+  if (tz.startsWith('Europe/') || tz.startsWith('Africa/') || tz === 'UTC' || tz === 'Etc/UTC') {
+    return 'ger-frankfurt-1'
+  }
+  if (tz.startsWith('America/')) {
+    if (
+      tz.startsWith('America/Sao_Paulo')
+      || tz.startsWith('America/Argentina')
+      || tz.startsWith('America/Santiago')
+      || tz.startsWith('America/Bogota')
+      || tz.startsWith('America/Lima')
+      || tz.startsWith('America/Montevideo')
+      || tz.startsWith('America/Caracas')
+      || tz.startsWith('America/La_Paz')
+      || tz.startsWith('America/Asuncion')
+      || tz.startsWith('America/Guayaquil')
+      || tz.startsWith('America/Fortaleza')
+      || tz.startsWith('America/Recife')
+      || tz.startsWith('America/Belem')
+      || tz.startsWith('America/Manaus')
+      || tz.startsWith('America/Bahia')
+    ) {
+      return 'br-saopaulo-1'
+    }
+    return 'us-siliconvalley-2'
+  }
+  if (
+    tz.startsWith('Asia/Singapore')
+    || tz.startsWith('Asia/Kuala_Lumpur')
+    || tz.startsWith('Asia/Jakarta')
+    || tz.startsWith('Asia/Bangkok')
+    || tz.startsWith('Asia/Ho_Chi_Minh')
+    || tz.startsWith('Asia/Manila')
+    || tz.startsWith('Asia/Kolkata')
+    || tz.startsWith('Australia/')
+    || tz.startsWith('Pacific/Auckland')
+  ) {
+    return 'sgp-singapore-1'
+  }
+  if (tz.startsWith('Asia/')) {
+    return 'cn-taiwan-2'
+  }
+  return undefined
+}
+
+export function groupOffersByRegion(
+  offers: DedicatedRentalOffer[],
+  options?: { recommendedRegionCode?: string; timeZone?: string },
+): DedicatedRentalRegionGroup[] {
+  const map = new Map<string, DedicatedRentalOffer[]>()
+  for (const offer of offers) {
+    const list = map.get(offer.regionCode) ?? []
+    list.push(offer)
+    map.set(offer.regionCode, list)
+  }
+
+  const groups: DedicatedRentalRegionGroup[] = []
+  for (const [regionCode, regionOffers] of map.entries()) {
+    const sortedOffers = [...regionOffers].sort((a, b) => {
+      const tierA = a.tier !== undefined && a.tier in TIER_ORDER ? TIER_ORDER[a.tier] : 99
+      const tierB = b.tier !== undefined && b.tier in TIER_ORDER ? TIER_ORDER[b.tier] : 99
+      if (tierA !== tierB) return tierA - tierB
+      return a.hourlyMinor - b.hourlyMinor
+    })
+    const first = sortedOffers[0]
+    const fallback = REGION_FALLBACK_NAMES[regionCode]
+    const allComingSoon = sortedOffers.every((o) => o.availabilityStatus === 'coming_soon')
+    const availabilityStatus: DedicatedRentalAvailabilityStatus = allComingSoon ? 'coming_soon' : 'available'
+    const startingHourlyMinor = Math.min(...sortedOffers.map((o) => o.hourlyMinor))
+    const startingMonthlyBaseMinor = Math.min(...sortedOffers.map((o) => o.monthlyBaseMinor))
+
+    groups.push({
+      regionCode,
+      regionName: first.regionName?.trim() || fallback?.regionName || regionCode,
+      regionGroup: first.regionGroup?.trim() || fallback?.regionGroup || first.continent || '',
+      continent: first.continent ?? fallback?.continent,
+      availabilityStatus,
+      startingHourlyMinor,
+      startingMonthlyBaseMinor,
+      currency: first.currency,
+      recommended: false,
+      offers: sortedOffers,
+    })
+  }
+
+  const preferredCode = resolveRecommendedRegionCode(groups, options)
+  for (const group of groups) {
+    group.recommended = group.regionCode === preferredCode
+  }
+  return groups
+}
+
+export function resolveRecommendedRegionCode(
+  groups: DedicatedRentalRegionGroup[],
+  options?: { recommendedRegionCode?: string; timeZone?: string },
+): string | undefined {
+  const isAvailable = (code?: string) =>
+    Boolean(code && groups.some((g) => g.regionCode === code && g.availabilityStatus === 'available'))
+
+  if (isAvailable(options?.recommendedRegionCode)) {
+    return options!.recommendedRegionCode
+  }
+  const tzCandidate = inferRecommendedRegionFromTimezone(options?.timeZone)
+  if (isAvailable(tzCandidate)) {
+    return tzCandidate
+  }
+  const firstAvailable = groups.find((g) => g.availabilityStatus === 'available')
+  return firstAvailable?.regionCode ?? groups[0]?.regionCode
+}
+
+function safeIntlTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone
+  } catch {
+    return undefined
+  }
+}
+
 export class DedicatedRentalApiClient implements DedicatedRentalApi {
   private readonly fetchImpl: typeof globalThis.fetch
   private readonly createRequestId: () => string
@@ -240,10 +417,15 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
   }
 
   async listOffersCatalog(): Promise<DedicatedRentalOffersCatalog> {
-    const res = await this.request<{ offers?: DedicatedRentalOffer[]; dnsBaseDomain?: string }>('/v1/dedicated-rental/offers', { method: 'GET' })
+    const res = await this.request<{
+      offers?: DedicatedRentalOffer[]
+      dnsBaseDomain?: string
+      recommendedRegionCode?: string
+    }>('/v1/dedicated-rental/offers', { method: 'GET' })
     return {
       offers: res.offers ?? [],
       dnsBaseDomain: res.dnsBaseDomain,
+      recommendedRegionCode: res.recommendedRegionCode,
     }
   }
 
@@ -327,6 +509,50 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
       {
         method: 'POST',
         body: options?.forceEmergency ? JSON.stringify({ forceEmergency: true }) : undefined,
+      },
+    )
+  }
+
+  cancelDedicatedRentalService(serviceId: string): Promise<DedicatedRentalServiceRecord> {
+    return this.request<DedicatedRentalServiceRecord>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/cancel`,
+      {
+        method: 'POST',
+        idempotencyKey: this.createIdempotencyKey(),
+      },
+    )
+  }
+
+  getDedicatedRentalWorldDownload(serviceId: string): Promise<DedicatedRentalWorldDownloadResult> {
+    return this.request<DedicatedRentalWorldDownloadResult>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/world/download`,
+      { method: 'GET' },
+    )
+  }
+
+  resetDedicatedRentalWorld(serviceId: string): Promise<DedicatedRentalServiceRecord> {
+    return this.request<DedicatedRentalServiceRecord>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/world/reset`,
+      {
+        method: 'POST',
+        idempotencyKey: this.createIdempotencyKey(),
+      },
+    )
+  }
+
+  getDedicatedRentalConsole(serviceId: string): Promise<DedicatedRentalConsoleResult> {
+    return this.request<DedicatedRentalConsoleResult>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/console`,
+      { method: 'GET' },
+    )
+  }
+
+  sendDedicatedRentalConsoleCommand(serviceId: string, command: string): Promise<DedicatedRentalConsoleCommandResult> {
+    return this.request<DedicatedRentalConsoleCommandResult>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/console`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ command }),
       },
     )
   }

@@ -953,6 +953,12 @@ commercial:
     description: Start a cloud server when your group plays, then pause to snapshot the world and stop hourly billing.
     refresh: Refresh
     stagingBadge: Preview
+    regionSelectorLabel: Server regions
+    recommendedBadge: Recommended
+    comingSoonBadge: Coming Soon
+    comingSoonButton: Coming Soon
+    comingSoonNotice: '{region} is coming soon. You can preview its tiers below, and select an available region to create a server now.'
+    fromHourly: 'From {hourly}/hr'
     perMonth: / month
     hourlyRate: '+ {hourly} / running hour · {hours}h cold-start minimum'
     perHourShort: /hr
@@ -977,6 +983,12 @@ commercial:
     copied: Copied
     lastSaved: 'Last world snapshot: {size} · {time}'
     noSnapshotYet: Fresh world will be created on first start.
+    downloadWorld: Download world
+    downloadWorldError: World snapshot download link could not be created.
+    cancelService: Cancel server
+    cancelConfirm: 'Cancel "{name}"? Your server subscription will be cancelled and cannot be restarted.'
+    cancelSuccess: '"{name}" has been cancelled.'
+    cancelError: Server could not be cancelled.
     empty: No servers yet. Create one from a plan above to begin.
     loadError: Servers could not be loaded.
     createError: Server could not be created.

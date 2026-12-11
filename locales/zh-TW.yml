@@ -731,6 +731,12 @@ commercial:
     description: 遊玩時按需啟動雲端伺服器，停服後自動校驗並歸檔存檔、釋放主機並停止小時計費。
     refresh: 重新整理
     stagingBadge: 預覽
+    regionSelectorLabel: 伺服器區域
+    recommendedBadge: 推薦
+    comingSoonBadge: 即將推出
+    comingSoonButton: 即將推出
+    comingSoonNotice: '{region} 區域即將上線。你可以在下方預覽方案規格，或選擇其他可用區域立即建立伺服器。'
+    fromHourly: '{hourly}/小時起'
     perMonth: / 月
     hourlyRate: '+ {hourly} / 執行小時 · 每次開機最低計費 {hours} 小時'
     perHourShort: /小時
@@ -755,6 +761,12 @@ commercial:
     copied: 已複製
     lastSaved: '最新存檔：{size} · {time}'
     noSnapshotYet: 首次啟動將自動建立新世界。
+    downloadWorld: 下載存檔
+    downloadWorldError: 無法產生世界存檔下載連結。
+    cancelService: 取消伺服器
+    cancelConfirm: '確定要取消「{name}」嗎？取消後該伺服器訂閱將終止且無法再次啟動。'
+    cancelSuccess: '已取消「{name}」。'
+    cancelError: 無法取消該伺服器。
     empty: 尚未建立雲端伺服器，從上方方案建立一個即可開始。
     loadError: 無法載入伺服器列表。
     createError: 無法建立伺服器。

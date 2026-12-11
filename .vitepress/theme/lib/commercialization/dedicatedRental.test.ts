@@ -4,7 +4,10 @@ import {
   advanceDedicatedRentalStep,
   DedicatedRentalApiClient,
   formatDedicatedAddress,
+  groupOffersByRegion,
+  inferRecommendedRegionFromTimezone,
   isDedicatedTransitionalStage,
+  resolveRecommendedRegionCode,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalApi,
   type DedicatedRentalOffer,
@@ -230,4 +233,196 @@ test('sanitizeSubdomainSuggestion normalizes valid names and rejects short/reser
   assert.equal(sanitizeSubdomainSuggestion('admin'), '')
   assert.equal(sanitizeSubdomainSuggestion('www'), '')
   assert.equal(sanitizeSubdomainSuggestion('a'.repeat(40)), 'a'.repeat(32))
+})
+
+function makeRegionOffers(
+  regionCode: string,
+  regionName: string,
+  regionGroup: string,
+  continent: string,
+  availabilityStatus: 'available' | 'coming_soon' = 'available',
+  baseHourly = 20,
+): DedicatedRentalOffer[] {
+  return [
+    {
+      ...sampleOffer,
+      offerId: `dedicated-${regionCode}-village`,
+      displayName: 'Village',
+      tier: 'village',
+      description: 'Large modded SMP',
+      recommendedPlayers: '15–30 players',
+      regionCode,
+      regionName,
+      regionGroup,
+      continent,
+      availabilityStatus,
+      vcpu: 4,
+      memoryGiB: 16,
+      hourlyMinor: baseHourly * 3,
+      monthlyBaseMinor: 1499,
+    },
+    {
+      ...sampleOffer,
+      offerId: `dedicated-${regionCode}-camp`,
+      displayName: 'Camp',
+      tier: 'camp',
+      description: 'Small vanilla group',
+      recommendedPlayers: '2–6 players',
+      regionCode,
+      regionName,
+      regionGroup,
+      continent,
+      availabilityStatus,
+      vcpu: 2,
+      memoryGiB: 4,
+      hourlyMinor: baseHourly,
+      monthlyBaseMinor: 499,
+    },
+    {
+      ...sampleOffer,
+      offerId: `dedicated-${regionCode}-lodge`,
+      displayName: 'Lodge',
+      tier: 'lodge',
+      description: 'Friends & light modpacks',
+      recommendedPlayers: '6–15 players',
+      regionCode,
+      regionName,
+      regionGroup,
+      continent,
+      availabilityStatus,
+      vcpu: 2,
+      memoryGiB: 8,
+      hourlyMinor: baseHourly * 2,
+      monthlyBaseMinor: 999,
+    },
+  ]
+}
+
+test('groupOffersByRegion groups 15 offers into 5 regions, sorts tiers Camp -> Lodge -> Village, and marks coming_soon', () => {
+  const fifteenOffers = [
+    ...makeRegionOffers('cn-taiwan-2', 'Taipei II', 'East Asia', 'AS', 'available', 25),
+    ...makeRegionOffers('ger-frankfurt-1', 'Frankfurt', 'Europe', 'EU', 'available', 22),
+    ...makeRegionOffers('us-siliconvalley-2', 'Silicon Valley II', 'North America', 'NA', 'available', 20),
+    ...makeRegionOffers('sgp-singapore-1', 'Singapore', 'Southeast Asia', 'AS', 'available', 24),
+    ...makeRegionOffers('br-saopaulo-1', 'São Paulo', 'South America', 'SA', 'coming_soon', 30),
+  ]
+
+  const groups = groupOffersByRegion(fifteenOffers, { recommendedRegionCode: 'ger-frankfurt-1' })
+  assert.equal(groups.length, 5)
+  assert.deepEqual(groups.map((g) => g.regionCode), [
+    'cn-taiwan-2',
+    'ger-frankfurt-1',
+    'us-siliconvalley-2',
+    'sgp-singapore-1',
+    'br-saopaulo-1',
+  ])
+
+  const frankfurt = groups.find((g) => g.regionCode === 'ger-frankfurt-1')!
+  assert.equal(frankfurt.recommended, true)
+  assert.equal(frankfurt.startingHourlyMinor, 22)
+  assert.deepEqual(frankfurt.offers.map((o) => o.tier), ['camp', 'lodge', 'village'])
+
+  const saoPaulo = groups.find((g) => g.regionCode === 'br-saopaulo-1')!
+  assert.equal(saoPaulo.availabilityStatus, 'coming_soon')
+  assert.equal(saoPaulo.recommended, false)
+})
+
+test('resolveRecommendedRegionCode prefers server recommendation, then timezone fallback, then first available, skipping coming_soon', () => {
+  const fifteenOffers = [
+    ...makeRegionOffers('cn-taiwan-2', 'Taipei II', 'East Asia', 'AS', 'available', 25),
+    ...makeRegionOffers('ger-frankfurt-1', 'Frankfurt', 'Europe', 'EU', 'available', 22),
+    ...makeRegionOffers('us-siliconvalley-2', 'Silicon Valley II', 'North America', 'NA', 'available', 20),
+    ...makeRegionOffers('sgp-singapore-1', 'Singapore', 'Southeast Asia', 'AS', 'available', 24),
+    ...makeRegionOffers('br-saopaulo-1', 'São Paulo', 'South America', 'SA', 'coming_soon', 30),
+  ]
+  const groups = groupOffersByRegion(fifteenOffers)
+
+  // 1. Server recommendedRegionCode wins when available
+  assert.equal(
+    resolveRecommendedRegionCode(groups, { recommendedRegionCode: 'sgp-singapore-1', timeZone: 'Europe/Berlin' }),
+    'sgp-singapore-1',
+  )
+  // 2. Coming soon recommendedRegionCode falls back to timezone
+  assert.equal(
+    resolveRecommendedRegionCode(groups, { recommendedRegionCode: 'br-saopaulo-1', timeZone: 'America/Los_Angeles' }),
+    'us-siliconvalley-2',
+  )
+  // 3. Coming soon timezone match falls back to first available region
+  assert.equal(
+    resolveRecommendedRegionCode(groups, { timeZone: 'America/Sao_Paulo' }),
+    'cn-taiwan-2',
+  )
+  // 4. Timezone mapping sanity checks
+  assert.equal(inferRecommendedRegionFromTimezone('Europe/Paris'), 'ger-frankfurt-1')
+  assert.equal(inferRecommendedRegionFromTimezone('Asia/Taipei'), 'cn-taiwan-2')
+  assert.equal(inferRecommendedRegionFromTimezone('Asia/Singapore'), 'sgp-singapore-1')
+  assert.equal(inferRecommendedRegionFromTimezone('America/New_York'), 'us-siliconvalley-2')
+  assert.equal(inferRecommendedRegionFromTimezone('America/Sao_Paulo'), 'br-saopaulo-1')
+})
+
+test('DedicatedRentalApiClient supports cancel, world download, world reset, console fetch/command, and recommendedRegionCode', async () => {
+  const seen: Array<{ path: string; method?: string; idem: string | null; body?: string }> = []
+  const client = new DedicatedRentalApiClient({
+    baseUrl: 'https://api-staging.xmcl.app',
+    getSession: () => ({ accessToken: 'bearer-tok' }),
+    createIdempotencyKey: () => 'idem-ext',
+    fetch: async (url, init) => {
+      const u = new URL(String(url))
+      seen.push({
+        path: u.pathname,
+        method: init?.method,
+        idem: new Headers(init?.headers).get('Idempotency-Key'),
+        body: typeof init?.body === 'string' ? init.body : undefined,
+      })
+      if (u.pathname === '/v1/dedicated-rental/offers') {
+        return new Response(JSON.stringify({
+          offers: [sampleOffer],
+          dnsBaseDomain: 'play-staging.xmcl.app',
+          recommendedRegionCode: 'cn-taiwan-2',
+        }), { status: 200 })
+      }
+      if (u.pathname.endsWith('/world/download')) {
+        return new Response(JSON.stringify({
+          downloadUrl: 'https://r2.example/world.tar.zst',
+          expiresAt: '2026-12-10T01:00:00Z',
+          revisionId: 'rev_1',
+          sizeBytes: 1024,
+          sha256: 'abc',
+        }), { status: 200 })
+      }
+      if (u.pathname.endsWith('/console') && init?.method === 'GET') {
+        return new Response(JSON.stringify({ lines: ['[Server thread/INFO]: Done!'], cursor: 'c1' }), { status: 200 })
+      }
+      if (u.pathname.endsWith('/console') && init?.method === 'POST') {
+        return new Response(JSON.stringify({ ok: true, output: 'Saved the game' }), { status: 200 })
+      }
+      return new Response(JSON.stringify({ serviceId: 'dsvc_1', status: 'cancelled' }), { status: 200 })
+    },
+  })
+
+  const catalog = await client.listOffersCatalog()
+  assert.equal(catalog.recommendedRegionCode, 'cn-taiwan-2')
+
+  const cancelled = await client.cancelDedicatedRentalService('dsvc_1')
+  assert.equal(cancelled.status, 'cancelled')
+
+  const dl = await client.getDedicatedRentalWorldDownload('dsvc_1')
+  assert.equal(dl.downloadUrl, 'https://r2.example/world.tar.zst')
+
+  await client.resetDedicatedRentalWorld('dsvc_1')
+
+  const logs = await client.getDedicatedRentalConsole('dsvc_1')
+  assert.deepEqual(logs.lines, ['[Server thread/INFO]: Done!'])
+
+  const cmd = await client.sendDedicatedRentalConsoleCommand('dsvc_1', 'save-all')
+  assert.equal(cmd.output, 'Saved the game')
+
+  assert.deepEqual(seen, [
+    { path: '/v1/dedicated-rental/offers', method: 'GET', idem: null, body: undefined },
+    { path: '/v1/dedicated-rental/services/dsvc_1/cancel', method: 'POST', idem: 'idem-ext', body: undefined },
+    { path: '/v1/dedicated-rental/services/dsvc_1/world/download', method: 'GET', idem: null, body: undefined },
+    { path: '/v1/dedicated-rental/services/dsvc_1/world/reset', method: 'POST', idem: 'idem-ext', body: undefined },
+    { path: '/v1/dedicated-rental/services/dsvc_1/console', method: 'GET', idem: null, body: undefined },
+    { path: '/v1/dedicated-rental/services/dsvc_1/console', method: 'POST', idem: null, body: JSON.stringify({ command: 'save-all' }) },
+  ])
 })

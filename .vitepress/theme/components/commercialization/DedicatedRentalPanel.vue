@@ -20,64 +20,121 @@
 
     <p v-if="notice" :class="['dedicated-notice', { error: noticeError }]" role="status">{{ notice }}</p>
 
-    <section v-if="offers.length" class="dedicated-offers">
-      <article v-for="offer in offers" :key="`${offer.offerId}@${offer.version}`" class="dedicated-offer-card">
-        <div class="offer-top">
-          <span class="offer-region">{{ offer.regionCode }}</span>
-          <span class="offer-badge">{{ t('commercial.dedicated.stagingBadge') }}</span>
-        </div>
-        <h3>{{ offer.displayName }}</h3>
-        <div class="offer-pricing">
-          <strong>{{ money({ currency: offer.currency, amountMinor: offer.monthlyBaseMinor }) }}</strong>
-          <span>{{ t('commercial.dedicated.perMonth') }}</span>
-          <span class="offer-hourly">
-            {{ t('commercial.dedicated.hourlyRate', {
-              hourly: money({ currency: offer.currency, amountMinor: offer.hourlyMinor }),
-              hours: Math.max(1, Math.round(offer.minimumSeconds / 3600)),
-            }) }}
-          </span>
-        </div>
-        <dl class="offer-specs">
-          <div>
-            <dt>{{ t('commercial.plus.catalog.cpu') }}</dt>
-            <dd>{{ offer.vcpu }} vCPU</dd>
+    <section v-if="regionGroups.length" class="dedicated-catalog">
+      <div class="region-selector" role="tablist" :aria-label="t('commercial.dedicated.regionSelectorLabel')">
+        <button
+          v-for="region in regionGroups"
+          :key="region.regionCode"
+          type="button"
+          role="tab"
+          :aria-selected="selectedRegionCode === region.regionCode"
+          :class="[
+            'region-pill',
+            {
+              active: selectedRegionCode === region.regionCode,
+              'coming-soon': region.availabilityStatus === 'coming_soon',
+            },
+          ]"
+          @click="selectedRegionCode = region.regionCode"
+        >
+          <div class="region-pill-top">
+            <span class="region-pill-name">{{ region.regionName }}</span>
+            <span v-if="region.availabilityStatus === 'coming_soon'" class="region-badge coming-soon">
+              {{ t('commercial.dedicated.comingSoonBadge') }}
+            </span>
+            <span v-else-if="region.recommended" class="region-badge recommended">
+              {{ t('commercial.dedicated.recommendedBadge') }}
+            </span>
           </div>
-          <div>
-            <dt>{{ t('commercial.plus.catalog.memory') }}</dt>
-            <dd>{{ offer.memoryGiB }} GiB</dd>
+          <div class="region-pill-meta">
+            <span v-if="region.regionGroup">{{ region.regionGroup }}</span>
+            <span class="region-pill-price">
+              {{ t('commercial.dedicated.fromHourly', {
+                hourly: money({ currency: region.currency, amountMinor: region.startingHourlyMinor }),
+              }) }}
+            </span>
           </div>
-          <div>
-            <dt>{{ t('commercial.plus.catalog.storage') }}</dt>
-            <dd>{{ offer.maxStorageGiB }} GiB</dd>
+        </button>
+      </div>
+
+      <p v-if="selectedRegion?.availabilityStatus === 'coming_soon'" class="region-coming-soon-notice">
+        {{ t('commercial.dedicated.comingSoonNotice', { region: selectedRegion.regionName }) }}
+      </p>
+
+      <div v-if="selectedRegionOffers.length" class="dedicated-offers">
+        <article
+          v-for="offer in selectedRegionOffers"
+          :key="`${offer.offerId}@${offer.version}`"
+          :class="['dedicated-offer-card', { 'is-coming-soon': isOfferComingSoon(offer) }]"
+        >
+          <div class="offer-top">
+            <span class="offer-region">{{ offer.regionName || selectedRegion?.regionName || offer.regionCode }}</span>
+            <span v-if="isOfferComingSoon(offer)" class="offer-badge coming-soon">
+              {{ t('commercial.dedicated.comingSoonBadge') }}
+            </span>
+            <span v-else-if="offer.recommendedPlayers" class="offer-badge">
+              {{ offer.recommendedPlayers }}
+            </span>
+            <span v-else class="offer-badge">{{ t('commercial.dedicated.stagingBadge') }}</span>
           </div>
-        </dl>
-        <div class="offer-create">
-          <input
-            v-model="newServiceNames[offer.offerId]"
-            type="text"
-            maxlength="48"
-            :placeholder="t('commercial.dedicated.namePlaceholder')"
-            :disabled="busy"
-          />
-          <div class="subdomain-input-group">
+          <h3>{{ offer.displayName }}</h3>
+          <p v-if="offer.description" class="offer-description">{{ offer.description }}</p>
+          <div class="offer-pricing">
+            <strong>{{ money({ currency: offer.currency, amountMinor: offer.monthlyBaseMinor }) }}</strong>
+            <span>{{ t('commercial.dedicated.perMonth') }}</span>
+            <span class="offer-hourly">
+              {{ t('commercial.dedicated.hourlyRate', {
+                hourly: money({ currency: offer.currency, amountMinor: offer.hourlyMinor }),
+                hours: Math.max(1, Math.round(offer.minimumSeconds / 3600)),
+              }) }}
+            </span>
+          </div>
+          <dl class="offer-specs">
+            <div>
+              <dt>{{ t('commercial.plus.catalog.cpu') }}</dt>
+              <dd>{{ offer.vcpu }} vCPU</dd>
+            </div>
+            <div>
+              <dt>{{ t('commercial.plus.catalog.memory') }}</dt>
+              <dd>{{ offer.memoryGiB }} GiB</dd>
+            </div>
+            <div>
+              <dt>{{ t('commercial.plus.catalog.storage') }}</dt>
+              <dd>{{ offer.maxStorageGiB }} GiB</dd>
+            </div>
+          </dl>
+          <div class="offer-create">
             <input
-              v-model="newServiceSubdomains[offer.offerId]"
+              v-model="newServiceNames[offer.offerId]"
               type="text"
-              maxlength="32"
-              :placeholder="t('commercial.dedicated.subdomainPlaceholder')"
-              :disabled="busy"
+              maxlength="48"
+              :placeholder="t('commercial.dedicated.namePlaceholder')"
+              :disabled="busy || isOfferComingSoon(offer)"
             />
-            <span class="subdomain-suffix">.{{ effectiveDnsBaseDomain }}</span>
+            <div class="subdomain-input-group">
+              <input
+                v-model="newServiceSubdomains[offer.offerId]"
+                type="text"
+                maxlength="32"
+                :placeholder="t('commercial.dedicated.subdomainPlaceholder')"
+                :disabled="busy || isOfferComingSoon(offer)"
+              />
+              <span class="subdomain-suffix">.{{ effectiveDnsBaseDomain }}</span>
+            </div>
+            <button
+              type="button"
+              :disabled="busy || !accountSession.session || isOfferComingSoon(offer)"
+              @click="createService(offer)"
+            >
+              {{ isOfferComingSoon(offer)
+                ? t('commercial.dedicated.comingSoonButton')
+                : busy
+                  ? t('commercial.dedicated.working')
+                  : t('commercial.dedicated.subscribe') }}
+            </button>
           </div>
-          <button
-            type="button"
-            :disabled="busy || !accountSession.session"
-            @click="createService(offer)"
-          >
-            {{ busy ? t('commercial.dedicated.working') : t('commercial.dedicated.subscribe') }}
-          </button>
-        </div>
-      </article>
+        </article>
+      </div>
     </section>
 
     <section v-if="services.length" class="dedicated-services">
@@ -186,16 +243,38 @@
         </div>
 
         <div class="service-footer">
-          <span v-if="service.canonical">
-            {{ t('commercial.dedicated.lastSaved', {
-              size: formatBytes(service.canonical.sizeBytes),
-              time: formatDateTime(service.canonical.committedAt),
-            }) }}
-          </span>
-          <span v-else>{{ t('commercial.dedicated.noSnapshotYet') }}</span>
-          <span v-if="service.activeAllocation?.lastError" class="service-error">
-            {{ service.activeAllocation.lastError }}
-          </span>
+          <div class="service-footer-info">
+            <span v-if="service.canonical">
+              {{ t('commercial.dedicated.lastSaved', {
+                size: formatBytes(service.canonical.sizeBytes),
+                time: formatDateTime(service.canonical.committedAt),
+              }) }}
+            </span>
+            <span v-else>{{ t('commercial.dedicated.noSnapshotYet') }}</span>
+            <span v-if="service.activeAllocation?.lastError" class="service-error">
+              {{ service.activeAllocation.lastError }}
+            </span>
+          </div>
+          <div class="service-footer-actions">
+            <button
+              v-if="service.canonical"
+              type="button"
+              class="subtle-action"
+              :disabled="downloadingServiceId === service.serviceId || busyServiceId === service.serviceId"
+              @click="downloadWorld(service)"
+            >
+              {{ downloadingServiceId === service.serviceId ? t('commercial.dedicated.working') : t('commercial.dedicated.downloadWorld') }}
+            </button>
+            <button
+              v-if="canCancel(service)"
+              type="button"
+              class="subtle-action danger"
+              :disabled="busyServiceId === service.serviceId"
+              @click="cancelService(service)"
+            >
+              {{ busyServiceId === service.serviceId ? t('commercial.dedicated.working') : t('commercial.dedicated.cancelService') }}
+            </button>
+          </div>
         </div>
       </article>
     </section>
@@ -216,7 +295,9 @@ import {
   DedicatedRentalApiClient,
   DedicatedRentalApiError,
   formatDedicatedAddress,
+  groupOffersByRegion,
   isDedicatedTransitionalStage,
+  resolveRecommendedRegionCode,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalOffer,
   type DedicatedRentalServiceRecord,
@@ -236,11 +317,14 @@ const loading = ref(false)
 const loaded = ref(false)
 const busy = ref(false)
 const busyServiceId = ref<string>()
+const downloadingServiceId = ref<string>()
 const copiedServiceId = ref<string>()
 const notice = ref('')
 const noticeError = ref(false)
 const offers = ref<DedicatedRentalOffer[]>([])
 const dnsBaseDomain = ref<string>()
+const recommendedRegionCode = ref<string>()
+const selectedRegionCode = ref<string>()
 const services = ref<DedicatedRentalServiceRecord[]>([])
 const newServiceNames = reactive<Record<string, string>>({})
 const newServiceSubdomains = reactive<Record<string, string>>({})
@@ -275,6 +359,18 @@ const api = computed(() => props.enabled && props.apiBaseUrl
     })
   : undefined)
 
+const regionGroups = computed(() =>
+  groupOffersByRegion(offers.value, {
+    recommendedRegionCode: recommendedRegionCode.value,
+  }),
+)
+
+const selectedRegion = computed(() =>
+  regionGroups.value.find((g) => g.regionCode === selectedRegionCode.value) ?? regionGroups.value[0],
+)
+
+const selectedRegionOffers = computed(() => selectedRegion.value?.offers ?? [])
+
 const hasTransitionalService = computed(() =>
   services.value.some((s) => isDedicatedTransitionalStage(s.activeAllocation?.stage)),
 )
@@ -283,6 +379,8 @@ watch(() => accountSession.session?.accountId, (accountId) => {
   if (props.enabled && accountId) void refresh()
   else {
     offers.value = []
+    recommendedRegionCode.value = undefined
+    selectedRegionCode.value = undefined
     services.value = []
     loaded.value = false
     stopPolling()
@@ -357,6 +455,15 @@ async function refresh() {
     ])
     offers.value = catalog.offers
     dnsBaseDomain.value = catalog.dnsBaseDomain
+    recommendedRegionCode.value = catalog.recommendedRegionCode
+    const groups = groupOffersByRegion(catalog.offers, {
+      recommendedRegionCode: catalog.recommendedRegionCode,
+    })
+    if (!selectedRegionCode.value || !groups.some((g) => g.regionCode === selectedRegionCode.value)) {
+      selectedRegionCode.value = resolveRecommendedRegionCode(groups, {
+        recommendedRegionCode: catalog.recommendedRegionCode,
+      })
+    }
     for (const offer of catalog.offers) {
       if (newServiceSubdomains[offer.offerId] === undefined && suggestedSubdomain.value) {
         newServiceSubdomains[offer.offerId] = suggestedSubdomain.value
@@ -396,7 +503,7 @@ function formatDedicatedError(err: unknown, fallbackKey: string): string {
 }
 
 async function createService(offer: DedicatedRentalOffer) {
-  if (!api.value) return
+  if (!api.value || isOfferComingSoon(offer)) return
   busy.value = true
   noticeError.value = false
   notice.value = ''
@@ -487,6 +594,52 @@ async function stopService(service: DedicatedRentalServiceRecord) {
   }
 }
 
+async function downloadWorld(service: DedicatedRentalServiceRecord) {
+  if (!api.value || !service.canonical) return
+  downloadingServiceId.value = service.serviceId
+  noticeError.value = false
+  notice.value = ''
+  try {
+    const result = await api.value.getDedicatedRentalWorldDownload(service.serviceId)
+    window.open(result.downloadUrl, '_blank', 'noopener,noreferrer')
+  } catch (err) {
+    noticeError.value = true
+    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.downloadWorldError')
+  } finally {
+    downloadingServiceId.value = undefined
+  }
+}
+
+async function cancelService(service: DedicatedRentalServiceRecord) {
+  if (!api.value || !canCancel(service)) return
+  const confirmed = window.confirm(
+    t('commercial.dedicated.cancelConfirm', { name: service.name }),
+  )
+  if (!confirmed) return
+  busyServiceId.value = service.serviceId
+  noticeError.value = false
+  notice.value = ''
+  try {
+    await api.value.cancelDedicatedRentalService(service.serviceId)
+    await refresh()
+    emit('balanceChanged')
+    notice.value = t('commercial.dedicated.cancelSuccess', { name: service.name })
+  } catch (err) {
+    noticeError.value = true
+    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.cancelError')
+  } finally {
+    busyServiceId.value = undefined
+  }
+}
+
+function isOfferComingSoon(offer: DedicatedRentalOffer) {
+  return offer.availabilityStatus === 'coming_soon'
+}
+
+function canCancel(service: DedicatedRentalServiceRecord) {
+  return service.status === 'active' && !service.activeAllocation
+}
+
 async function copyAddress(service: DedicatedRentalServiceRecord) {
   const addr = serviceAddress(service)
   if (!addr) return
@@ -557,12 +710,29 @@ function formatDateTime(iso: string) {
 .eyebrow { color: var(--xmcl-orange); font-size: 10px; font-weight: 850; letter-spacing: .13em; margin: 0; text-transform: uppercase; }
 .dedicated-notice { background: color-mix(in srgb, var(--xmcl-ink) 5%, transparent); border: 1px solid var(--xmcl-line); border-radius: 10px; font-size: 13px; margin: 0; padding: 12px 14px; }
 .dedicated-notice.error { border-color: #bd3f2b; color: #bd3f2b; }
+.dedicated-catalog { display: grid; gap: 16px; }
+.region-selector { display: flex; flex-wrap: wrap; gap: 10px; }
+.region-pill { align-items: flex-start; background: color-mix(in srgb, var(--xmcl-ink) 3%, transparent); border: 1px solid var(--xmcl-line); border-radius: 12px; color: var(--xmcl-ink); cursor: pointer; display: flex; flex: 1 1 170px; flex-direction: column; gap: 6px; padding: 11px 14px; text-align: left; transition: border-color .15s ease, background .15s ease; white-space: normal; }
+.region-pill:hover { border-color: color-mix(in srgb, var(--xmcl-ink) 35%, transparent); }
+.region-pill.active { background: color-mix(in srgb, var(--xmcl-lime) 14%, var(--xmcl-panel)); border-color: var(--xmcl-ink); box-shadow: 0 0 0 1px var(--xmcl-ink); }
+.region-pill.coming-soon { opacity: .82; }
+.region-pill-top { align-items: center; display: flex; gap: 6px; justify-content: space-between; width: 100%; }
+.region-pill-name { font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+.region-badge { border-radius: 999px; font-size: 9px; font-weight: 850; letter-spacing: .04em; padding: 2px 7px; text-transform: uppercase; white-space: nowrap; }
+.region-badge.recommended { background: var(--xmcl-lime); color: #17211f; }
+.region-badge.coming-soon { background: color-mix(in srgb, var(--xmcl-ink) 12%, transparent); color: var(--xmcl-muted); }
+.region-pill-meta { align-items: center; color: var(--xmcl-muted); display: flex; font-size: 11px; font-weight: 600; gap: 8px; justify-content: space-between; width: 100%; }
+.region-pill-price { color: var(--xmcl-orange); font-weight: 750; white-space: nowrap; }
+.region-coming-soon-notice { background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border: 1px dashed var(--xmcl-line); border-radius: 10px; color: var(--xmcl-muted); font-size: 12px; margin: 0; padding: 10px 14px; }
 .dedicated-offers { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .dedicated-offer-card { background: color-mix(in srgb, var(--xmcl-ink) 3%, transparent); border: 1px solid var(--xmcl-line); border-radius: 14px; display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.dedicated-offer-card.is-coming-soon { opacity: .78; }
 .offer-top { align-items: center; display: flex; justify-content: space-between; gap: 8px; }
 .offer-region { color: var(--xmcl-orange); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
 .offer-badge { background: var(--xmcl-lime); border-radius: 999px; color: #17211f; font-size: 10px; font-weight: 850; padding: 3px 8px; }
+.offer-badge.coming-soon { background: color-mix(in srgb, var(--xmcl-ink) 12%, transparent); color: var(--xmcl-muted); }
 .dedicated-offer-card h3 { font-size: 20px; letter-spacing: -.03em; margin: 0; }
+.offer-description { color: var(--xmcl-muted); font-size: 12px; line-height: 1.45; margin: -6px 0 0; }
 .offer-pricing { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .offer-pricing strong { font-size: 28px; letter-spacing: -.04em; line-height: 1.1; }
 .offer-pricing span { color: var(--xmcl-muted); font-size: 12px; }
@@ -596,7 +766,12 @@ function formatDateTime(iso: string) {
 .address-box { align-items: center; background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 10px; display: flex; gap: 12px; justify-content: space-between; padding: 12px 14px; }
 .address-box small { color: var(--xmcl-muted); display: block; font-size: 10px; margin-bottom: 2px; }
 .address-box code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; font-weight: 700; }
-.service-footer { color: var(--xmcl-muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 12px; justify-content: space-between; }
+.service-footer { align-items: center; color: var(--xmcl-muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 12px; justify-content: space-between; }
+.service-footer-info { display: flex; flex-wrap: wrap; gap: 10px; }
+.service-footer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.subtle-action { background: transparent; border: 1px solid var(--xmcl-line); border-radius: 7px; color: var(--xmcl-muted); font-size: 11px; font-weight: 700; padding: 5px 10px; }
+button.subtle-action:hover:not(:disabled) { border-color: color-mix(in srgb, var(--xmcl-ink) 35%, transparent); color: var(--xmcl-ink); }
+button.subtle-action.danger:hover:not(:disabled) { border-color: #bd3f2b; color: #bd3f2b; }
 .service-error { color: #bd3f2b; font-weight: 700; }
 .dedicated-empty { color: var(--xmcl-muted); font-size: 13px; margin: 0; }
 button { background: var(--xmcl-lime); border: 1px solid var(--xmcl-ink); border-radius: 8px; color: #17211f; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; padding: 9px 14px; white-space: nowrap; }

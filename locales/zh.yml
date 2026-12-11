@@ -803,6 +803,12 @@ commercial:
     description: 游玩时按需启动云端服务器，停服后自动校验并归档存档、释放主机并停止小时计费。
     refresh: 刷新
     stagingBadge: 预览
+    regionSelectorLabel: 服务器区域
+    recommendedBadge: 推荐
+    comingSoonBadge: 即将推出
+    comingSoonButton: 即将推出
+    comingSoonNotice: '{region} 区域即将上线。你可以在下方预览套餐规格，或选择其他可用区域立即创建服务器。'
+    fromHourly: '{hourly}/小时起'
     perMonth: / 月
     hourlyRate: '+ {hourly} / 运行小时 · 每次开机最低计费 {hours} 小时'
     perHourShort: /小时
@@ -827,6 +833,12 @@ commercial:
     copied: 已复制
     lastSaved: '最新存档：{size} · {time}'
     noSnapshotYet: 首次启动将自动创建新世界。
+    downloadWorld: 下载存档
+    downloadWorldError: 无法生成世界存档下载链接。
+    cancelService: 取消服务器
+    cancelConfirm: '确定要取消「{name}」吗？取消后该服务器订阅将终止且无法再次启动。'
+    cancelSuccess: '已取消「{name}」。'
+    cancelError: 无法取消该服务器。
     empty: 还没有云端服务器，从上方套餐创建一个即可开始。
     loadError: 无法加载服务器列表。
     createError: 无法创建服务器。
