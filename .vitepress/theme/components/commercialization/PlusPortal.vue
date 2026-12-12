@@ -957,27 +957,34 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .home-checkout-dialog {
   background: var(--xmcl-panel);
   border: 1px solid var(--xmcl-line);
-  border-radius: 16px;
+  border-radius: 18px;
   color: var(--xmcl-ink);
   max-width: 520px;
-  padding: 26px;
+  padding: 0;
   width: calc(100% - 32px);
 }
-.home-checkout-dialog::backdrop { background: rgba(0, 0, 0, .55); }
-.home-checkout-dialog form { display: grid; gap: 16px; position: relative; }
-.home-checkout-dialog h2 { font-size: 22px; margin-top: -6px; }
+.home-checkout-dialog::backdrop { background: color-mix(in srgb, var(--xmcl-ink) 64%, transparent); backdrop-filter: blur(3px); }
+.home-checkout-dialog form { display: grid; gap: 16px; padding: 28px; position: relative; }
+.home-checkout-dialog h2 { font-size: 22px; letter-spacing: -.03em; line-height: 1.25; margin: 0; padding-right: 36px; }
 .home-checkout-dialog .dialog-close {
+  align-items: center;
   background: transparent;
-  border: 1px solid var(--xmcl-line);
+  border: 0;
   border-radius: 8px;
-  color: var(--xmcl-ink);
-  font-size: 18px;
+  color: var(--xmcl-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 22px;
+  height: 32px;
+  justify-content: center;
   line-height: 1;
-  padding: 4px 10px;
+  padding: 0;
   position: absolute;
-  right: 0;
-  top: 0;
+  right: 16px;
+  top: 16px;
+  width: 32px;
 }
+.home-checkout-dialog .dialog-close:hover { background: color-mix(in srgb, var(--xmcl-ink) 8%, transparent); color: var(--xmcl-ink); }
 .track-switcher { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
 .track-option {
   background: var(--xmcl-paper);

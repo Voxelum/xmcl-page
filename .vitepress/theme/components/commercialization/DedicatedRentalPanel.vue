@@ -504,7 +504,7 @@
 
         <div v-if="shareLinkState?.shareEnabled && shareLinkState.shareCode" class="share-url-box">
           <code>{{ buildFundShareUrl(shareLinkState.shareCode) }}</code>
-          <button type="button" class="secondary small" @click="copyShareUrl(shareLinkState.shareCode)">
+          <button type="button" class="small" @click="copyShareUrl(shareLinkState.shareCode)">
             {{ copiedShareUrl ? t('commercial.dedicated.copied') : t('commercial.dedicated.copyLink') }}
           </button>
         </div>
@@ -1413,11 +1413,29 @@ function formatDateTime(iso: string) {
 <style scoped>
 .dedicated-panel-host { display: contents; }
 .dedicated-panel { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: grid; gap: 20px; padding: 24px; }
-.create-dialog { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 18px; color: var(--xmcl-ink); max-width: 480px; padding: 0; width: calc(100% - 32px); }
+.create-dialog { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 18px; color: var(--xmcl-ink); max-width: 500px; padding: 0; width: calc(100% - 32px); }
 .create-dialog::backdrop { background: color-mix(in srgb, var(--xmcl-ink) 64%, transparent); backdrop-filter: blur(3px); }
 .create-dialog form { display: grid; gap: 14px; padding: 28px; position: relative; }
-.create-dialog h2 { font-size: 24px; letter-spacing: -.035em; line-height: 1.1; margin: 0; }
-.dialog-close { background: transparent; border: 0; color: var(--xmcl-muted); cursor: pointer; font-size: 24px; padding: 4px; position: absolute; right: 14px; top: 10px; }
+.create-dialog h2 { font-size: 22px; letter-spacing: -.03em; line-height: 1.25; margin: 0; padding-right: 36px; }
+.dialog-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--xmcl-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 22px;
+  height: 32px;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 32px;
+}
+.dialog-close:hover { background: color-mix(in srgb, var(--xmcl-ink) 8%, transparent); color: var(--xmcl-ink); }
 .create-summary { background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border: 1px solid var(--xmcl-line); border-radius: 12px; display: grid; gap: 6px; padding: 12px 14px; }
 .create-summary-top { align-items: center; display: flex; gap: 8px; justify-content: space-between; font-size: 11px; }
 .create-summary-region { color: var(--xmcl-orange); font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
@@ -1606,32 +1624,47 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 }
 .consent-checkbox input { flex: 0 0 auto; margin-top: 2px; }
 .consent-checkbox a { color: var(--xmcl-ink); font-weight: 700; }
-.share-modal-body { display: grid; gap: 14px; position: relative; }
-.share-modal-desc { color: var(--xmcl-muted); font-size: 13px; margin: 0; }
+.share-modal-body { display: grid; gap: 16px; padding: 28px; position: relative; }
+.share-modal-desc { color: var(--xmcl-muted); font-size: 13px; line-height: 1.5; margin: 0; }
 .share-stats {
   background: var(--xmcl-paper);
   border: 1px solid var(--xmcl-line);
-  border-radius: 10px;
+  border-radius: 12px;
   display: grid;
-  gap: 10px;
+  gap: 12px;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 12px;
+  padding: 14px 16px;
 }
-.share-stats small { color: var(--xmcl-muted); display: block; font-size: 11px; }
-.share-stats strong { font-size: 15px; }
+.share-stats small { color: var(--xmcl-muted); display: block; font-size: 11px; margin-bottom: 2px; }
+.share-stats strong { font-size: 16px; font-weight: 800; }
 .share-url-box {
   align-items: center;
   background: var(--xmcl-paper);
   border: 1px solid var(--xmcl-line);
-  border-radius: 10px;
+  border-radius: 12px;
   display: flex;
-  gap: 10px;
+  gap: 12px;
   justify-content: space-between;
-  padding: 10px 12px;
+  padding: 12px 14px;
 }
-.share-url-box code { font-size: 12px; overflow-wrap: anywhere; }
+.share-url-box code {
+  color: var(--xmcl-ink);
+  flex: 1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .share-disabled-note { color: var(--xmcl-muted); font-size: 12px; margin: 0; }
-.share-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.share-modal-actions {
+  border-top: 1px solid var(--xmcl-line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
 @media (max-width: 960px) {
   .progress-stepper, .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
