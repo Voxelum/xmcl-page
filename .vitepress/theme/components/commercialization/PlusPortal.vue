@@ -44,9 +44,11 @@
 
       <DedicatedRentalPanel
         v-if="!initializing && dedicatedRentalEnabled && accountSession.session"
+        ref="dedicatedPanelRef"
         :api-base-url="billingBaseUrl"
         :enabled="dedicatedRentalEnabled"
         @balance-changed="refresh"
+        @catalog-loaded="onDedicatedCatalogLoaded"
       />
 
       <section v-if="!initializing && serverManagementEnabled && accountSession.session && serverServices.length" class="server-manager">
@@ -142,7 +144,17 @@
             <p><strong>{{ t('commercial.plus.catalog.aiIncluded') }}</strong>{{ t('commercial.plus.catalog.aiIncludedDescription') }}</p>
           </div>
           <div v-if="plan.id !== 'home'" class="plan-action">
-            <button type="button" disabled>{{ comingSoon }}</button>
+            <template v-if="dedicatedRentalEnabled">
+              <button
+                v-if="accountSession.session"
+                type="button"
+                @click="selectDedicatedTier(plan.id as 'camp' | 'lodge' | 'village')"
+              >
+                {{ t('commercial.dedicated.subscribe') }}
+              </button>
+              <a v-else :href="accountUrl">{{ t('commercial.common.signIn') }}</a>
+            </template>
+            <button v-else type="button" disabled>{{ comingSoon }}</button>
           </div>
           <div v-else class="plan-action">
             <template v-if="accountSession.session">
@@ -258,6 +270,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
 import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type SharedHostingPlan, type SharedHostingRegion, type SharedHostingService, type SharedHostingSubscription, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import type { DedicatedRentalOffer } from '../../lib/commercialization/dedicatedRental'
 import DedicatedRentalPanel from './DedicatedRentalPanel.vue'
 
 const { locale, t } = useI18n()
@@ -283,6 +296,9 @@ const regionTestController = ref<AbortController>()
 const purchaseRegions = ref<SharedHostingRegion[]>([])
 const serverManagementEnabled = false
 const dedicatedRentalEnabled = import.meta.env.VITE_DEDICATED_RENTAL_ENABLED === 'true'
+const dedicatedPanelRef = ref<{ focusTier: (tier: 'camp' | 'lodge' | 'village') => void } | null>(null)
+const dedicatedOffers = ref<DedicatedRentalOffer[]>([])
+const dedicatedSelectedRegion = ref<string>('cn-taiwan-2')
 const confirmation = ref<
   | { kind: 'purchase'; planId: SharedHostingPlan['planId'] }
   | { kind: 'cancel'; subscription: SharedHostingSubscription }
@@ -365,76 +381,100 @@ const cancellationRetentionDate = computed(() => {
 const selectedService = computed(() =>
   serverServices.value.find(service => service.serviceId === selectedServiceId.value)
   ?? serverServices.value[0])
-const catalogPlans = computed(() => [
-  {
-    id: 'home',
-    name: 'Home',
-    location: t('commercial.plus.catalog.home.location'),
-    description: t('commercial.plus.catalog.home.description'),
-    price: offer.value ? money(offer.value.monthlyPrice) : '$2.99',
-    runtime: '',
-    recommended: false,
-    selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
-    planId: undefined,
-    subscriptions: [] as SharedHostingSubscription[],
-    specs: [
-      { label: t('commercial.plus.catalog.runsOn'), value: t('commercial.plus.catalog.home.runsOn') },
-      { label: t('commercial.plus.catalog.bestFor'), value: t('commercial.plus.catalog.home.bestFor') },
-      { label: t('commercial.plus.catalog.connection'), value: t('commercial.plus.catalog.home.connection') },
-    ],
-  },
-  {
-    id: 'camp',
-    name: 'Camp',
-    location: t('commercial.plus.catalog.hosted'),
-    description: t('commercial.plus.catalog.camp.description'),
-    price: serverPrice('shared-small', 'monthly', '$4'),
-    runtime: t('commercial.plus.catalog.runtime', { price: serverPrice('shared-small', 'hourly', '$0.06') }),
-    recommended: false,
-    selected: activeSubscriptionsFor('shared-small').length > 0,
-    planId: 'shared-small' as const,
-    subscriptions: activeSubscriptionsFor('shared-small'),
-    specs: [
-      { label: t('commercial.plus.catalog.memory'), value: '4 GiB' },
-      { label: t('commercial.plus.catalog.cpu'), value: '2 / 4 vCPU' },
-      { label: t('commercial.plus.catalog.storage'), value: '32 GiB' },
-    ],
-  },
-  {
-    id: 'lodge',
-    name: 'Lodge',
-    location: t('commercial.plus.catalog.hosted'),
-    description: t('commercial.plus.catalog.lodge.description'),
-    price: serverPrice('shared-medium', 'monthly', '$6'),
-    runtime: t('commercial.plus.catalog.runtime', { price: serverPrice('shared-medium', 'hourly', '$0.09') }),
-    recommended: true,
-    selected: activeSubscriptionsFor('shared-medium').length > 0,
-    planId: 'shared-medium' as const,
-    subscriptions: activeSubscriptionsFor('shared-medium'),
-    specs: [
-      { label: t('commercial.plus.catalog.memory'), value: '6 GiB' },
-      { label: t('commercial.plus.catalog.cpu'), value: '3 / 6 vCPU' },
-      { label: t('commercial.plus.catalog.storage'), value: '48 GiB' },
-    ],
-  },
-  {
-    id: 'village',
-    name: 'Village',
-    location: t('commercial.plus.catalog.hosted'),
-    description: t('commercial.plus.catalog.village.description'),
-    price: serverPrice('shared-large', 'monthly', '$8'),
-    runtime: t('commercial.plus.catalog.runtime', { price: serverPrice('shared-large', 'hourly', '$0.12') }),
-    recommended: false,
-    selected: activeSubscriptionsFor('shared-large').length > 0,
-    planId: 'shared-large' as const,
-    subscriptions: activeSubscriptionsFor('shared-large'),
-    specs: [
-      { label: t('commercial.plus.catalog.memory'), value: '8 GiB' },
-      { label: t('commercial.plus.catalog.cpu'), value: '4 / 8 vCPU' },
-      { label: t('commercial.plus.catalog.storage'), value: '64 GiB' },
-    ],
-  },
-])
+const catalogPlans = computed(() => {
+  const offerForTier = (tier: 'camp' | 'lodge' | 'village') =>
+    dedicatedOffers.value.find(o => o.tier === tier && o.regionCode === dedicatedSelectedRegion.value)
+    ?? dedicatedOffers.value.find(o => o.tier === tier)
+
+  const campOffer = offerForTier('camp')
+  const lodgeOffer = offerForTier('lodge')
+  const villageOffer = offerForTier('village')
+
+  const fmtOfferMonthly = (o: DedicatedRentalOffer | undefined, fallback: string) =>
+    o ? money({ currency: o.currency, amountMinor: o.monthlyBaseMinor }) : fallback
+  const fmtOfferHourly = (o: DedicatedRentalOffer | undefined, fallbackRange: string) =>
+    o ? money({ currency: o.currency, amountMinor: o.hourlyMinor }) : fallbackRange
+
+  return [
+    {
+      id: 'home',
+      name: 'Home',
+      location: t('commercial.plus.catalog.home.location'),
+      description: t('commercial.plus.catalog.home.description'),
+      price: offer.value ? money(offer.value.monthlyPrice) : '$2.99',
+      runtime: '',
+      recommended: false,
+      selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
+      planId: undefined,
+      subscriptions: [] as SharedHostingSubscription[],
+      specs: [
+        { label: t('commercial.plus.catalog.runsOn'), value: t('commercial.plus.catalog.home.runsOn') },
+        { label: t('commercial.plus.catalog.bestFor'), value: t('commercial.plus.catalog.home.bestFor') },
+        { label: t('commercial.plus.catalog.connection'), value: t('commercial.plus.catalog.home.connection') },
+      ],
+    },
+    {
+      id: 'camp',
+      name: 'Camp',
+      location: campOffer?.regionName || t('commercial.plus.catalog.hosted'),
+      description: t('commercial.plus.catalog.camp.description'),
+      price: fmtOfferMonthly(campOffer, '$4.99'),
+      runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(campOffer, '$0.18–$0.25') }),
+      recommended: false,
+      selected: activeSubscriptionsFor('shared-small').length > 0,
+      planId: 'shared-small' as const,
+      subscriptions: activeSubscriptionsFor('shared-small'),
+      specs: [
+        { label: t('commercial.plus.catalog.memory'), value: `${campOffer?.memoryGiB ?? 4} GiB` },
+        { label: t('commercial.plus.catalog.cpu'), value: `${campOffer?.vcpu ?? 2} vCPU` },
+        { label: t('commercial.plus.catalog.storage'), value: `${campOffer?.maxStorageGiB ?? 10} GiB` },
+      ],
+    },
+    {
+      id: 'lodge',
+      name: 'Lodge',
+      location: lodgeOffer?.regionName || t('commercial.plus.catalog.hosted'),
+      description: t('commercial.plus.catalog.lodge.description'),
+      price: fmtOfferMonthly(lodgeOffer, '$6.99'),
+      runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(lodgeOffer, '$0.32–$0.45') }),
+      recommended: true,
+      selected: activeSubscriptionsFor('shared-medium').length > 0,
+      planId: 'shared-medium' as const,
+      subscriptions: activeSubscriptionsFor('shared-medium'),
+      specs: [
+        { label: t('commercial.plus.catalog.memory'), value: `${lodgeOffer?.memoryGiB ?? 8} GiB` },
+        { label: t('commercial.plus.catalog.cpu'), value: `${lodgeOffer?.vcpu ?? 4} vCPU` },
+        { label: t('commercial.plus.catalog.storage'), value: `${lodgeOffer?.maxStorageGiB ?? 25} GiB` },
+      ],
+    },
+    {
+      id: 'village',
+      name: 'Village',
+      location: villageOffer?.regionName || t('commercial.plus.catalog.hosted'),
+      description: t('commercial.plus.catalog.village.description'),
+      price: fmtOfferMonthly(villageOffer, '$8.99'),
+      runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(villageOffer, '$0.49–$0.55') }),
+      recommended: false,
+      selected: activeSubscriptionsFor('shared-large').length > 0,
+      planId: 'shared-large' as const,
+      subscriptions: activeSubscriptionsFor('shared-large'),
+      specs: [
+        { label: t('commercial.plus.catalog.memory'), value: villageOffer ? `${villageOffer.memoryGiB} GiB` : '8–16 GiB' },
+        { label: t('commercial.plus.catalog.cpu'), value: villageOffer ? `${villageOffer.vcpu} vCPU` : '4–8 vCPU' },
+        { label: t('commercial.plus.catalog.storage'), value: `${villageOffer?.maxStorageGiB ?? 50} GiB` },
+      ],
+    },
+  ]
+})
+
+function onDedicatedCatalogLoaded(payload: { offers: DedicatedRentalOffer[]; selectedRegion: string }) {
+  dedicatedOffers.value = payload.offers
+  dedicatedSelectedRegion.value = payload.selectedRegion
+}
+
+function selectDedicatedTier(tier: 'camp' | 'lodge' | 'village') {
+  dedicatedPanelRef.value?.focusTier(tier)
+}
 
 onMounted(() => {
   window.setTimeout(() => void initializePortal(), 0)

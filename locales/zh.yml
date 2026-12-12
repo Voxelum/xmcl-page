@@ -832,6 +832,44 @@ commercial:
     createError: 无法创建服务器。
     startError: 无法启动服务器。
     stopError: 无法停止服务器。
+    regionLabel: 服务器区域
+    recommended: 推荐
+    regionComingSoon: 即将开放
+    console: 控制台
+    hideConsole: 收起控制台
+    consoleTitle: 实时控制台
+    consoleEmpty: 暂无控制台输出…
+    consolePlaceholder: 输入指令（如 /list、/op <玩家>）
+    consoleSend: 发送
+    consoleSent: '已发送指令：{command}'
+    consoleError: 指令发送失败。
+    playersOnline: '{count} / {max} 在线'
+    settings: 设置
+    hideSettings: 收起设置
+    maxPlayers: 最大玩家数
+    viewDistance: 视距
+    gamemode: 游戏模式
+    difficulty: 难度
+    idleAutoStop: 无人自动停服
+    autoStopOff: 关闭
+    onlineMode: 正版验证
+    whitelist: 白名单
+    settingsSaved: 服务器设置已保存（下次启动时生效）。
+    settingsError: 无法保存服务器设置。
+    downloadWorld: 下载存档
+    downloadError: 无法生成存档下载链接。
+    cancelService: 取消订阅
+    cancelConfirm: '确定要取消服务器「{name}」的订阅吗？取消前服务器需处于暂停状态。'
+    cancelled: 服务器订阅已取消。
+    cancelError: 无法取消服务器订阅。
+    stepProvision: 分配云主机
+    stepSync: 同步模组与存档
+    stepBoot: 启动 Minecraft
+    stepReady: 绑定域名就绪
+    stepSave: 保存世界
+    stepVerify: 校验存档
+    stepRelease: 释放主机
+    stepSettle: 结算费用
     stage:
       idle: 已暂停
       creating: 正在分配云主机

@@ -760,6 +760,44 @@ commercial:
     createError: 無法建立伺服器。
     startError: 無法啟動伺服器。
     stopError: 無法停止伺服器。
+    regionLabel: 伺服器區域
+    recommended: 推薦
+    regionComingSoon: 即將開放
+    console: 主控台
+    hideConsole: 收起主控台
+    consoleTitle: 即時主控台
+    consoleEmpty: 尚無主控台輸出…
+    consolePlaceholder: 輸入指令（例如 /list、/op <玩家>）
+    consoleSend: 傳送
+    consoleSent: '已傳送指令：{command}'
+    consoleError: 指令傳送失敗。
+    playersOnline: '{count} / {max} 線上'
+    settings: 設定
+    hideSettings: 收起設定
+    maxPlayers: 最大玩家數
+    viewDistance: 視距
+    gamemode: 遊戲模式
+    difficulty: 難度
+    idleAutoStop: 無人自動停服
+    autoStopOff: 關閉
+    onlineMode: 正版驗證
+    whitelist: 白名單
+    settingsSaved: 伺服器設定已儲存（將於下次啟動時生效）。
+    settingsError: 無法儲存伺服器設定。
+    downloadWorld: 下載存檔
+    downloadError: 無法產生存檔下載連結。
+    cancelService: 取消訂閱
+    cancelConfirm: '確定要取消伺服器「{name}」的訂閱嗎？取消前伺服器須處於暫停狀態。'
+    cancelled: 伺服器訂閱已取消。
+    cancelError: 無法取消伺服器訂閱。
+    stepProvision: 分配雲端主機
+    stepSync: 同步模組與存檔
+    stepBoot: 啟動 Minecraft
+    stepReady: 綁定網域就緒
+    stepSave: 儲存世界
+    stepVerify: 校驗存檔
+    stepRelease: 釋放主機
+    stepSettle: 結算費用
     stage:
       idle: 已暫停
       creating: 正在分配雲端主機

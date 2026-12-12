@@ -982,6 +982,44 @@ commercial:
     createError: Server could not be created.
     startError: Server could not be started.
     stopError: Server could not be stopped.
+    regionLabel: Server region
+    recommended: Recommended
+    regionComingSoon: Coming soon
+    console: Console
+    hideConsole: Hide console
+    consoleTitle: Live console
+    consoleEmpty: Waiting for server output…
+    consolePlaceholder: Send command (e.g. /list, /op <player>)
+    consoleSend: Send
+    consoleSent: 'Command sent: {command}'
+    consoleError: Command could not be sent.
+    playersOnline: '{count} / {max} online'
+    settings: Settings
+    hideSettings: Hide settings
+    maxPlayers: Max players
+    viewDistance: View distance
+    gamemode: Game mode
+    difficulty: Difficulty
+    idleAutoStop: Idle auto-stop
+    autoStopOff: Off
+    onlineMode: Online mode
+    whitelist: Whitelist
+    settingsSaved: Server settings saved (takes effect on next start).
+    settingsError: Server settings could not be saved.
+    downloadWorld: Download world
+    downloadError: World download link could not be generated.
+    cancelService: Cancel server
+    cancelConfirm: 'Cancel server "{name}"? The server must be paused first.'
+    cancelled: Server subscription cancelled.
+    cancelError: Server could not be cancelled.
+    stepProvision: Provision host
+    stepSync: Sync files
+    stepBoot: Start Minecraft
+    stepReady: Bind domain
+    stepSave: Save world
+    stepVerify: Verify snapshot
+    stepRelease: Release host
+    stepSettle: Settle billing
     stage:
       idle: Paused
       creating: Provisioning VM

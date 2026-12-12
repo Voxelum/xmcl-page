@@ -11,7 +11,7 @@ export interface DedicatedRentalOffer {
   tier?: 'camp' | 'lodge' | 'village'
   description?: string
   recommendedPlayers?: string
-  provider: 'lightnode'
+  provider: 'lightnode' | 'azure-aci'
   regionCode: string
   zoneCode: string
   packageCode: string
@@ -22,11 +22,50 @@ export interface DedicatedRentalOffer {
   monthlyBaseMinor: number
   hourlyMinor: number
   minimumSeconds: number
+  regionName?: string
+  continent?: 'asia' | 'europe' | 'north-america' | 'south-america'
+  regionGroup?: string
+  pricingTier?: 'premium' | 'standard'
+  availabilityStatus?: 'available' | 'coming_soon'
 }
 
 export interface DedicatedRentalOffersCatalog {
   offers: DedicatedRentalOffer[]
   dnsBaseDomain?: string
+  recommendedRegionCode?: string
+  clientCountry?: string
+}
+
+export interface DedicatedRentalServerSettings {
+  onlineMode?: boolean
+  motd?: string
+  maxPlayers?: number
+  viewDistance?: number
+  difficulty?: 'peaceful' | 'easy' | 'normal' | 'hard'
+  gamemode?: 'survival' | 'creative' | 'adventure' | 'spectator'
+  pvp?: boolean
+  whitelistEnabled?: boolean
+}
+
+export interface DedicatedRentalConsoleSnapshot {
+  allocationId?: string
+  stage?: DedicatedRentalAllocationStage
+  lines: string[]
+  onlinePlayers?: number
+  onlinePlayerNames?: string[]
+  idleSince?: string
+  idleAutoStopMinutes?: number
+  lastHeartbeatAt?: string
+  lastError?: string | null
+  pendingCommandsCount?: number
+}
+
+export interface DedicatedRentalWorldDownload {
+  url: string
+  revisionId: string
+  sizeBytes: number
+  sha256: string
+  expiresAt: string
 }
 
 export type DedicatedRentalAllocationStage =
@@ -84,6 +123,10 @@ export interface DedicatedRentalAllocation {
   lastError?: string | null
   lastHeartbeatAt?: string
   leaseExpiresAt: string
+  onlinePlayers?: number
+  onlinePlayerNames?: string[]
+  idleSince?: string
+  consoleTail?: string[]
   usage: DedicatedRentalUsage
   createdAt: string
   readyAt?: string
@@ -99,10 +142,12 @@ export interface DedicatedRentalServiceRecord {
   subdomain?: string
   hostname?: string
   offer: DedicatedRentalOffer
-  status: 'active' | 'cancelled'
+  status: 'active' | 'past_due' | 'cancelled'
   generation: number
   activeAllocationId?: string | null
   canonical?: DedicatedRentalCanonicalSnapshot
+  serverSettings?: DedicatedRentalServerSettings
+  idleAutoStopMinutes?: number
   currentPeriodStartedAt: string
   currentPeriodEndsAt: string
   createdAt: string
@@ -173,6 +218,16 @@ export interface DedicatedRentalApi {
   getService(serviceId: string): Promise<DedicatedRentalServiceDetail>
   createService(input: { offerId: string; offerVersion: number; name?: string; subdomain?: string }): Promise<DedicatedRentalServiceRecord>
   updateSubdomain(serviceId: string, subdomain: string): Promise<DedicatedRentalServiceRecord>
+  updateSettings(serviceId: string, input: {
+    name?: string
+    idleAutoStopMinutes?: number
+    serverSettings?: DedicatedRentalServerSettings
+  }): Promise<DedicatedRentalServiceRecord>
+  cancelService(serviceId: string): Promise<DedicatedRentalServiceRecord>
+  getConsole(serviceId: string): Promise<DedicatedRentalConsoleSnapshot>
+  sendConsoleCommand(serviceId: string, command: string): Promise<{ commandId: string; command: string; createdAt: string }>
+  getWorldDownload(serviceId: string): Promise<DedicatedRentalWorldDownload>
+  resetWorld(serviceId: string): Promise<DedicatedRentalServiceRecord>
   startService(serviceId: string): Promise<DedicatedRentalAllocation>
   reconcileService(serviceId: string): Promise<DedicatedRentalReconcileResult>
   bootstrapService(serviceId: string): Promise<DedicatedRentalBootstrapResult>
@@ -240,10 +295,17 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
   }
 
   async listOffersCatalog(): Promise<DedicatedRentalOffersCatalog> {
-    const res = await this.request<{ offers?: DedicatedRentalOffer[]; dnsBaseDomain?: string }>('/v1/dedicated-rental/offers', { method: 'GET' })
+    const res = await this.request<{
+      offers?: DedicatedRentalOffer[]
+      dnsBaseDomain?: string
+      recommendedRegionCode?: string
+      clientCountry?: string
+    }>('/v1/dedicated-rental/offers', { method: 'GET' })
     return {
       offers: res.offers ?? [],
       dnsBaseDomain: res.dnsBaseDomain,
+      recommendedRegionCode: res.recommendedRegionCode,
+      clientCountry: res.clientCountry,
     }
   }
 
@@ -284,6 +346,58 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
         method: 'PUT',
         body: JSON.stringify({ subdomain: subdomain.trim().toLowerCase() }),
       },
+    )
+  }
+
+  updateSettings(serviceId: string, input: {
+    name?: string
+    idleAutoStopMinutes?: number
+    serverSettings?: DedicatedRentalServerSettings
+  }): Promise<DedicatedRentalServiceRecord> {
+    return this.request<DedicatedRentalServiceRecord>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}`,
+      {
+        method: 'PATCH',
+        body: JSON.stringify(input),
+      },
+    )
+  }
+
+  cancelService(serviceId: string): Promise<DedicatedRentalServiceRecord> {
+    return this.request<DedicatedRentalServiceRecord>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/cancel`,
+      { method: 'POST' },
+    )
+  }
+
+  getConsole(serviceId: string): Promise<DedicatedRentalConsoleSnapshot> {
+    return this.request<DedicatedRentalConsoleSnapshot>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/console`,
+      { method: 'GET' },
+    )
+  }
+
+  sendConsoleCommand(serviceId: string, command: string): Promise<{ commandId: string; command: string; createdAt: string }> {
+    return this.request<{ commandId: string; command: string; createdAt: string }>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/console`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ command }),
+      },
+    )
+  }
+
+  getWorldDownload(serviceId: string): Promise<DedicatedRentalWorldDownload> {
+    return this.request<DedicatedRentalWorldDownload>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/world/download`,
+      { method: 'GET' },
+    )
+  }
+
+  resetWorld(serviceId: string): Promise<DedicatedRentalServiceRecord> {
+    return this.request<DedicatedRentalServiceRecord>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/world/reset`,
+      { method: 'POST' },
     )
   }
 
@@ -333,7 +447,7 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
 
   private async request<T>(
     path: string,
-    init: { method: 'GET' | 'POST' | 'PUT'; body?: string; idempotencyKey?: string },
+    init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH'; body?: string; idempotencyKey?: string },
   ): Promise<T> {
     let session = await this.options.getSession?.()
     if (!session?.accessToken) {
