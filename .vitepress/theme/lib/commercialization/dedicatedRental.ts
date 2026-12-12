@@ -152,7 +152,10 @@ export interface DedicatedRentalServiceFunding {
 
 export interface DedicatedRentalFundingLink {
   shareCode?: string
+  enabled?: boolean
   shareEnabled: boolean
+  poolAvailableMinor?: number
+  poolReservedMinor?: number
   totalContributedMinor?: number
   contributionCount?: number
 }
@@ -1161,15 +1164,16 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
     )
   }
 
-  getFundingLink(serviceId: string): Promise<DedicatedRentalFundingLink> {
-    return this.request<DedicatedRentalFundingLink>(
+  async getFundingLink(serviceId: string): Promise<DedicatedRentalFundingLink> {
+    const raw = await this.request<Partial<DedicatedRentalFundingLink>>(
       `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/funding-link`,
       { method: 'GET' },
     )
+    return normalizeFundingLink(raw)
   }
 
-  createOrRotateFundingLink(serviceId: string, options?: { rotate?: boolean }): Promise<DedicatedRentalFundingLink> {
-    return this.request<DedicatedRentalFundingLink>(
+  async createOrRotateFundingLink(serviceId: string, options?: { rotate?: boolean }): Promise<DedicatedRentalFundingLink> {
+    const raw = await this.request<Partial<DedicatedRentalFundingLink>>(
       `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/funding-link`,
       {
         method: 'POST',
@@ -1177,16 +1181,18 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
         idempotencyKey: this.createIdempotencyKey(),
       },
     )
+    return normalizeFundingLink(raw)
   }
 
-  disableFundingLink(serviceId: string): Promise<DedicatedRentalFundingLink> {
-    return this.request<DedicatedRentalFundingLink>(
+  async disableFundingLink(serviceId: string): Promise<DedicatedRentalFundingLink> {
+    const raw = await this.request<Partial<DedicatedRentalFundingLink>>(
       `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/funding-link`,
       {
         method: 'DELETE',
         idempotencyKey: this.createIdempotencyKey(),
       },
     )
+    return normalizeFundingLink(raw)
   }
 
   private request<T>(
@@ -1251,6 +1257,15 @@ export async function advanceDedicatedRentalStep(
   }
   if (alloc.stage === 'releasing') {
     await api.reconcileService(service.serviceId)
+  }
+}
+
+function normalizeFundingLink(raw: Partial<DedicatedRentalFundingLink>): DedicatedRentalFundingLink {
+  const isEnabled = Boolean(raw.shareEnabled ?? raw.enabled)
+  return {
+    ...raw,
+    enabled: isEnabled,
+    shareEnabled: isEnabled,
   }
 }
 

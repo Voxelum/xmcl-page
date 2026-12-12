@@ -18,29 +18,53 @@ export function isWaffoCheckoutUrl(value: string): boolean {
   }
 }
 
-export function mapLocaleToWaffoLanguage(locale?: string): string {
+export type WaffoCashierLanguage =
+  | 'en'
+  | 'pt-BR'
+  | 'es-MX'
+  | 'id-ID'
+  | 'vi-VN'
+  | 'ru-RU'
+  | 'en-KE'
+  | 'es-PE'
+  | 'es-CO'
+  | 'es-CL'
+  | 'zh-Hant-TW'
+  | 'zh-Hant-HK'
+  | 'th-TH'
+  | 'ja-JP'
+  | 'en-NG'
+  | 'ko-KR'
+  | 'en-HK'
+  | 'zh-Hans-HK'
+  | 'pl-PL'
+  | 'tr-TR'
+  | 'zh-Hans'
+  | 'ms-MY'
+
+export function mapLocaleToWaffoLanguage(locale?: string): WaffoCashierLanguage {
   const normalized = (locale || '').trim().replace(/_/g, '-').toLowerCase()
   if (!normalized) return 'en'
   if (normalized === 'zh' || normalized === 'zh-cn' || normalized === 'zh-hans' || normalized === 'zh-sg') {
     return 'zh-Hans'
   }
-  if (normalized === 'zh-tw' || normalized === 'zh-hk' || normalized === 'zh-mo' || normalized === 'zh-hant') {
+  if (normalized === 'zh-hk' || normalized === 'zh-mo' || normalized === 'zh-hant-hk') {
+    return 'zh-Hant-HK'
+  }
+  if (normalized === 'zh-tw' || normalized === 'zh-hant' || normalized === 'zh-hant-tw') {
     return 'zh-Hant-TW'
   }
   if (normalized === 'jp' || normalized.startsWith('ja')) return 'ja-JP'
   if (normalized.startsWith('ko')) return 'ko-KR'
-  if (normalized.startsWith('de')) return 'de-DE'
-  if (normalized.startsWith('fr')) return 'fr-FR'
-  if (normalized.startsWith('es')) return 'es-ES'
   if (normalized.startsWith('pt')) return 'pt-BR'
+  if (normalized.startsWith('es')) return 'es-MX'
   if (normalized.startsWith('ru')) return 'ru-RU'
-  if (normalized.startsWith('it')) return 'it-IT'
   if (normalized.startsWith('pl')) return 'pl-PL'
   if (normalized.startsWith('tr')) return 'tr-TR'
   if (normalized.startsWith('vi')) return 'vi-VN'
-  if (normalized.startsWith('uk')) return 'uk-UA'
-  if (normalized.startsWith('ar')) return 'ar-SA'
-  if (normalized.startsWith('hi')) return 'hi-IN'
+  if (normalized.startsWith('id')) return 'id-ID'
+  if (normalized.startsWith('th')) return 'th-TH'
+  if (normalized.startsWith('ms')) return 'ms-MY'
   return 'en'
 }
 

@@ -9,14 +9,21 @@ import {
   mapLocaleToWaffoLanguage,
 } from './waffo'
 
-test('mapLocaleToWaffoLanguage maps VitePress locales to Waffo cashier languages', () => {
+test('mapLocaleToWaffoLanguage maps VitePress locales to exact Waffo CashierLanguage values', () => {
   assert.equal(mapLocaleToWaffoLanguage('zh'), 'zh-Hans')
   assert.equal(mapLocaleToWaffoLanguage('zh-CN'), 'zh-Hans')
   assert.equal(mapLocaleToWaffoLanguage('zh-TW'), 'zh-Hant-TW')
+  assert.equal(mapLocaleToWaffoLanguage('zh-HK'), 'zh-Hant-HK')
   assert.equal(mapLocaleToWaffoLanguage('en'), 'en')
   assert.equal(mapLocaleToWaffoLanguage('jp'), 'ja-JP')
   assert.equal(mapLocaleToWaffoLanguage('ja'), 'ja-JP')
   assert.equal(mapLocaleToWaffoLanguage('ko'), 'ko-KR')
+  assert.equal(mapLocaleToWaffoLanguage('es'), 'es-MX')
+  assert.equal(mapLocaleToWaffoLanguage('es-MX'), 'es-MX')
+  assert.equal(mapLocaleToWaffoLanguage('pt'), 'pt-BR')
+  assert.equal(mapLocaleToWaffoLanguage('de'), 'en')
+  assert.equal(mapLocaleToWaffoLanguage('fr'), 'en')
+  assert.equal(mapLocaleToWaffoLanguage('uk'), 'en')
   assert.equal(mapLocaleToWaffoLanguage('unknown'), 'en')
 })
 
@@ -119,13 +126,22 @@ test('DedicatedRentalApiClient manages funding links and DedicatedFundingApiClie
         path: new URL(String(url)).pathname,
         idem: new Headers(init?.headers).get('Idempotency-Key'),
       })
-      return new Response(JSON.stringify({ shareCode: 'abc123', shareEnabled: true }), { status: 200 })
+      if (init?.method === 'DELETE') {
+        return new Response(JSON.stringify({ enabled: false }), { status: 200 })
+      }
+      return new Response(JSON.stringify({ shareCode: 'abc123', enabled: true, totalContributedMinor: 1500, contributionCount: 2 }), { status: 200 })
     },
   })
 
-  await ownerClient.getFundingLink('dsvc_1')
-  await ownerClient.createOrRotateFundingLink('dsvc_1', { rotate: true })
-  await ownerClient.disableFundingLink('dsvc_1')
+  const fetched = await ownerClient.getFundingLink('dsvc_1')
+  assert.equal(fetched.shareEnabled, true)
+  assert.equal(fetched.enabled, true)
+  assert.equal(fetched.shareCode, 'abc123')
+  const rotated = await ownerClient.createOrRotateFundingLink('dsvc_1', { rotate: true })
+  assert.equal(rotated.shareEnabled, true)
+  const disabled = await ownerClient.disableFundingLink('dsvc_1')
+  assert.equal(disabled.shareEnabled, false)
+  assert.equal(disabled.enabled, false)
 
   assert.deepEqual(ownerCalls, [
     { method: 'GET', path: '/v1/dedicated-rental/services/dsvc_1/funding-link', idem: null },
