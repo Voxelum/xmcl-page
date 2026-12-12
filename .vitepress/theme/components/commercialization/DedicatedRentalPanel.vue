@@ -715,6 +715,12 @@ function formatDedicatedError(err: unknown, fallbackKey: string): string {
     if (err.code === 'invalid_subdomain') {
       return t('commercial.dedicated.subdomainInvalid')
     }
+    if (err.code === 'dedicated_start_rate_limited') {
+      return t('commercial.dedicated.startRateLimited')
+    }
+    if (err.code === 'world_download_rate_limited') {
+      return t('commercial.dedicated.downloadRateLimited')
+    }
     return err.message
   }
   return err instanceof Error ? err.message : t(fallbackKey)
@@ -879,7 +885,7 @@ async function downloadWorld(service: DedicatedRentalServiceRecord) {
     window.open(res.url, '_blank', 'noopener')
   } catch (err) {
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.downloadError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.downloadError')
   } finally {
     busyServiceId.value = undefined
   }
@@ -915,7 +921,7 @@ async function startService(service: DedicatedRentalServiceRecord) {
     emit('balanceChanged')
   } catch (err) {
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.startError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.startError')
   } finally {
     busyServiceId.value = undefined
   }

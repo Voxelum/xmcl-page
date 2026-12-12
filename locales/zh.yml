@@ -577,6 +577,8 @@ commercial:
     cancelledReturned: 我已取消或返回
     newTopUp: 新建充值
     invalidAmount: 请输入有效的正数金额。
+    minAmount: 最低充值金额为 {amount}。
+    minAmountHint: 最低充值金额为 {amount}。
     unsafeUrl: 服务没有返回安全的 Waffo 结账地址。
     opened: 请在 Waffo 完成或取消付款，然后返回此页；XMCL 会刷新订单和余额。
     blocked: 结账窗口被浏览器拦截，请允许弹窗后使用同一付款意图重试。
@@ -817,6 +819,8 @@ commercial:
     subdomainTaken: 该子域名已被占用。子域名遵循先到先得原则，请更换其他子域名。
     subdomainInvalid: 子域名格式无效，请使用 3–32 位小写字母、数字或连字符（不能以连字符开头或结尾）。
     subdomainReserved: 该子域名为系统保留名称，请更换其他子域名。
+    startRateLimited: 短时间内启动服务器请求过于频繁，请稍等几分钟后再试。
+    downloadRateLimited: 短时间内下载存档请求过于频繁，请稍等几分钟后再试。
     subscribe: 创建服务器
     working: 处理中…
     start: 启动服务器

@@ -505,6 +505,8 @@ commercial:
     cancelledReturned: 我已取消或返回
     newTopUp: 新增儲值
     invalidAmount: 請輸入有效的正數金額。
+    minAmount: 最低儲值金額為 {amount}。
+    minAmountHint: 最低儲值金額為 {amount}。
     unsafeUrl: 服務沒有回傳安全的 Waffo 結帳網址。
     opened: 請在 Waffo 完成或取消付款後返回此頁；XMCL 會重新整理訂單與餘額。
     blocked: 結帳視窗被瀏覽器攔截，請允許彈出視窗後使用相同付款意圖重試。
@@ -745,6 +747,8 @@ commercial:
     subdomainTaken: 該子網域已被佔用。子網域採先到先得原則，請更換其他子網域。
     subdomainInvalid: 子網域格式無效，請使用 3–32 位小寫字母、數字或連字號（不能以連字號開頭或結尾）。
     subdomainReserved: 該子網域為系統保留名稱，請更換其他子網域。
+    startRateLimited: 短時間內啟動伺服器請求過於頻繁，請稍候幾分鐘後再試。
+    downloadRateLimited: 短時間內下載存檔請求過於頻繁，請稍候幾分鐘後再試。
     subscribe: 建立伺服器
     working: 處理中…
     start: 啟動伺服器

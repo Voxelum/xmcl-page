@@ -86,7 +86,7 @@ onMounted(async () => {
     const amountMinor = Number(params.get('amountMinor'))
     const currency = params.get('currency')
     if (Number.isSafeInteger(amountMinor) && amountMinor > 0 && amountMinor <= 1_000_000) {
-      initialAmountMinor.value = amountMinor
+      initialAmountMinor.value = Math.max(500, amountMinor)
     }
     if (currency && /^[A-Z]{3}$/.test(currency)) {
       topUpCurrency.value = currency

@@ -689,6 +689,8 @@ commercial:
     cancelledReturned: I cancelled or returned
     newTopUp: Start a new top-up
     invalidAmount: Enter a positive whole amount before continuing.
+    minAmount: Minimum top-up amount is {amount}.
+    minAmountHint: Minimum top-up is {amount}.
     unsafeUrl: The service did not return a safe Waffo checkout URL.
     opened: Complete or cancel in Waffo checkout, then return here. XMCL will
       refresh the order and balance.
@@ -967,6 +969,8 @@ commercial:
     subdomainTaken: That subdomain is already taken. Subdomains are first-come, first-served—please choose another one.
     subdomainInvalid: Invalid subdomain. Use 3–32 lowercase letters, numbers, or hyphens (cannot start or end with a hyphen).
     subdomainReserved: That subdomain is reserved. Please choose another one.
+    startRateLimited: Too many server start requests in a short time. Please wait a few minutes and try again.
+    downloadRateLimited: Too many world download requests in a short time. Please wait a few minutes and try again.
     subscribe: Create server
     working: Working…
     start: Start server

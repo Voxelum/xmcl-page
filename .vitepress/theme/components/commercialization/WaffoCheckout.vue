@@ -12,8 +12,9 @@
         <label for="top-up-amount">{{ t('commercial.checkout.amount') }}</label>
         <div class="money-input">
           <span>{{ currency }}</span>
-          <input id="top-up-amount" v-model="amountText" type="number" min="0.01" step="0.01" inputmode="decimal" :disabled="busy || !api || activeOrder?.status === 'pending'">
+          <input id="top-up-amount" v-model="amountText" type="number" min="5.00" step="0.01" inputmode="decimal" :disabled="busy || !api || activeOrder?.status === 'pending'">
         </div>
+        <p class="amount-hint">{{ t('commercial.checkout.minAmountHint', { amount: formattedMinAmount }) }}</p>
       </div>
       <div class="presets" aria-label="Top-up amount presets">
         <button
@@ -84,6 +85,7 @@ const props = withDefaults(defineProps<{
   initialAmountMinor: 1000,
 })
 const { locale, t } = useI18n()
+const MIN_TOP_UP_MINOR = 500
 const presets = [500, 1000, 2500, 5000]
 const checkoutStorageKey = 'xmcl-waffo-checkout/v1'
 
@@ -91,7 +93,7 @@ const emit = defineEmits<{
   refreshed: [order: WaffoOrder | undefined]
 }>()
 
-const amountText = ref((props.initialAmountMinor / 100).toFixed(2))
+const amountText = ref((Math.max(MIN_TOP_UP_MINOR, props.initialAmountMinor) / 100).toFixed(2))
 const amountMinor = computed(() => {
   const parsed = Number(amountText.value)
   const minor = Math.round(parsed * 100)
@@ -108,6 +110,7 @@ let pollTimer: ReturnType<typeof setInterval> | undefined
 
 const supportedLegalLocales = new Set(['en', 'uk', 'ru', 'zh', 'zh-TW', 'de', 'fr', 'fr-CA', 'es', 'es-MX', 'it', 'pl', 'pt', 'ro', 'hu', 'sl', 'hr', 'el', 'jp', 'ko', 'ar', 'be', 'kk', 'tr', 'vi', 'hi', 'bn', 'jv', 'lol'])
 const formattedAmount = computed(() => formatIsoMoney({ currency: props.currency, amountMinor: Math.max(0, amountMinor.value || 0) }, locale.value))
+const formattedMinAmount = computed(() => formatIsoMoney({ currency: props.currency, amountMinor: MIN_TOP_UP_MINOR }, locale.value))
 const legalLocale = computed(() => supportedLegalLocales.has(locale.value) ? locale.value : 'en')
 const termsUrl = computed(() => `https://www.xmcl.app/${legalLocale.value}/together/terms`)
 const privacyUrl = computed(() => `https://www.xmcl.app/${legalLocale.value}/together/privacy`)
@@ -153,6 +156,11 @@ async function startCheckout() {
   if (!props.api || !Number.isSafeInteger(amountMinor.value) || amountMinor.value < 1) {
     error.value = true
     message.value = t('commercial.checkout.invalidAmount')
+    return
+  }
+  if (amountMinor.value < MIN_TOP_UP_MINOR) {
+    error.value = true
+    message.value = t('commercial.checkout.minAmount', { amount: formattedMinAmount.value })
     return
   }
 
@@ -341,7 +349,12 @@ function isWaffoCheckoutUrl(value: string) {
 }
 
 function describeError(cause: unknown) {
-  if (cause instanceof BillingApiError) return cause.message
+  if (cause instanceof BillingApiError) {
+    if (cause.code === 'top_up_below_minimum') {
+      return t('commercial.checkout.minAmount', { amount: formattedMinAmount.value })
+    }
+    return cause.message
+  }
   return cause instanceof Error ? cause.message : 'Checkout could not be started.'
 }
 
@@ -385,6 +398,7 @@ function compactId(value: string) {
   width: 42px;
 }
 .checkout-form, .amount-field { display: grid; gap: 10px; }
+.amount-hint { color: var(--xmcl-muted); font-size: 12px; }
 label { color: var(--xmcl-muted); font-size: 12px; font-weight: 700; }
 .money-input {
   align-items: center;
