@@ -425,7 +425,7 @@ const catalogPlans = computed(() => {
       planId: 'shared-small' as const,
       subscriptions: activeSubscriptionsFor('shared-small'),
       specs: [
-        { label: t('commercial.plus.catalog.memory'), value: `${campOffer?.memoryGiB ?? 4} GiB` },
+        { label: t('commercial.plus.catalog.memory'), value: `${campOffer?.memoryGiB ?? 6} GiB` },
         { label: t('commercial.plus.catalog.cpu'), value: `${campOffer?.vcpu ?? 2} vCPU` },
         { label: t('commercial.plus.catalog.storage'), value: `${campOffer?.maxStorageGiB ?? 10} GiB` },
       ],
