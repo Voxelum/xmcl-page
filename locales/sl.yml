@@ -829,6 +829,9 @@ commercial:
       village:
         description: Prostor za 6–10 prijateljev, večje pakete modov, več vsebine in več
           sočasnih igralcev.
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Vključeno v vsak paket
       title: Več kot le ohranjanje strežnika na spletu.
@@ -941,6 +944,9 @@ commercial:
     serverDescription: Najemite namenski strežnik XMCL, ko gostovanje pri
       prijateljih ne zadošča več – s trajno shrambo in izbirno zmogljivostjo.
     serverAction: Oglej si strežniške pakete
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   accountLinks:
     title: Storitve XMCL
     plusTitle: Razišči Together

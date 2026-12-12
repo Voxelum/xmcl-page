@@ -1,13 +1,10 @@
 ---
-title: XMCL Together
-description: 用 XMCL Together 解決整合包問題，並與朋友穩定連線。
-layout: page
-aside: false
-editLink: false
+title: XMCL Together 已遷移
+noindex: true
+head:
+  - - meta
+    - http-equiv: refresh
+      content: "0; url=/zh-TW/together/"
 ---
 
-<script setup>
-import PlusPortal from '../../../.vitepress/theme/components/commercialization/PlusPortal.vue'
-</script>
-
-<PlusPortal />
+[繼續前往 XMCL Together](../together/)。

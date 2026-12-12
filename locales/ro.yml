@@ -848,6 +848,9 @@ commercial:
       village:
         description: Spațiu pentru 6–10 prieteni, pachete de moduri mai mari, mai mult
           conținut și mai mulți jucători simultan.
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Inclus în fiecare plan
       title: Mai mult decât a ține un server online.
@@ -965,6 +968,9 @@ commercial:
     serverDescription: Închiriază un server XMCL dedicat când găzduirea peer-to-peer
       nu mai este suficientă, cu stocare persistentă și performanță selectabilă.
     serverAction: Vezi planurile de server
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   accountLinks:
     title: Servicii XMCL
     plusTitle: Explorează Together

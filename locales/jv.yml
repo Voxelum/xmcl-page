@@ -806,6 +806,9 @@ commercial:
       village:
         description: Room for 6–10 friends, larger modpacks, more content, and more
           concurrent players.
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Included with every plan
       title: More than keeping a server online.
@@ -914,6 +917,9 @@ commercial:
     serverDescription: Rent a dedicated XMCL server when peer hosting is no longer
       enough, with persistent storage and selectable performance.
     serverAction: View server plans
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   accountLinks:
     title: XMCL services
     plusTitle: Explore Together

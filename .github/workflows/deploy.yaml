@@ -67,7 +67,6 @@ jobs:
           VITE_GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
           VITE_COMMERCIAL_API_BASE: https://api.xmcl.app
           VITE_BILLING_API_BASE: https://api.xmcl.app
-          VITE_SHARED_HOSTING_API_BASE: https://api.xmcl.app
           VITE_DEDICATED_RENTAL_ENABLED: 'false'
           VITE_ADMIN_API_BASE: https://api.xmcl.app
           VITE_DISABLE_APPEARANCE: 'false'
@@ -140,7 +139,6 @@ jobs:
           VITE_GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
           VITE_COMMERCIAL_API_BASE: https://api-staging.xmcl.app
           VITE_BILLING_API_BASE: https://api-staging.xmcl.app
-          VITE_SHARED_HOSTING_API_BASE: https://api-staging.xmcl.app
           VITE_DEDICATED_RENTAL_ENABLED: 'true'
           VITE_ADMIN_API_BASE: https://api-staging.xmcl.app
           VITE_DISABLE_APPEARANCE: 'true'

@@ -514,6 +514,9 @@ commercial:
         description: 一般的な Modpack を遊ぶ 4～6 人向けの、性能と価格のバランス型。
       village:
         description: 大型 Modpack と同時接続に余裕を持たせた 6～10 人向けプラン。
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: すべてのプランに含まれるもの
       title: サーバーを起動するだけではありません。
@@ -611,6 +614,9 @@ commercial:
     serverTitle: 仲間に常時利用可能なワールドを。
     serverDescription: ピアホスティングでは物足りなくなった場合は、永続ストレージと選択可能な性能を備えた専用の XMCL サーバーをレンタルできます。
     serverAction: サーバープランを見る
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   common:
     loading: 読み込み中…
     refresh: 更新

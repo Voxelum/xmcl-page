@@ -625,14 +625,47 @@ commercial:
     refresh: Refresh
     refreshing: Refreshing…
     signIn: Sign in
-  playModes:
-    label: Choose how your group plays
-    plusEyebrow: FRIEND-HOSTED
-    plusTitle: Together Home
-    plusDescription: Start a world locally and use Together when direct multiplayer needs help.
-    serverEyebrow: ALWAYS ONLINE
-    serverTitle: Together Camp, Lodge, or Village
-    serverDescription: Keep one persistent world available even when the group owner is offline.
+  dashboard:
+    eyebrow: XMCL TOGETHER · DASHBOARD
+    navTitle: Together Dashboard
+    navDescription: Manage active servers, Home relay status, allowances, and friend chip-in links.
+    title: Together Dashboard
+    subtitle: Manage your Together Home relay, active cloud servers, allowances, and billing in one place.
+    openDashboard: Open Together Dashboard
+    goToDashboard: Go to Dashboard
+    activeBanner: Active Together services
+    signedInNote: Signed in to XMCL Together
+    chipHome: Together Home
+    serversCount: 'Cloud Servers: {count}'
+    billingLink: Add Funds / Billing
+    explorePlans: Explore Plans
+    accountLink: Account
+    signInTitle: Sign in to open Together Dashboard
+    signInDescription: Sign in with your XMCL account to manage active servers, Together Home relay, and allowances.
+    backToTogether: Back to Together
+    periodEndsOn: 'Current billing period ends on {date}'
+    homeSectionEyebrow: RELAY & TROUBLESHOOTING
+    homeSectionTitle: Together Home
+    homePerks: '20 GB global TURN relay + {escalations} AI troubleshooting escalations / month'
+    homeNotSubscribedDesc: Subscribe to Together Home for reliable global TURN relay and monthly AI troubleshooting escalations.
+    billingSourceLabel: Billing source
+    billingSourceWallet: XMCL Wallet
+    renewsOnLabel: Current period ends
+    endsOnLabel: Cancels on
+    statusActive: Active
+    statusPaymentDue: Payment Due
+    statusNotSubscribed: Not Subscribed
+    addFundsToRecover: Add Funds to Recover
+    extendWithPass: Extend with Pass
+    subscribeHome: 'Subscribe to Together Home ({price}/mo)'
+    lodgeSectionEyebrow: DEDICATED CLOUD SERVERS
+    lodgeSectionTitle: Together Lodge
+    launchServer: Launch New Server
+    emptyServersTitle: No active cloud servers yet
+    emptyServersDesc: Launch a pay-as-you-play Together Lodge server and only pay for runtime while your friends are online.
+    footerBilling: Billing & Ledger
+    footerAccount: Account & OAuth Identities
+    footerPlans: Plans & Pricing
   billing:
     eyebrow: XMCL BILLING
     title: Billing & balance
@@ -689,6 +722,8 @@ commercial:
     cancelledReturned: I cancelled or returned
     newTopUp: Start a new top-up
     invalidAmount: Enter a positive whole amount before continuing.
+    minAmount: Minimum top-up amount is {amount}.
+    minAmountHint: Minimum top-up is {amount}.
     unsafeUrl: The service did not return a safe Waffo checkout URL.
     opened: Complete or cancel in Waffo checkout, then return here. XMCL will
       refresh the order and balance.
@@ -702,85 +737,12 @@ commercial:
     newIntent: A new payment intent can now be created. Do not use the previous
       Waffo checkout link.
   server:
-    eyebrow: XMCL PLAY / ALWAYS ONLINE
-    title: A world that is ready whenever your group is.
-    description: Give your group an always-available modded world, without making
-      one friend keep a computer online.
-    storyLink: XMCL's sad backstory
-    billingLink: Billing & balance
-    from: From
-    priceSuffix: / month + runtime
-    experienceEyebrow: TOGETHER CAMP · LODGE · VILLAGE
-    experienceTitle: No host player. No waiting for someone to come online.
-    experienceDescription: Keep the group's modded world on persistent
-      infrastructure and choose the capacity that fits the pack.
-    alwaysAvailable: world availability
-    performancePlans: performance configurations
-    aiBonus: included AI units / month
-    alwaysOnTitle: The world stays with the group
-    alwaysOnDescription: Friends can return to the same persistent world without
-      depending on one player's computer or schedule.
-    rightSizeTitle: Match the server to the modpack
-    rightSizeDescription: Choose the performance, memory, and storage that fit the
-      pack today, then move up when the group needs more.
-    signInTitle: Sign in to manage servers
-    signInDescription: Server plans and subscriptions belong to your XMCL account.
-    overview: Server subscription
-    yourServer: Your server plan
     balance: Balance
     addFunds: Add funds
-    paymentDue: Payment is due. Add funds to recover this subscription automatically.
-    cancelsOn: Cancels on {date}.
-    renewsOn: Renews on {date}.
     cancel: Cancel plan
-    plansEyebrow: Shared hosting
-    choosePlan: Choose a plan
-    planDescription: Monthly access plus metered runtime. Every active plan includes
-      AI assistance for modpack and server setup.
     current: Current
-    perMonth: / month
-    runtimePrice: + {amount} per running hour
-    cpu: CPU
-    cpuValue: '{count} vCPU'
-    memory: Memory
-    storage: Persistent storage
-    includedAi: Included AI help
-    includedAiValue: 200,000 units / month
-    select: Select {plan}
-    selected: Selected
-    unavailable: Unavailable
-    noPlans: No shared hosting plans are currently published.
-    loadError: Server plans could not be loaded.
     subscribeError: The subscription could not be created.
     cancelError: The subscription could not be cancelled.
-    managerEyebrow: Your hosted servers
-    managerTitle: Server management
-    managerDescription: Each server runs and bills independently. Check its status
-      and power it on or off here.
-    serverNumber: '{plan} server {number}'
-    start: Start server
-    stop: Stop server
-    cpuUsage: CPU usage
-    memoryUsage: Memory usage
-    launcherGuide: Use the XMCL launcher to change mods, modpacks, worlds, and other
-      detailed settings.
-    operationError: Unable to change the server state.
-    status:
-      pending: Waiting for capacity
-      queued: Waiting for capacity
-      ready: Stopped
-      starting: Starting
-      running: Running
-      stopping: Stopping and saving
-      payment_due: Payment due
-      failed: Needs attention
-      retained: Archive retained
-      deleted: Deleted
-    plusEyebrow: PREFER FRIEND-HOSTED?
-    plusTitle: Start from your own computer instead.
-    plusDescription: Together keeps direct friend multiplayer reliable and includes
-      the same kind of modpack troubleshooting assistance.
-    plusAction: Explore friend multiplayer
   plus:
     eyebrow: XMCL TOGETHER
     title: The best Minecraft setup is the friends you play with.
@@ -790,69 +752,98 @@ commercial:
       the launcher works without a Together account.
     serviceOperator: XMCL Together is an optional online service operated by CI010.
     storyLink: The story of XMCL
-    perMonth: / month
-    from: From
-    priceSuffix: / month
+    reactivate: Reactivate
+    billingSourceWaffo: Auto-renew via Waffo
+    checkout:
+      title: Choose how to pay for Together Home
+      autoRenewTitle: Auto-Renew Monthly
+      autoRenewNote: Auto-renew · Card / Apple Pay / Google Pay
+      directPassTitle: One-Time Direct Pass
+      directPassNote: One-time · Supports WeChat Pay, Card, Apple/Google Pay · No $5 wallet minimum
+      passMonths: '{months} mo'
+      continueWaffo: Continue to Waffo Checkout ({amount})
+      payFromWallet: Or pay {amount} from wallet balance
+      waitingPayment: Waiting for Waffo checkout to finish…
+      activated: Together Home is now active!
+      fulfillmentFailed: Payment succeeded and was credited to your wallet, but activation needs a retry.
+      paymentNotCompleted: Payment was not completed. You can try again anytime.
     catalog:
-      heroNote: Four plans. One will fit your group.
+      heroNote: Two ways to play together. Pick what fits your group.
       eyebrow: Choose a plan
       title: Decide where the world runs.
-      description: All four plans serve the same goal—helping your group maintain and
-        play in one shared modpack world.
-      recommended: Most modpacks
+      description: Two simple choices serving the same goal—helping your group maintain
+        and play in one shared modpack world.
+      recommended: Recommended
       perMonth: / month
       flatMonthly: 20 GB relay included · $0.08 / GB after
-      runtime: '{price} per running hour · pause anytime'
+      weeklyValuePitch: "Play {hours} hrs/week — only ~{price}/mo"
+      weeklySavings: "Save ~{savings}/mo vs. typical monthly hosts"
+      signInToCreate: Sign in to create
+      runtime: '+ {price} / hr while running · pause anytime'
       hosted: Hosted by XMCL
-      runsOn: Runs on
-      bestFor: Best for
-      connection: Connection
-      memory: Memory
-      cpu: CPU
-      storage: Persistent storage
+      techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB storage'
+      playerTierLabel: Expected players
+      viewDistanceHighlight: 'Up to {distance} chunks view distance'
+      tierOptions:
+        camp:
+          range: 2–6 players
+          shortNote: Vanilla & light modpacks
+        lodge:
+          range: 4–12 players
+          shortNote: Standard & modded groups
+        village:
+          range: 8–25 players
+          shortNote: Heavy modpacks & large builds
       aiIncluded: Complimentary AI service
       aiIncludedDescription: Help building modpacks, troubleshooting, and maintaining servers
+      dedicatedAiIncluded: '{count} free AI troubleshooting issues / mo'
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks; extra issues billed pay-as-you-go from balance
       home:
         location: Friend-hosted
+        players: 2–4 friends · occasional play
         description: Relay-enhanced multiplayer built for friends whose P2P connections
-          are difficult or unstable; 20 GB typically gives 3 friends about 65
-          hours each month.
-        runsOn: Your own computer
-        bestFor: Groups that play occasionally
-        connection: 300+ global relay locations
+          are difficult or unstable.
+        highlightTitle: ~65 hrs/mo for 3 friends
+        highlightSub: 20 GB global relay included
+        techSummary: Your PC · 300+ global relays · 20 GB/mo
       camp:
-        description: A small but capable starting point for 2–4 friends playing a
-          lighter modpack.
+        players: 2–6 players
+        description: Cozy starting point for vanilla worlds and light-to-medium modpacks
+          with a tight-knit friend group.
       lodge:
-        description: Balanced performance and price for 4–6 friends playing a typical
-          modpack.
+        players: 4–12 players
+        description: Balanced choice for mainstream modpacks and active friend groups
+          exploring together.
+        subtitle: Dedicated cloud server · pay only while playing
       village:
-        description: Room for 6–10 friends, larger modpacks, more content, and more
-          concurrent players.
+        players: 8–25 players
+        description: Room for heavy modpacks, big builds, and larger communities playing
+          side by side.
     shared:
       eyebrow: Included with every plan
       title: More than keeping a server online.
       description: Together helps with the whole journey from modpack to shared world
         instead of leaving one friend with every technical problem.
-      aiTitle: AI-assisted creation and maintenance
-      aiDescription: Get help choosing and tuning mods, resolving dependencies and
-        crashes, and handling server setup and routine maintenance.
+      aiTitle: AI-assisted troubleshooting & maintenance
+      aiDescription: Every plan includes monthly free AI troubleshooting issues for modpacks, P2P, and servers—with unlimited follow-up turns per issue and pay-as-you-go overage from balance.
       worldTitle: The world stays with the group
       worldDescription: Home makes friend hosting easier to reach; hosted plans
         preserve the world and configuration until the group returns.
     runtime:
-      eyebrow: CAMP · LODGE · VILLAGE
-      title: Pay for the hours the server actually runs.
-      description: A low monthly fee keeps the plan, world, saves, and configuration.
-        Hourly charges apply only while the server is running.
-      playTitle: Start it when needed
-      playDescription: Turn it on when friends are ready and pay for actual running hours.
-      pauseTitle: Pause when nobody is playing
-      pauseDescription: Runtime charges stop while paused; continue from the same
-        world next time.
+      eyebrow: WHY PAY AS YOU PLAY
+      title: Pay only for the hours you actually play.
+      description: Traditional monthly server hosts charge you for 24/7 uptime even
+        when your server sits empty most of the week. With XMCL Together, a small
+        monthly fee keeps your world and modpack safely saved, and hourly billing
+        only runs while friends are playing — if your group plays a few hours a
+        week, your monthly bill stays surprisingly low.
+      playTitle: Start when friends gather
+      playDescription: Turn it on when everyone is ready to play and pay only for
+        the hours the server is actually running.
+      pauseTitle: Pause automatically & stop paying
+      pauseDescription: Hourly charges stop as soon as the server pauses; pick up
+        right where your group left off next time.
     confirm:
-      serverNumber: '{plan} server #{number}'
-      addAnother: Add another server
       close: Close
       purchaseEyebrow: Create a server
       cancelEyebrow: Cancel a server
@@ -876,15 +867,6 @@ commercial:
       back: Go back
       purchase: Confirm purchase
       cancel: Confirm cancellation
-    experienceEyebrow: TOGETHER HOME · FRIEND-HOSTED
-    experienceTitle: Less troubleshooting. More time in the same world.
-    experienceDescription: Together helps your group solve modpack problems and
-      keeps multiplayer moving when a direct connection cannot.
-    networkLocations: global relay locations
-    automatic: Automatic
-    nearestRelay: nearest-location routing
-    guided: Guided
-    modpackHelp: modpack troubleshooting
     signInTitle: Sign in to manage Together
     signInDescription: Your Together subscription and allowances belong to your XMCL account.
     disabled: Together is not enabled on this deployment.
@@ -894,12 +876,6 @@ commercial:
     subscribe: Purchase Together Home
     cancel: Cancel subscription
     addFunds: Add funds
-    inactiveTitle: Start XMCL Together
-    inactiveDescription: Subscribe using your XMCL cash balance. The first month is
-      charged immediately.
-    activeTitle: XMCL Together is active
-    paymentDueTitle: Payment required
-    paymentDueDescription: Add funds to your billing balance to resume Together.
     renewsOn: Renews on {date}.
     cancelsOn: Access remains active until {date}.
     status:
@@ -907,36 +883,17 @@ commercial:
       active: Active
       payment_due: Payment due
       cancelled: Cancelled
-    allowancesEyebrow: Your monthly usage
-    allowancesTitle: Allowances behind the experience
     aiAllowance: Remaining AI assistance
     aiUnits: weighted token units remaining
     aiUsage: '{consumed} used of {included}'
-    aiFormula: 'Usage = cache-miss input + ceil(cache-hit input × 0.1) + output × 4.'
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: '{consumed} / {included} issues used'
     turnAllowance: Multiplayer relay
     turnEgress: authenticated relay traffic
     turnUsage: '{consumed} used of {included}'
-    remainingUnavailable: Remaining usage is not available.
     meteringUnavailable: Usage metering is not connected yet; this is the included
       allowance, not a remaining balance.
-    sourcesTitle: Active allowance sources
-    source:
-      plus: 'Together: {ai} AI units and {turn} relay'
-      shared_hosting: 'Server plan: {ai} AI units and no TURN'
-    serverBonus: Every active server plan separately includes 200,000 AI units each
-      month to help with modpack and server setup.
-    aiTitle: Get the modpack working
-    aiDescription: Diagnose crashes, dependency conflicts, and configuration
-      problems without making one friend become the group's full-time support
-      desk.
-    turnTitle: Keep everyone connected
-    turnDescription: XMCL tries a direct connection first, then automatically uses
-      the nearest available relay when networks or routers get in the way.
-    serverEyebrow: NEED MORE?
-    serverTitle: Give the group an always-available world.
-    serverDescription: Rent a dedicated XMCL server when peer hosting is no longer
-      enough, with persistent storage and selectable performance.
-    serverAction: View server plans
   accountLinks:
     title: XMCL services
     plusTitle: Explore Together
@@ -944,17 +901,12 @@ commercial:
     billingEyebrow: Billing
     billingTitle: Balance & activity
     billingDescription: Add funds and review charges.
-    serverEyebrow: Servers
-    serverTitle: Shared hosting
-    serverDescription: Choose a server plan and manage its subscription.
   dedicated:
     eyebrow: SERVERS · PREVIEW
     title: On-demand cloud Minecraft servers
     description: Start a cloud server when your group plays, then pause to snapshot the world and stop hourly billing.
     refresh: Refresh
-    stagingBadge: Preview
     perMonth: / month
-    hourlyRate: '+ {hourly} / running hour · {hours}h cold-start minimum'
     perHourShort: /hr
     namePlaceholder: Server name (optional)
     subdomainPlaceholder: Subdomain (optional)
@@ -967,6 +919,8 @@ commercial:
     subdomainTaken: That subdomain is already taken. Subdomains are first-come, first-served—please choose another one.
     subdomainInvalid: Invalid subdomain. Use 3–32 lowercase letters, numbers, or hyphens (cannot start or end with a hyphen).
     subdomainReserved: That subdomain is reserved. Please choose another one.
+    startRateLimited: Too many server start requests in a short time. Please wait a few minutes and try again.
+    downloadRateLimited: Too many world download requests in a short time. Please wait a few minutes and try again.
     subscribe: Create server
     working: Working…
     start: Start server
@@ -977,11 +931,53 @@ commercial:
     copied: Copied
     lastSaved: 'Last world snapshot: {size} · {time}'
     noSnapshotYet: Fresh world will be created on first start.
-    empty: No servers yet. Create one from a plan above to begin.
     loadError: Servers could not be loaded.
     createError: Server could not be created.
     startError: Server could not be started.
     stopError: Server could not be stopped.
+    regionLabel: Server region
+    mapHint: Click a node on the map to compare regional rates
+    nearestBadge: Nearest
+    autoSelectedNearest: Auto-selected nearest
+    switchToNearest: "Switch to nearest: {region}"
+    fromPerHour: "from {price}/hr"
+    createDialogEyebrow: New Dedicated Server
+    createDialogTitle: "Create {plan}"
+    console: Console
+    hideConsole: Hide console
+    consoleTitle: Live console
+    consoleEmpty: Waiting for server output…
+    consolePlaceholder: Send command (e.g. /list, /op <player>)
+    consoleSend: Send
+    consoleSent: 'Command sent: {command}'
+    consoleError: Command could not be sent.
+    playersOnline: '{count} / {max} online'
+    settings: Settings
+    hideSettings: Hide settings
+    maxPlayers: Max players
+    viewDistance: View distance
+    gamemode: Game mode
+    difficulty: Difficulty
+    idleAutoStop: Idle auto-stop
+    autoStopOff: Off
+    onlineMode: Online mode
+    whitelist: Whitelist
+    settingsSaved: Server settings saved (takes effect on next start).
+    settingsError: Server settings could not be saved.
+    downloadWorld: Download world
+    downloadError: World download link could not be generated.
+    cancelService: Cancel server
+    cancelConfirm: 'Cancel server "{name}"? The server must be paused first.'
+    cancelled: Server subscription cancelled.
+    cancelError: Server could not be cancelled.
+    stepProvision: Provision host
+    stepSync: Sync files
+    stepBoot: Start Minecraft
+    stepReady: Bind domain
+    stepSave: Save world
+    stepVerify: Verify snapshot
+    stepRelease: Release host
+    stepSettle: Settle billing
     stage:
       idle: Paused
       creating: Provisioning VM
@@ -1004,6 +1000,54 @@ commercial:
       releasing: Confirming the cloud server is released and settling runtime billing…
       released: World is safely archived in cloud storage. Hourly billing is paused.
       failed: Startup did not complete. Unused pre-readiness reservations are refunded automatically.
+    topUpNow: Top up now
+    hoursShort: hrs
+    poolLabel: Server Runtime Pool
+    friendsCanChipIn: Friends can chip in
+    chipInLinkBtn: Chip-In Link / AA
+    graceBannerTitle: 'Low balance — Grace period active: {time} left before world saves & stops'
+    graceBannerDesc: Add funds or share your Friend Chip-In link to keep the server running without interruption.
+    addFundsNow: Add Funds Now
+    copyFriendLink: Copy Friend Chip-In Link
+    pastDueTitle: 'Monthly base fee ({amount}) past due — world is safely preserved'
+    pastDueDesc: Top up your wallet to reactivate this server and resume playing anytime.
+    addFundsReactivate: Add Funds to Reactivate
+    starterBaseRequired: 'base {base} · recommended 2h start buffer {buffer}'
+    payWithWaffoToggle: Pay with Waffo
+    starterPackTitle: Starter Pack One-Step Checkout
+    starterPackDesc: Pay the monthly base fee plus initial runtime credit in a single Waffo checkout.
+    baseOnly: Base fee only
+    noExtraRuntime: No extra runtime credit
+    starterTotal: 'Total {total}'
+    payAndCreate: 'Pay {amount} & Create Server'
+    starterFulfilled: Server created and ready!
+    starterFulfillmentFailed: Payment succeeded and funds are safely credited to your wallet. Click Create to finish setting up your server.
+    shareModalEyebrow: FRIEND AA / CHIP-IN
+    shareModalTitle: 'Share runtime pool for "{name}"'
+    shareModalDesc: Anyone with this link can chip in directly to this server’s exclusive runtime pool without signing in.
+    totalContributed: Total contributed
+    contributorsCount: Contributions
+    copyLink: Copy link
+    shareDisabledNote: Share link is currently disabled. Generate a link to let friends chip in.
+    generateLink: Generate Chip-In Link
+    rotateLink: Rotate Link
+    disableLink: Disable Link
+  fund:
+    eyebrow: FRIEND CHIP-IN / AA
+    invalidTitle: Funding link unavailable
+    invalidDesc: This server chip-in link is invalid, expired, or has been disabled by the server owner.
+    exploreTogether: Explore XMCL Together
+    currentPool: Current Server Pool
+    totalContributed: Total Friend Contributions
+    contributions: '{count} contributions'
+    trustNote: 100% of your contribution goes exclusively to this server’s runtime pool (cannot be spent on other services or withdrawn).
+    estimatedPlayTime: '{amount} ≈ ~{hours} hours of {tier} play time'
+    nicknameLabel: Your nickname (optional)
+    nicknamePlaceholder: e.g. Alex
+    chipInCta: 'Chip in {amount} via Waffo'
+    thanksTitle: Thank you for chipping in!
+    thanksDesc: 'The server runtime pool has been updated (~{hours} hours available).'
+    chipInAgain: Chip in again
 themes:
   nav: Themes
   kicker: Community Gallery

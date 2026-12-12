@@ -443,14 +443,47 @@ commercial:
     refresh: 重新整理
     refreshing: 正在重新整理…
     signIn: 登入
-  playModes:
-    label: 選擇朋友們一起玩的方式
-    plusEyebrow: 好友主機
-    plusTitle: Together Home
-    plusDescription: 本機啟動世界，直連遇到困難時由 Together 保證連線體驗。
-    serverEyebrow: 持續在線
-    serverTitle: Together Camp、Lodge 或 Village
-    serverDescription: 即使房主不在線，也讓同一個持久世界隨時開放。
+  dashboard:
+    eyebrow: XMCL TOGETHER · 控制台
+    navTitle: Together 控制台
+    navDescription: 管理運行中的專屬雲服、Together Home 狀態、額度與好友拼單連結。
+    title: Together 控制台
+    subtitle: 集中管理你的 Together Home 中繼訂閱、專屬雲服、月度額度與帳單。
+    openDashboard: 開啟 Together 控制台
+    goToDashboard: 前往控制台
+    activeBanner: 已啟用 Together 服務
+    signedInNote: 已登入 XMCL Together
+    chipHome: Together Home
+    serversCount: '專屬雲服：{count} 台'
+    billingLink: 儲值 / 帳單
+    explorePlans: 瀏覽方案
+    accountLink: 帳戶設定
+    signInTitle: 登入後開啟 Together 控制台
+    signInDescription: 登入你的 XMCL 帳戶以管理專屬雲服、Together Home 中繼與月度額度。
+    backToTogether: 返回 Together 首頁
+    periodEndsOn: '目前計費週期將於 {date} 結束'
+    homeSectionEyebrow: 中繼與 AI 排障
+    homeSectionTitle: Together Home
+    homePerks: '包含每月 20 GB 全球 TURN 中繼流量 + {escalations} 次 AI 深度排障額度'
+    homeNotSubscribedDesc: 訂閱 Together Home 即可獲得穩定的全球 TURN 中繼連線與每月 AI 排障額度。
+    billingSourceLabel: 扣款方式
+    billingSourceWallet: XMCL 錢包餘額
+    renewsOnLabel: 目前週期到期日
+    endsOnLabel: 將於此日期終止
+    statusActive: 生效中
+    statusPaymentDue: 待補足餘額
+    statusNotSubscribed: 未訂閱
+    addFundsToRecover: 儲值以恢復服務
+    extendWithPass: 購買直充通行證續期
+    subscribeHome: '訂閱 Together Home（{price}/月）'
+    lodgeSectionEyebrow: 專屬雲服
+    lodgeSectionTitle: Together Lodge
+    launchServer: 建立新伺服器
+    emptyServersTitle: 尚無運行中的專屬雲服
+    emptyServersDesc: 建立一台按遊玩時長計費的 Together Lodge 專屬雲服，好友離線暫停時不扣執行時長費。
+    footerBilling: 帳單與明細
+    footerAccount: 帳戶與 OAuth 綁定
+    footerPlans: 方案與定價
   billing:
     eyebrow: XMCL 帳單
     title: 帳單與餘額
@@ -505,6 +538,8 @@ commercial:
     cancelledReturned: 我已取消或返回
     newTopUp: 新增儲值
     invalidAmount: 請輸入有效的正數金額。
+    minAmount: 最低儲值金額為 {amount}。
+    minAmountHint: 最低儲值金額為 {amount}。
     unsafeUrl: 服務沒有回傳安全的 Waffo 結帳網址。
     opened: 請在 Waffo 完成或取消付款後返回此頁；XMCL 會重新整理訂單與餘額。
     blocked: 結帳視窗被瀏覽器攔截，請允許彈出視窗後使用相同付款意圖重試。
@@ -514,77 +549,12 @@ commercial:
     restoreFailed: 無法還原上次結帳；重試仍會使用相同付款意圖。
     newIntent: 現在可以建立新的付款意圖，請勿繼續使用先前的 Waffo 連結。
   server:
-    eyebrow: XMCL 連線 / 持續在線
-    title: 給朋友們一個隨時準備好的世界。
-    description: 給朋友們一個隨時在線的模組世界，不必再讓某個人一直開著電腦。
-    storyLink: XMCL 的悲傷往事
-    billingLink: 帳單與餘額
-    from: 起
-    priceSuffix: / 月 + 執行時費用
-    experienceEyebrow: TOGETHER CAMP · LODGE · VILLAGE
-    experienceTitle: 不依賴房主，也不必等某個人上線。
-    experienceDescription: 把朋友們的模組世界放在持久基礎設施上，並選擇適合整合包的效能。
-    alwaysAvailable: 世界隨時可用
-    performancePlans: 檔效能設定
-    aiBonus: 每月贈送 AI units
-    alwaysOnTitle: 世界屬於所有朋友
-    alwaysOnDescription: 不再依賴某一位玩家的電腦和時間，大家隨時都能回到同一個持久世界。
-    rightSizeTitle: 為整合包選擇合適效能
-    rightSizeDescription: 按目前整合包選擇合適的效能、記憶體和儲存，需要時再升級。
-    signInTitle: 登入後管理伺服器
-    signInDescription: 伺服器方案與訂閱都屬於你的 XMCL 帳戶。
-    overview: 伺服器訂閱
-    yourServer: 你的伺服器方案
     balance: 餘額
     addFunds: 儲值
-    paymentDue: 訂閱待付款，儲值足夠餘額後會自動恢復。
-    cancelsOn: 將於 {date} 取消。
-    renewsOn: 將於 {date} 續期。
     cancel: 取消方案
-    plansEyebrow: 共享託管
-    choosePlan: 選擇方案
-    planDescription: 月費加伺服器執行時計費；每個有效方案都贈送用於整合包與伺服器設定的 AI 協助額度。
     current: 目前
-    perMonth: / 月
-    runtimePrice: + 每執行小時 {amount}
-    cpu: CPU
-    cpuValue: "{count} vCPU"
-    memory: 記憶體
-    storage: 持久儲存
-    includedAi: 贈送 AI 協助
-    includedAiValue: 每月 200,000 units
-    select: 選擇 {plan}
-    selected: 已選擇
-    unavailable: 無法選擇
-    noPlans: 目前沒有已發布的共享託管方案。
-    loadError: 無法載入伺服器方案。
     subscribeError: 無法建立訂閱。
     cancelError: 無法取消訂閱。
-    managerEyebrow: 你的託管伺服器
-    managerTitle: 伺服器管理
-    managerDescription: 每台伺服器獨立執行和計費；在這裡查看狀態並控制開關。
-    serverNumber: "{plan} 伺服器 {number}"
-    start: 啟動伺服器
-    stop: 停止伺服器
-    cpuUsage: CPU 使用率
-    memoryUsage: 記憶體使用量
-    launcherGuide: 模組、整合包、世界和其他詳細設定請前往 XMCL 啟動器調整。
-    operationError: 無法變更伺服器狀態。
-    status:
-      pending: 等待容量
-      queued: 等待容量
-      ready: 已停止
-      starting: 正在啟動
-      running: 執行中
-      stopping: 正在停止並儲存
-      payment_due: 待付款
-      failed: 需要處理
-      retained: 存檔保留中
-      deleted: 已刪除
-    plusEyebrow: 更喜歡好友主機？
-    plusTitle: 也可以從自己的電腦開世界。
-    plusDescription: Together 讓好友直連更加可靠，並贈送同樣用於排查整合包問題的 AI 協助。
-    plusAction: 查看好友連線
   plus:
     eyebrow: XMCL TOGETHER
     title: 一起玩的朋友，才是玩 Minecraft 最高級的配備。
@@ -592,58 +562,85 @@ commercial:
     projectBoundary: XMCL 始終免費並保持開源。Together 是選用服務，不登入 Together 帳戶也能使用啟動器。
     serviceOperator: XMCL Together 是由 CI010 營運的選用線上服務。
     storyLink: XMCL 的故事
-    perMonth: / 月
-    from: 起
-    priceSuffix: / 月
+    reactivate: 恢復訂閱
+    billingSourceWaffo: Waffo 自動續費
+    checkout:
+      title: 選擇 Together Home 付款方式
+      autoRenewTitle: 按月自動續費
+      autoRenewNote: 自動續費 · 信用卡 / Apple Pay / Google Pay
+      directPassTitle: 一次性直購時長
+      directPassNote: 一次性付款 · 支援微信支付、信用卡、Apple/Google Pay · 無需 $5 錢包最低儲值
+      passMonths: '{months} 個月'
+      continueWaffo: 前往 Waffo 結帳（{amount}）
+      payFromWallet: 或使用錢包餘額支付 {amount}
+      waitingPayment: 等待 Waffo 付款完成…
+      activated: Together Home 已啟用！
+      fulfillmentFailed: 付款已成功並記入您的錢包餘額，但啟用需要重試。
+      paymentNotCompleted: 付款未完成，您可隨時重試。
     catalog:
-      heroNote: 四種方案，總有一個適合你們。
+      heroNote: 兩種連線方式，總有一種適合你們。
       eyebrow: 選擇方案
       title: 決定世界運行在哪裡。
-      description: 四種方案服務於同一件事：讓你和朋友順利維護並遊玩同一個 Modpack 世界。
-      recommended: 常規整合包
+      description: 兩種清晰選擇，服務於同一件事：讓你和朋友順利維護並遊玩同一個 Modpack 世界。
+      recommended: 推薦方案
       perMonth: / 月
       flatMonthly: 含 20 GB 中繼流量 · 超出後 $0.08 / GB
-      runtime: 運行時 {price} / 小時 · 可隨時暫停
+      weeklyValuePitch: "每週玩 {hours} 小時，每月僅需約 {price}"
+      weeklySavings: "比一般傳統包月服約省 {savings}/月"
+      signInToCreate: 登入後建立
+      runtime: '+ {price} / 小時（僅開機計費 · 隨時暫停）'
       hosted: XMCL 託管
-      runsOn: 運行位置
-      bestFor: 適合
-      connection: 連線
-      memory: 記憶體
-      cpu: CPU
-      storage: 持久儲存
+      techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB 儲存'
+      playerTierLabel: 預計遊玩人數
+      viewDistanceHighlight: '最高 {distance} 區塊視距'
+      tierOptions:
+        camp:
+          range: 2–6 人
+          shortNote: 原版與輕量整合包
+        lodge:
+          range: 4–12 人
+          shortNote: 主流整合包推薦
+        village:
+          range: 8–25 人
+          shortNote: 重度整合包與大型建築
       aiIncluded: 贈送 AI 服務
       aiIncludedDescription: 協助製作整合包、排查問題和維護伺服器
+      dedicatedAiIncluded: 每月贈送 {count} 次免費 AI 排障
+      dedicatedAiIncludedDescription: 涵蓋連線、伺服器與整合包問題，單次不限對話輪數，超出後按量從餘額計費
       home:
         location: 好友主機
-        description: 透過全球中繼增強的連線服務，專為 P2P 直連困難或不穩定的朋友準備；20 GB 通常足夠 3 位朋友每月連線約 65 小時。
-        runsOn: 你自己的電腦
-        bestFor: 偶爾一起玩的朋友
-        connection: 300+ 全球中繼節點
+        players: 適合 2–4 位好友 · 偶爾連線
+        description: 透過全球中繼增強的連線服務，專為 P2P 直連困難或不穩定的朋友準備。
+        highlightTitle: 3 位好友每月約 65 小時連線
+        highlightSub: 已含 20 GB 全球中繼流量
+        techSummary: 你自己的電腦 · 300+ 全球中繼 · 含 20 GB/月
       camp:
-        description: 適合 2–4 位朋友遊玩輕量整合包，小而夠用的託管起點。
+        players: 適合 2–6 人連線
+        description: 適合小圈子好友遊玩原版或輕中度整合包，輕鬆開啟專屬存檔。
       lodge:
-        description: 適合 4–6 位朋友遊玩常規整合包，效能與價格更均衡。
+        players: 適合 4–12 人連線
+        description: 適合主流整合包與活躍好友小隊，連線體驗與性價比最均衡。
+        subtitle: 專屬雲端伺服器 · 僅遊玩時按小時計費
       village:
-        description: 適合 6–10 位朋友遊玩大型整合包，為更多內容和同時在線玩家留出空間。
+        players: 適合 8–25 人連線
+        description: 適合大型重度整合包、大型建築與更多好友同時在線探索。
     shared:
       eyebrow: 每個方案都包含
       title: 不只是把伺服器開起來。
       description: Together 幫助你們處理從整合包到共同世界的整個過程，而不是把技術問題留給某一個朋友。
-      aiTitle: AI 輔助製作與維護
-      aiDescription: 幫助選擇與調整 Mod、處理相依與崩潰，並協助完成伺服器設定與日常維護。
+      aiTitle: AI 排障與日常維護
+      aiDescription: 所有方案均含每月免費 AI 排障次數，涵蓋整合包、連線與伺服器問題；單次問題不限對話輪數，超出後按量從餘額計費。
       worldTitle: 世界始終屬於這群朋友
       worldDescription: Home 讓好友主機更容易連接；託管方案則保存世界和設定，需要時隨時繼續。
     runtime:
-      eyebrow: CAMP · LODGE · VILLAGE
-      title: 只為真正運行的時間付費。
-      description: 低廉的月費負責保留方案、世界、存檔和設定；伺服器開機遊玩時才按小時計費。
-      playTitle: 需要時啟動
-      playDescription: 朋友準備好後開機，按實際運行小時計費。
-      pauseTitle: 不玩就暫停
-      pauseDescription: 暫停後停止運行時計費，下次從原來的世界繼續。
+      eyebrow: 為什麼按遊玩時間計費
+      title: 只為你真正遊玩的時間付費。
+      description: 一般按月計費的伺服器供應商無論玩不玩都按 24/7 全天收費，絕大多數時間伺服器都在空轉。XMCL Together 僅用低廉月費安全保留世界存檔與設定，只有開機聯機時才按小時計費——如果每週只和朋友玩幾個小時，每個月算下來會划算得多。
+      playTitle: 朋友聚齊再開機
+      playDescription: 約好時間再一鍵啟動，只為真正開機遊玩的小時數付費。
+      pauseTitle: 不玩自動暫停，立刻停錶
+      pauseDescription: 無人在線或手動暫停後立刻停止小時計費，下次上線無縫接著玩。
     confirm:
-      serverNumber: "{plan} 伺服器 #{number}"
-      addAnother: 再購買一台
       close: 關閉
       purchaseEyebrow: 建立新伺服器
       cancelEyebrow: 取消伺服器
@@ -662,14 +659,6 @@ commercial:
       back: 返回
       purchase: 確認購買
       cancel: 確認取消
-    experienceEyebrow: TOGETHER HOME · 好友主機
-    experienceTitle: 少排查問題，多和朋友待在同一個世界。
-    experienceDescription: Together 幫你們解決整合包問題，並在無法直連時維持順暢連線。
-    networkLocations: 個全球中繼節點
-    automatic: 自動
-    nearestRelay: 選擇就近節點
-    guided: 智慧
-    modpackHelp: 排查整合包問題
     signInTitle: 登入後管理 Together
     signInDescription: Together 訂閱和額度都屬於你的 XMCL 帳戶。
     disabled: 此部署未啟用 Together。
@@ -679,11 +668,6 @@ commercial:
     subscribe: 購買 Together Home
     cancel: 取消訂閱
     addFunds: 儲值
-    inactiveTitle: 開通 XMCL Together
-    inactiveDescription: 使用 XMCL 現金餘額訂閱，首月費用將立即扣除。
-    activeTitle: XMCL Together 已生效
-    paymentDueTitle: 等待付款
-    paymentDueDescription: 請向帳單餘額儲值以恢復 Together。
     renewsOn: 將於 {date} 續費。
     cancelsOn: 權益將保留至 {date}。
     status:
@@ -691,30 +675,16 @@ commercial:
       active: 已生效
       payment_due: 等待付款
       cancelled: 已取消
-    allowancesEyebrow: 你的每月用量
-    allowancesTitle: 體驗背後的服務額度
     aiAllowance: 剩餘 AI 協助額度
     aiUnits: 剩餘加權 token units
     aiUsage: 已使用 {consumed} / 共 {included}
-    aiFormula: 用量 = 未命中快取的輸入 + ceil(命中快取的輸入 × 0.1) + 輸出 × 4。
+    aiEscalationAllowance: AI 排障額度
+    aiEscalationUnit: 剩餘免費次數
+    aiEscalationUsage: 已使用 {consumed} / {included} 次
     turnAllowance: 連線中繼
     turnEgress: 驗證中繼流量
     turnUsage: 已使用 {consumed} / 共 {included}
-    remainingUnavailable: 暫無剩餘額度資料。
     meteringUnavailable: 用量計量尚未接入；這裡顯示的是包含額度，不是剩餘額度。
-    sourcesTitle: 目前額度來源
-    source:
-      plus: Together：{ai} AI units 和 {turn} 連線中繼
-      shared_hosting: 伺服器方案：{ai} AI units，不含 TURN
-    serverBonus: 每個有效伺服器方案每月另贈 200,000 AI units，用於協助整合包和伺服器設定。
-    aiTitle: 先把整合包順利跑起來
-    aiDescription: 協助診斷崩潰、相依衝突和設定問題，不必再讓某個朋友兼職做全隊的技術支援。
-    turnTitle: 再讓每個人穩定連進來
-    turnDescription: XMCL 會優先嘗試直連；遇到網路或路由器限制時，自動使用最近的可用中繼節點。
-    serverEyebrow: 還不夠？
-    serverTitle: 給大家一個隨時在線的世界。
-    serverDescription: 當好友主機已經不夠用時，可以租用帶持久儲存和可選效能設定的 XMCL 獨立伺服器。
-    serverAction: 查看伺服器方案
   accountLinks:
     title: XMCL 服務
     plusTitle: 查看 Together
@@ -722,17 +692,12 @@ commercial:
     billingEyebrow: 帳單
     billingTitle: 餘額與紀錄
     billingDescription: 儲值並查看扣費紀錄。
-    serverEyebrow: 伺服器
-    serverTitle: 共享託管
-    serverDescription: 選擇伺服器方案並管理訂閱。
   dedicated:
     eyebrow: 雲端伺服器 · 預覽版
     title: 按需啟停的雲端 Minecraft 伺服器
     description: 遊玩時按需啟動雲端伺服器，停服後自動校驗並歸檔存檔、釋放主機並停止小時計費。
     refresh: 重新整理
-    stagingBadge: 預覽
     perMonth: / 月
-    hourlyRate: '+ {hourly} / 執行小時 · 每次開機最低計費 {hours} 小時'
     perHourShort: /小時
     namePlaceholder: 伺服器名稱（選填）
     subdomainPlaceholder: 子網域（選填）
@@ -745,6 +710,8 @@ commercial:
     subdomainTaken: 該子網域已被佔用。子網域採先到先得原則，請更換其他子網域。
     subdomainInvalid: 子網域格式無效，請使用 3–32 位小寫字母、數字或連字號（不能以連字號開頭或結尾）。
     subdomainReserved: 該子網域為系統保留名稱，請更換其他子網域。
+    startRateLimited: 短時間內啟動伺服器請求過於頻繁，請稍候幾分鐘後再試。
+    downloadRateLimited: 短時間內下載存檔請求過於頻繁，請稍候幾分鐘後再試。
     subscribe: 建立伺服器
     working: 處理中…
     start: 啟動伺服器
@@ -755,11 +722,53 @@ commercial:
     copied: 已複製
     lastSaved: '最新存檔：{size} · {time}'
     noSnapshotYet: 首次啟動將自動建立新世界。
-    empty: 尚未建立雲端伺服器，從上方方案建立一個即可開始。
     loadError: 無法載入伺服器列表。
     createError: 無法建立伺服器。
     startError: 無法啟動伺服器。
     stopError: 無法停止伺服器。
+    regionLabel: 伺服器區域
+    mapHint: 點擊地圖上的節點即可比較各區域費率
+    nearestBadge: 最近
+    autoSelectedNearest: 已自動就近選擇
+    switchToNearest: "切回最近節點：{region}"
+    fromPerHour: "{price}/小時起"
+    createDialogEyebrow: 新增雲端伺服器
+    createDialogTitle: "建立 {plan}"
+    console: 主控台
+    hideConsole: 收起主控台
+    consoleTitle: 即時主控台
+    consoleEmpty: 尚無主控台輸出…
+    consolePlaceholder: 輸入指令（例如 /list、/op <玩家>）
+    consoleSend: 傳送
+    consoleSent: '已傳送指令：{command}'
+    consoleError: 指令傳送失敗。
+    playersOnline: '{count} / {max} 線上'
+    settings: 設定
+    hideSettings: 收起設定
+    maxPlayers: 最大玩家數
+    viewDistance: 視距
+    gamemode: 遊戲模式
+    difficulty: 難度
+    idleAutoStop: 無人自動停服
+    autoStopOff: 關閉
+    onlineMode: 正版驗證
+    whitelist: 白名單
+    settingsSaved: 伺服器設定已儲存（將於下次啟動時生效）。
+    settingsError: 無法儲存伺服器設定。
+    downloadWorld: 下載存檔
+    downloadError: 無法產生存檔下載連結。
+    cancelService: 取消訂閱
+    cancelConfirm: '確定要取消伺服器「{name}」的訂閱嗎？取消前伺服器須處於暫停狀態。'
+    cancelled: 伺服器訂閱已取消。
+    cancelError: 無法取消伺服器訂閱。
+    stepProvision: 分配雲端主機
+    stepSync: 同步模組與存檔
+    stepBoot: 啟動 Minecraft
+    stepReady: 綁定網域就緒
+    stepSave: 儲存世界
+    stepVerify: 校驗存檔
+    stepRelease: 釋放主機
+    stepSettle: 結算費用
     stage:
       idle: 已暫停
       creating: 正在分配雲端主機
@@ -782,6 +791,54 @@ commercial:
       releasing: 正在確認雲端主機已釋放並自動結算執行費用…
       released: 世界存檔已安全儲存在雲端，目前不產生執行小時費用。
       failed: 本次啟動未能完成，未就緒的預扣額度會自動全額退回。
+    topUpNow: 立即儲值
+    hoursShort: 小時
+    poolLabel: 伺服器專屬執行池
+    friendsCanChipIn: 好友可 AA 分攤
+    chipInLinkBtn: 好友 AA 連結
+    graceBannerTitle: '餘額不足 — 寬限期倒數：{time} 後將自動儲存存檔並停服'
+    graceBannerDesc: 立即儲值或分享好友 AA 連結，即可不中斷繼續遊玩。
+    addFundsNow: 立即儲值
+    copyFriendLink: 複製好友 AA 連結
+    pastDueTitle: '月基礎費（{amount}）已逾期 — 世界存檔已安全保留'
+    pastDueDesc: 儲值錢包餘額即可恢復此伺服器並隨時繼續遊玩。
+    addFundsReactivate: 儲值以恢復伺服器
+    starterBaseRequired: '基礎費 {base} · 建議 2 小時啟動緩衝 {buffer}'
+    payWithWaffoToggle: 使用 Waffo 付款
+    starterPackTitle: 新手包一步結帳
+    starterPackDesc: 透過 Waffo 一次性支付首月基礎費與初始執行小時額度。
+    baseOnly: 僅基礎費
+    noExtraRuntime: 不含額外執行額度
+    starterTotal: '合計 {total}'
+    payAndCreate: '支付 {amount} 並建立伺服器'
+    starterFulfilled: 伺服器已建立並就緒！
+    starterFulfillmentFailed: 付款已成功並安全記入您的錢包餘額，請再次點擊建立以完成伺服器初始化。
+    shareModalEyebrow: 好友 AA / 分攤
+    shareModalTitle: '分享「{name}」的執行池連結'
+    shareModalDesc: 任何擁有此連結的好友無需登入即可直接向本伺服器專屬執行池儲值。
+    totalContributed: 累計分攤金額
+    contributorsCount: 分攤次數
+    copyLink: 複製連結
+    shareDisabledNote: 分享連結目前已停用，產生連結即可邀請好友一起 AA。
+    generateLink: 產生好友 AA 連結
+    rotateLink: 重設連結
+    disableLink: 停用連結
+  fund:
+    eyebrow: 好友 AA / 分攤儲值
+    invalidTitle: 分攤連結無法使用
+    invalidDesc: 此伺服器分攤連結無效、已失效或已被服主停用。
+    exploreTogether: 了解 XMCL Together
+    currentPool: 目前伺服器執行池
+    totalContributed: 好友累計分攤
+    contributions: '共 {count} 筆'
+    trustNote: 您的 100% 儲值金額將專用於本伺服器執行池（不可用於其他服務或提領）。
+    estimatedPlayTime: '{amount} ≈ 約 {hours} 小時 {tier} 遊玩時長'
+    nicknameLabel: 您的暱稱（選填）
+    nicknamePlaceholder: 例如：小明
+    chipInCta: '透過 Waffo 分攤 {amount}'
+    thanksTitle: 感謝您的分攤支持！
+    thanksDesc: '伺服器執行池已更新（目前約可用 {hours} 小時）。'
+    chipInAgain: 再次分攤
 logViewer: 記錄檢視器
 download-flathub: Flathub
 fullChangelog: 更新內容

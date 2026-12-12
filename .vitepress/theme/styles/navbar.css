@@ -418,6 +418,8 @@ body:not(:has(.xmcl-modern)):not(:has(.xmcl-legacy)) .VPNavBarMenuLink.active::b
 
 .VPNavBar .content-body .commercial-nav-entry,
 .VPNavBar .content-body .together-button,
+.VPNavBar .content-body .account-entry,
+.VPNavBar .content-body .account-menu,
 .VPNavBar .content-body > button.together-nav-btn {
   order: 7 !important;
 }
@@ -535,8 +537,10 @@ html:not(.dark) .VPNavBar .content-body .social-links:hover::before {
     gap: 8px !important;
   }
 
-  .VPNavBar .content-body .commercial-nav-entry,
-  .VPNavBar .content-body .together-button,
+  .VPNavBar .content-body > .commercial-nav-entry,
+  .VPNavBar .content-body > .together-button,
+  .VPNavBar .content-body > .account-entry,
+  .VPNavBar .content-body > .account-menu,
   .VPNavBar .content-body > button.together-nav-btn {
     margin-right: 4px !important;
     flex-shrink: 0 !important;

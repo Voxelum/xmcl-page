@@ -152,6 +152,8 @@ function providerLabel(provider: OAuthProvider) {
 
 <style scoped>
 .account-entry {
+  align-items: center;
+  display: inline-flex;
   position: relative;
 }
 
@@ -211,6 +213,7 @@ button.account-menu {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  left: auto;
   padding: 0.625rem;
   position: absolute;
   right: 0;

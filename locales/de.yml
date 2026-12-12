@@ -610,6 +610,9 @@ commercial:
       village:
         description: Mehr Raum für 6–10 Freunde
         große Modpacks und mehr gleichzeitige Spieler.: null
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: In jedem Tarif enthalten
       title: Mehr als nur einen Server starten.
@@ -731,6 +734,9 @@ commercial:
     serverDescription: Miete einen dedizierten XMCL-Server mit permanentem Speicher
       und wählbarer Leistung, wenn Peer-Hosting nicht mehr ausreicht.
     serverAction: Server-Tarife ansehen
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   common:
     loading: Laden…
     refresh: Aktualisieren

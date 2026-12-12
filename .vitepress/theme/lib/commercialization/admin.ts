@@ -1,3 +1,8 @@
+import {
+  dpopJsonRequest,
+  type DpopErrorFactory,
+} from './dpopFetch'
+
 export interface Money {
   currency: string
   amountMinor: number
@@ -107,6 +112,15 @@ export class AdminApiError extends Error {
   }
 }
 
+const ADMIN_ERROR_FACTORY: DpopErrorFactory<AdminApiError> = {
+  authRequired: () => new AdminApiError('Sign in to access admin APIs.', 401, 'authentication_required'),
+  networkError: () => new AdminApiError('The admin service could not be reached.', 0, 'network_error'),
+  httpError: (status, message, code) => new AdminApiError(message, status, code),
+  isInstance: (error): error is AdminApiError => error instanceof AdminApiError,
+  getStatus: (error) => error.status,
+  getCode: (error) => error.code,
+}
+
 export class AdminApiClient {
   constructor(
     private readonly baseUrl: string,
@@ -138,26 +152,18 @@ export class AdminApiClient {
     return this.read<Record<string, unknown>>('/v1/admin/reconciliation')
   }
 
-  private async read<T>(path: string): Promise<T> {
-    const response = await this.fetchImplementation(
-      `${this.baseUrl.replace(/\/+$/, '')}${path}`,
+  private read<T>(path: string): Promise<T> {
+    return dpopJsonRequest(
+      this.baseUrl,
+      path,
+      { method: 'GET' },
       {
-        headers: {
-          Accept: 'application/json',
-          Authorization: `Bearer ${this.accessToken}`,
-        },
+        getSessionBearer: () => this.accessToken,
+        fetch: this.fetchImplementation,
+        retryAttempts: 0,
       },
+      ADMIN_ERROR_FACTORY,
+      'Admin API',
     )
-    const body = await response.json().catch(() => undefined) as
-      | { error?: string; message?: string }
-      | undefined
-    if (!response.ok) {
-      throw new AdminApiError(
-        body?.message || body?.error || `Admin API returned ${response.status}.`,
-        response.status,
-        body?.error,
-      )
-    }
-    return body as T
   }
 }

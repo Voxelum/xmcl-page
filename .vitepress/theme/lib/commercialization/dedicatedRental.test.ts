@@ -3,8 +3,18 @@ import test from 'node:test'
 import {
   advanceDedicatedRentalStep,
   DedicatedRentalApiClient,
+  DEFAULT_DEDICATED_FALLBACK_OFFERS,
+  DEFAULT_DEDICATED_PLAYER_TIER,
+  DEFAULT_EXAMPLE_WEEKLY_HOURS,
+  estimateMonthlySavingsForWeeklyHours,
+  estimateMonthlyTotalForWeeklyHours,
   formatDedicatedAddress,
+  getDedicatedPlayerTierOptionsForRegion,
+  getDedicatedTierLimits,
+  groupDedicatedOffersByRegion,
+  inferNearestDedicatedRegion,
   isDedicatedTransitionalStage,
+  resolveDedicatedOfferForTier,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalApi,
   type DedicatedRentalOffer,
@@ -229,5 +239,110 @@ test('sanitizeSubdomainSuggestion normalizes valid names and rejects short/reser
   assert.equal(sanitizeSubdomainSuggestion('ab'), '')
   assert.equal(sanitizeSubdomainSuggestion('admin'), '')
   assert.equal(sanitizeSubdomainSuggestion('www'), '')
+  assert.equal(sanitizeSubdomainSuggestion('api-staging'), '')
+  assert.equal(sanitizeSubdomainSuggestion('play-staging'), '')
   assert.equal(sanitizeSubdomainSuggestion('a'.repeat(40)), 'a'.repeat(32))
 })
+
+test('getDedicatedTierLimits returns tier-specific view distance and player caps', () => {
+  assert.deepEqual(getDedicatedTierLimits('camp'), { maxViewDistance: 10, maxPlayers: 10 })
+  assert.deepEqual(getDedicatedTierLimits('lodge'), { maxViewDistance: 12, maxPlayers: 20 })
+  assert.deepEqual(getDedicatedTierLimits('village'), { maxViewDistance: 16, maxPlayers: 40 })
+  assert.deepEqual(getDedicatedTierLimits(undefined), { maxViewDistance: 10, maxPlayers: 10 })
+})
+
+test('estimateMonthlyTotalForWeeklyHours calculates base + 4 weeks of hourly play', () => {
+  const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
+  assert.equal(DEFAULT_EXAMPLE_WEEKLY_HOURS, 8)
+  // Silicon Valley (8 hrs/wk = 32 hrs/mo)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-sjc')!), 1071)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-sjc')!), 1487)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-sjc')!), 2031)
+  // Taipei II (8 hrs/wk = 32 hrs/mo)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-tpe')!), 1231)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-tpe')!), 1775)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-tpe')!), 2447)
+  // Custom weekly hours
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-fra')!, 6), 399 + 24 * 24)
+})
+
+test('estimateMonthlySavingsForWeeklyHours compares against generic monthly hosting baselines', () => {
+  const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-sjc')!), 719)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-tpe')!), 559)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-lodge-sjc')!), 893)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-village-sjc')!), 1469)
+  assert.equal(
+    estimateMonthlySavingsForWeeklyHours({
+      ...byId.get('together-camp-sjc')!,
+      billingMode: 'monthly_flat',
+    }),
+    0,
+  )
+})
+
+test('groupDedicatedOffersByRegion groups 5 regions in tier order with min hourly rate', () => {
+  const groups = groupDedicatedOffersByRegion(DEFAULT_DEDICATED_FALLBACK_OFFERS)
+  assert.equal(groups.length, 5)
+  const sv = groups.find((g) => g.regionCode === 'us-siliconvalley-2')!
+  assert.equal(sv.regionName, 'Silicon Valley II')
+  assert.equal(sv.minHourlyMinor, 21)
+  assert.deepEqual(sv.offers.map((o) => o.tier), ['camp', 'lodge', 'village'])
+})
+
+test('inferNearestDedicatedRegion prioritizes backend recommendation, then timezone, then locale', () => {
+  const available = ['cn-taiwan-2', 'ger-frankfurt-1', 'us-siliconvalley-2', 'sgp-singapore-1', 'br-saopaulo-1']
+  assert.equal(
+    inferNearestDedicatedRegion({ recommendedRegionCode: 'ger-frankfurt-1', timeZone: 'Asia/Shanghai', availableRegionCodes: available }),
+    'ger-frankfurt-1',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ timeZone: 'America/Los_Angeles', availableRegionCodes: available }),
+    'us-siliconvalley-2',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ timeZone: 'Asia/Singapore', availableRegionCodes: available }),
+    'sgp-singapore-1',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ locale: 'pt-BR', availableRegionCodes: available }),
+    'br-saopaulo-1',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ locale: 'zh-CN', availableRegionCodes: available }),
+    'cn-taiwan-2',
+  )
+})
+
+test('getDedicatedPlayerTierOptionsForRegion returns ordered player-count tiers with lodge recommended', () => {
+  const options = getDedicatedPlayerTierOptionsForRegion(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'us-siliconvalley-2')
+  assert.deepEqual(options.map((o) => o.tier), ['camp', 'lodge', 'village'])
+  assert.equal(DEFAULT_DEDICATED_PLAYER_TIER, 'lodge')
+  assert.deepEqual(options.map((o) => o.recommended), [false, true, false])
+  assert.deepEqual(options.map((o) => o.offer.offerId), [
+    'together-camp-sjc',
+    'together-lodge-sjc',
+    'together-village-sjc',
+  ])
+})
+
+test('resolveDedicatedOfferForTier resolves exact offerId per region and handles partial tier subsets', () => {
+  const lodgeTpe = resolveDedicatedOfferForTier(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'cn-taiwan-2')
+  assert.equal(lodgeTpe?.offerId, 'together-lodge-tpe')
+
+  const campFra = resolveDedicatedOfferForTier(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'ger-frankfurt-1', 'camp')
+  assert.equal(campFra?.offerId, 'together-camp-fra')
+
+  const villageSgp = resolveDedicatedOfferForTier(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'sgp-singapore-1', 'village')
+  assert.equal(villageSgp?.offerId, 'together-village-sin')
+
+  // Partial subset: region only has camp & village, requesting lodge falls back to first available in that region
+  const subsetOffers = DEFAULT_DEDICATED_FALLBACK_OFFERS.filter(
+    (o) => !(o.regionCode === 'us-siliconvalley-2' && o.tier === 'lodge'),
+  )
+  const subsetOptions = getDedicatedPlayerTierOptionsForRegion(subsetOffers, 'us-siliconvalley-2')
+  assert.deepEqual(subsetOptions.map((o) => o.tier), ['camp', 'village'])
+  const fallbackInRegion = resolveDedicatedOfferForTier(subsetOffers, 'us-siliconvalley-2', 'lodge')
+  assert.equal(fallbackInRegion?.offerId, 'together-camp-sjc')
+})
+

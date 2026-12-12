@@ -8,156 +8,215 @@
         <p class="project-boundary">{{ t('commercial.plus.projectBoundary') }}</p>
       </div>
       <div class="hero-note">
-        <span>HOME · CAMP · LODGE · VILLAGE</span>
+        <span>TOGETHER HOME · TOGETHER LODGE</span>
         <strong>{{ t('commercial.plus.catalog.heroNote') }}</strong>
       </div>
     </header>
 
-    <section class="catalog">
+    <section v-if="message" class="portal-feedback">
+      <p :class="['notice', { error }]" role="status">
+        <span>{{ message }}</span>
+        <a v-if="showHomeActivatedLink" :href="dashboardUrl" class="inline-dashboard-link">
+          {{ t('commercial.dashboard.goToDashboard') }} →
+        </a>
+      </p>
+    </section>
+
+    <section v-if="!initializing && accountSession.session && !loading" :class="['quick-access-bar', { compact: !hasActiveServices }]">
+      <template v-if="hasActiveServices">
+        <div class="quick-access-chips">
+          <span v-if="homeIsActiveOrDue" :class="['status-chip', { warn: subscription?.status === 'payment_due' }]">
+            {{ t('commercial.dashboard.chipHome') }}:
+            <strong>{{ subscription?.status === 'payment_due' ? t('commercial.dashboard.statusPaymentDue') : t('commercial.dashboard.statusActive') }}</strong>
+          </span>
+          <span v-if="activeDedicatedCount > 0" class="status-chip">
+            {{ t('commercial.dashboard.serversCount', { count: activeDedicatedCount }) }}
+          </span>
+          <span v-if="balance" class="status-chip">
+            {{ t('commercial.server.balance') }}: <strong>{{ money(balance.available) }}</strong>
+          </span>
+        </div>
+        <a :href="dashboardUrl" class="quick-access-cta">{{ t('commercial.dashboard.openDashboard') }} →</a>
+      </template>
+      <template v-else>
+        <span class="quick-access-note">{{ t('commercial.dashboard.signedInNote') }}</span>
+        <div class="quick-access-links">
+          <a :href="dashboardUrl">{{ t('commercial.dashboard.navTitle') }} →</a>
+          <a :href="billingUrl">{{ t('commercial.dashboard.billingLink') }}</a>
+        </div>
+      </template>
+    </section>
+
+    <DedicatedRentalPanel
+      v-if="!initializing && dedicatedRentalEnabled && accountSession.session"
+      ref="dedicatedPanelRef"
+      :api-base-url="billingBaseUrl"
+      :enabled="dedicatedRentalEnabled"
+      :balance="balance"
+      :dialog-only="true"
+      @balance-changed="refresh"
+      @catalog-loaded="onDedicatedCatalogLoaded"
+      @service-created="onDedicatedServiceCreated"
+    />
+
+    <section class="runtime-story">
+      <div class="runtime-copy">
+        <p class="eyebrow">{{ t('commercial.plus.runtime.eyebrow') }}</p>
+        <h2>{{ t('commercial.plus.runtime.title') }}</h2>
+        <p>{{ t('commercial.plus.runtime.description') }}</p>
+      </div>
+      <ol>
+        <li>
+          <span>1</span>
+          <div><strong>{{ t('commercial.plus.runtime.playTitle') }}</strong><p>{{ t('commercial.plus.runtime.playDescription') }}</p></div>
+        </li>
+        <li>
+          <span>2</span>
+          <div><strong>{{ t('commercial.plus.runtime.pauseTitle') }}</strong><p>{{ t('commercial.plus.runtime.pauseDescription') }}</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="plans" class="catalog">
       <header class="section-intro">
         <p class="eyebrow">{{ t('commercial.plus.catalog.eyebrow') }}</p>
         <h2>{{ t('commercial.plus.catalog.title') }}</h2>
         <p>{{ t('commercial.plus.catalog.description') }}</p>
       </header>
 
-      <p v-if="message" :class="['notice', { error }]" role="status">{{ message }}</p>
-      <section v-if="!initializing && accountSession.session && !loading" class="account-overview">
-        <article>
-          <small>{{ t('commercial.server.balance') }}</small>
-          <strong>{{ balance ? money(balance.available) : '—' }}</strong>
-          <a :href="billingUrl">{{ t('commercial.server.addFunds') }}</a>
-        </article>
-        <article>
-          <small>{{ t('commercial.plus.aiAllowance') }}</small>
-          <strong>{{ number(aiRemaining) }}</strong>
-          <span>{{ t('commercial.plus.aiUnits') }}</span>
-          <span>{{ t('commercial.plus.aiUsage', { consumed: number(aiConsumed), included: number(aiIncluded) }) }}</span>
-        </article>
-        <article>
-          <small>{{ t('commercial.plus.turnAllowance') }}</small>
-          <strong>{{ bytes(turnRemaining) }}</strong>
-          <span>{{ t('commercial.plus.turnEgress') }}</span>
-          <span>{{ t('commercial.plus.turnUsage', { consumed: bytes(turnConsumed), included: bytes(turnIncluded) }) }}</span>
-        </article>
-        <p v-if="allowanceStatus">{{ allowanceStatus }}</p>
-      </section>
-
-      <DedicatedRentalPanel
-        v-if="!initializing && dedicatedRentalEnabled && accountSession.session"
-        :api-base-url="billingBaseUrl"
-        :enabled="dedicatedRentalEnabled"
-        @balance-changed="refresh"
+      <DedicatedRegionMap
+        v-if="dedicatedRentalEnabled && dedicatedRegionGroups.length"
+        :regions="dedicatedRegionGroups"
+        :selected-region-code="dedicatedSelectedRegion"
+        :nearest-region-code="dedicatedNearestRegion"
+        @select="onSelectDedicatedRegion"
       />
 
-      <section v-if="!initializing && serverManagementEnabled && accountSession.session && serverServices.length" class="server-manager">
-        <header>
-          <div>
-            <p class="eyebrow">{{ t('commercial.server.managerEyebrow') }}</p>
-            <h2>{{ t('commercial.server.managerTitle') }}</h2>
-          </div>
-          <p>{{ t('commercial.server.managerDescription') }}</p>
-        </header>
-        <div class="server-tabs" role="tablist">
-          <button
-            v-for="(service, index) in serverServices"
-            :key="service.serviceId"
-            type="button"
-            role="tab"
-            :aria-selected="selectedService?.serviceId === service.serviceId"
-            :class="{ active: selectedService?.serviceId === service.serviceId }"
-            @click="selectedServiceId = service.serviceId"
-          >
-            {{ serverName(service, index) }}
-            <small>{{ serviceStatus(service) }}</small>
-          </button>
-        </div>
-        <article v-if="selectedService" class="server-panel">
-          <div class="server-panel-heading">
-            <div>
-              <span :class="['status-dot', selectedService.status]" aria-hidden="true"></span>
-              <div>
-                <strong>{{ serviceStatus(selectedService) }}</strong>
-                <small>{{ regionName(selectedService.regionId) }}</small>
-              </div>
-            </div>
-            <button
-              v-if="canStop(selectedService)"
-              type="button"
-              class="secondary"
-              :disabled="mutating"
-              @click="operateServer(selectedService, 'stop')"
-            >{{ t('commercial.server.stop') }}</button>
-            <button
-              v-else-if="canStart(selectedService)"
-              type="button"
-              :disabled="mutating"
-              @click="operateServer(selectedService, 'start')"
-            >{{ t('commercial.server.start') }}</button>
-          </div>
-          <div class="server-metrics">
-            <div>
-              <span>{{ t('commercial.server.cpuUsage') }}</span>
-              <strong>{{ selectedService.metrics ? `${selectedService.metrics.cpuPercent.toFixed(1)}%` : '—' }}</strong>
-              <progress :value="Math.min(selectedService.metrics?.cpuPercent ?? 0, 100)" max="100"></progress>
-            </div>
-            <div>
-              <span>{{ t('commercial.server.memoryUsage') }}</span>
-              <strong>{{ memoryUsage(selectedService) }}</strong>
-              <progress :value="selectedService.metrics?.memoryUsageMiB ?? 0" :max="selectedService.metrics?.memoryLimitMiB ?? 1"></progress>
-            </div>
-          </div>
-          <p class="launcher-guide">{{ t('commercial.server.launcherGuide') }}</p>
-        </article>
-      </section>
-
       <div class="plan-grid">
-        <article v-for="plan in catalogPlans" :key="plan.id" :class="['plan-card', { recommended: plan.recommended, selected: plan.selected }]">
+        <!-- Card 1: Together Home -->
+        <article :class="['plan-card', { selected: homePlan.selected }]">
           <div class="plan-topline">
-            <span>{{ plan.location }}</span>
-            <small v-if="plan.id === 'home' && subscription?.cancelAtPeriodEnd" class="ending-badge">
+            <span>{{ homePlan.location }}</span>
+            <small v-if="subscription?.cancelAtPeriodEnd" class="ending-badge">
               {{ t('commercial.plus.cancelsOn', { date: date(subscription.currentPeriodEndsAt) }) }}
             </small>
-            <small v-else-if="plan.selected" class="selected-badge">{{ t('commercial.server.current') }}</small>
-            <small v-else-if="plan.recommended">{{ t('commercial.plus.catalog.recommended') }}</small>
+            <small v-else-if="homePlan.selected" class="selected-badge">{{ t('commercial.server.current') }}</small>
           </div>
-          <div>
-            <h3>Together {{ plan.name }}</h3>
-            <p class="plan-description">{{ plan.description }}</p>
+          <div class="plan-heading">
+            <h3>Together Home</h3>
+            <p class="audience-pill">{{ homePlan.players }}</p>
+            <p class="plan-description">{{ homePlan.description }}</p>
           </div>
-          <p class="plan-price">
-            <strong>{{ plan.price }}</strong>
-            <span>{{ t('commercial.plus.catalog.perMonth') }}</span>
-          </p>
-          <p :class="['billing-model', { metered: plan.runtime }]">
-            {{ plan.runtime || t('commercial.plus.catalog.flatMonthly') }}
-          </p>
-          <dl>
-            <div v-for="spec in plan.specs" :key="spec.label" class="plan-spec">
-              <dt>{{ spec.label }}</dt>
-              <dd>{{ spec.value }}</dd>
-            </div>
-          </dl>
+          <div class="value-callout">
+            <strong class="value-primary">{{ homePlan.highlightTitle }}</strong>
+            <span v-if="homePlan.highlightSub" class="value-savings">{{ homePlan.highlightSub }}</span>
+          </div>
+          <div class="price-breakdown">
+            <p class="plan-price">
+              <strong>{{ homePlan.price }}</strong>
+              <span>{{ t('commercial.plus.catalog.perMonth') }}</span>
+            </p>
+            <p class="billing-caption">
+              {{ t('commercial.plus.catalog.flatMonthly') }}
+            </p>
+          </div>
           <div class="ai-included">
             <span aria-hidden="true">✦</span>
-            <p><strong>{{ t('commercial.plus.catalog.aiIncluded') }}</strong>{{ t('commercial.plus.catalog.aiIncludedDescription') }}</p>
+            <p><strong>{{ t('commercial.plus.catalog.dedicatedAiIncluded', { count: homeAiEscalationsCount }) }}</strong>{{ t('commercial.plus.catalog.dedicatedAiIncludedDescription') }}</p>
           </div>
-          <div v-if="plan.id !== 'home'" class="plan-action">
-            <button type="button" disabled>{{ comingSoon }}</button>
-          </div>
-          <div v-else class="plan-action">
+          <p class="tech-summary">{{ homePlan.techSummary }}</p>
+          <div class="plan-action">
             <template v-if="accountSession.session">
+              <div v-if="subscription?.billingSource === 'waffo_subscription' && subscription.status !== 'cancelled'" class="billing-source-tag">
+                <span>{{ t('commercial.plus.billingSourceWaffo') }}</span>
+                <span v-if="subscription.paymentLast4"> · •••• {{ subscription.paymentLast4 }}</span>
+              </div>
               <a v-if="subscription?.status === 'payment_due'" :href="homeFundingUrl">{{ t('commercial.plus.addFunds') }}</a>
-              <button v-else-if="!subscription || subscription.status === 'cancelled'" type="button" :disabled="mutating || loading" @click="subscribe">
+              <button v-else-if="!subscription || subscription.status === 'cancelled'" type="button" :disabled="mutating || loading" @click="openHomeCheckout">
                 {{ t('commercial.plus.subscribe') }}
               </button>
               <button v-else-if="!subscription.cancelAtPeriodEnd" type="button" class="secondary" :disabled="mutating || loading" @click="cancel">
                 {{ t('commercial.plus.cancel') }}
               </button>
-              <span v-else class="plan-state">{{ t('commercial.plus.cancelsOn', { date: date(subscription.currentPeriodEndsAt) }) }}</span>
+              <div v-else class="reactivate-row">
+                <span class="plan-state">{{ t('commercial.plus.cancelsOn', { date: date(subscription.currentPeriodEndsAt) }) }}</span>
+                <button type="button" :disabled="mutating || loading" @click="reactivate">
+                  {{ t('commercial.plus.reactivate') }}
+                </button>
+              </div>
             </template>
-            <button v-else type="button" :disabled="mutating" @click="subscribe">
+            <button v-else type="button" :disabled="mutating" @click="openHomeCheckout">
               {{ t('commercial.plus.subscribe') }}
             </button>
+          </div>
+        </article>
+
+        <!-- Card 2: Unified Together Lodge -->
+        <article class="plan-card recommended lodge-unified-card">
+          <div class="plan-topline">
+            <span>{{ lodgePlan.location }}</span>
+            <small>{{ t('commercial.plus.catalog.recommended') }}</small>
+          </div>
+          <div class="plan-heading">
+            <h3>Together Lodge</h3>
+            <p class="audience-pill">{{ t('commercial.plus.catalog.lodge.subtitle') }}</p>
+            <p class="plan-description">{{ lodgePlan.description }}</p>
+          </div>
+
+          <div v-if="lodgeTierOptions.length" class="player-tier-selector">
+            <span class="player-tier-label">{{ t('commercial.plus.catalog.playerTierLabel') }}</span>
+            <div class="player-tier-pills" role="radiogroup" :aria-label="t('commercial.plus.catalog.playerTierLabel')">
+              <button
+                v-for="opt in lodgeTierOptions"
+                :key="opt.tier"
+                type="button"
+                role="radio"
+                :aria-checked="selectedDedicatedTier === opt.tier"
+                :class="['player-tier-pill', { selected: selectedDedicatedTier === opt.tier }]"
+                @click="selectedDedicatedTier = opt.tier"
+              >
+                <strong>{{ t(`commercial.plus.catalog.tierOptions.${opt.tier}.range`) }}</strong>
+                <small>{{ t(`commercial.plus.catalog.tierOptions.${opt.tier}.shortNote`) }}</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="value-callout">
+            <strong class="value-primary">{{ lodgePlan.highlightTitle }}</strong>
+            <span v-if="lodgePlan.highlightSub" class="value-savings">{{ lodgePlan.highlightSub }}</span>
+            <span class="value-experience">{{ lodgePlan.experienceHighlight }}</span>
+          </div>
+
+          <div class="price-breakdown">
+            <p class="plan-price">
+              <strong>{{ lodgePlan.price }}</strong>
+              <span>{{ t('commercial.plus.catalog.perMonth') }}</span>
+            </p>
+            <p :class="['billing-caption', { metered: lodgePlan.runtime }]">
+              {{ lodgePlan.runtime || t('commercial.plus.catalog.flatMonthly') }}
+            </p>
+          </div>
+
+          <div class="ai-included">
+            <span aria-hidden="true">✦</span>
+            <p><strong>{{ t('commercial.plus.catalog.dedicatedAiIncluded', { count: dedicatedAiEscalationsCount }) }}</strong>{{ t('commercial.plus.catalog.dedicatedAiIncludedDescription') }}</p>
+          </div>
+
+          <p class="tech-summary">{{ lodgePlan.techSummary }}</p>
+
+          <div class="plan-action">
+            <template v-if="dedicatedRentalEnabled">
+              <button
+                v-if="accountSession.session"
+                type="button"
+                :disabled="!selectedLodgeOffer"
+                @click="openSelectedLodgeCreateDialog"
+              >
+                {{ t('commercial.dedicated.subscribe') }}
+              </button>
+              <a v-else :href="accountUrl">{{ t('commercial.plus.catalog.signInToCreate') }}</a>
+            </template>
+            <button v-else type="button" disabled>{{ comingSoon }}</button>
           </div>
         </article>
       </div>
@@ -193,71 +252,129 @@
       </div>
     </section>
 
-    <section class="runtime-story">
-      <div class="runtime-copy">
-        <p class="eyebrow">{{ t('commercial.plus.runtime.eyebrow') }}</p>
-        <h2>{{ t('commercial.plus.runtime.title') }}</h2>
-        <p>{{ t('commercial.plus.runtime.description') }}</p>
-      </div>
-      <ol>
-        <li>
-          <span>1</span>
-          <div><strong>{{ t('commercial.plus.runtime.playTitle') }}</strong><p>{{ t('commercial.plus.runtime.playDescription') }}</p></div>
-        </li>
-        <li>
-          <span>2</span>
-          <div><strong>{{ t('commercial.plus.runtime.pauseTitle') }}</strong><p>{{ t('commercial.plus.runtime.pauseDescription') }}</p></div>
-        </li>
-      </ol>
-    </section>
-
-    <dialog ref="confirmDialog" class="confirm-dialog" @close="clearConfirmation">
-      <form method="dialog">
-        <button class="dialog-close" value="cancel" :aria-label="t('commercial.plus.confirm.close')">×</button>
-        <p class="eyebrow">{{ confirmation?.kind === 'purchase' ? t('commercial.plus.confirm.purchaseEyebrow') : t('commercial.plus.confirm.cancelEyebrow') }}</p>
-        <h2>{{ confirmationTitle }}</h2>
-        <p>{{ confirmationDescription }}</p>
-        <div v-if="confirmation?.kind === 'purchase'" class="region-picker">
-          <div class="region-picker-heading">
-            <label for="purchase-region">{{ t('commercial.plus.confirm.regionLabel') }}</label>
-            <button type="button" class="text-button" :disabled="testingRegions" @click="testRegions">
-              {{ testingRegions ? t('commercial.plus.confirm.testingRegions') : t('commercial.plus.confirm.testRegions') }}
-            </button>
-          </div>
-          <select id="purchase-region" v-model="purchaseRegionId" :disabled="testingRegions">
-            <option v-for="region in purchaseRegions" :key="region.regionId" :value="region.regionId">
-              {{ regionLabel(region) }}
-            </option>
-          </select>
-          <p>{{ t('commercial.plus.confirm.regionDescription', { count: purchaseRegions.length }) }}</p>
-          <p v-if="regionTestMessage" class="region-test-result" role="status">{{ regionTestMessage }}</p>
-        </div>
-        <div v-if="confirmation?.kind === 'cancel'" class="retention-note">
-          <strong>{{ t('commercial.plus.confirm.retentionTitle') }}</strong>
-          <p>{{ t('commercial.plus.confirm.retentionDescription', { date: cancellationRetentionDate }) }}</p>
-        </div>
-        <div class="dialog-actions">
-          <button value="cancel" class="secondary">{{ t('commercial.plus.confirm.back') }}</button>
-          <button value="default" type="button" :disabled="mutating" @click="confirmAction">
-            {{ confirmation?.kind === 'purchase' ? t('commercial.plus.confirm.purchase') : t('commercial.plus.confirm.cancel') }}
-          </button>
-        </div>
-      </form>
-    </dialog>
-
     <footer class="service-legal">
       <span>{{ t('commercial.plus.serviceOperator') }}</span>
       <a :href="termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
       <a :href="privacyUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.privacy') }}</a>
     </footer>
+
+    <!-- Together Home Dual-Track Checkout Dialog -->
+    <dialog ref="homeDialogRef" class="home-checkout-dialog" @close="onHomeDialogClose">
+      <form method="dialog" @submit.prevent="startHomeWaffoCheckout">
+        <button type="button" class="dialog-close" :aria-label="t('commercial.dedicated.close')" @click="closeHomeCheckout">×</button>
+        <p class="eyebrow">TOGETHER HOME</p>
+        <h2>{{ t('commercial.plus.checkout.title') }}</h2>
+
+        <div class="track-switcher" role="tablist">
+          <button
+            v-if="subscriptionTrackEnabled"
+            type="button"
+            role="tab"
+            :aria-selected="homeCheckoutMode === 'subscription'"
+            :class="['track-option', { selected: homeCheckoutMode === 'subscription' }]"
+            :disabled="homeCheckoutBusy"
+            @click="homeCheckoutMode = 'subscription'"
+          >
+            <strong>{{ t('commercial.plus.checkout.autoRenewTitle') }}</strong>
+            <span class="track-price">{{ homeMonthlyPriceFormatted }}{{ t('commercial.plus.catalog.perMonth') }}</span>
+            <small>{{ t('commercial.plus.checkout.autoRenewNote') }}</small>
+          </button>
+          <button
+            v-if="directPassTrackEnabled"
+            type="button"
+            role="tab"
+            :aria-selected="homeCheckoutMode === 'pass'"
+            :class="['track-option', { selected: homeCheckoutMode === 'pass' }]"
+            :disabled="homeCheckoutBusy"
+            @click="homeCheckoutMode = 'pass'"
+          >
+            <strong>{{ t('commercial.plus.checkout.directPassTitle') }}</strong>
+            <span class="track-price">{{ selectedPassFormatted }}</span>
+            <small>{{ t('commercial.plus.checkout.directPassNote') }}</small>
+          </button>
+        </div>
+
+        <div v-if="homeCheckoutMode === 'pass'" class="pass-options">
+          <button
+            v-for="opt in effectivePassOptions"
+            :key="opt.months"
+            type="button"
+            :class="['pass-chip', { selected: homePassMonths === opt.months }]"
+            :disabled="homeCheckoutBusy"
+            @click="homePassMonths = opt.months"
+          >
+            <strong>{{ t('commercial.plus.checkout.passMonths', { months: opt.months }) }}</strong>
+            <span>{{ money({ currency: homeCurrency, amountMinor: opt.amountMinor }) }}</span>
+          </button>
+        </div>
+
+        <p v-if="homeCheckoutMessage" :class="['notice', { error: homeCheckoutError }]" role="status">{{ homeCheckoutMessage }}</p>
+
+        <div v-if="homeActiveOrder && homeActiveOrder.approvalUrl && isWaffoCheckoutUrl(homeActiveOrder.approvalUrl) && !isOrderSettled(homeActiveOrder)" class="order-link-box">
+          <span>{{ t('commercial.plus.checkout.waitingPayment') }}</span>
+          <a :href="homeActiveOrder.approvalUrl" target="_blank" rel="noopener noreferrer">{{ t('commercial.checkout.openCheckout') }} ↗</a>
+        </div>
+
+        <label class="consent-checkbox">
+          <input v-model="homeAcceptedLegal" type="checkbox" :disabled="homeCheckoutBusy" />
+          <span>
+            {{ t('commercial.checkout.legalNote') }}
+            <a :href="termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
+            {{ t('commercial.checkout.and') }}
+            <a :href="privacyUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.privacy') }}</a>.
+            {{ homeWithdrawalConsentNote }}
+          </span>
+        </label>
+
+        <div class="dialog-actions">
+          <button type="submit" class="primary-btn" :disabled="homeCheckoutBusy || !homeAcceptedLegal">
+            {{ homeCheckoutBusy ? t('commercial.checkout.preparing') : t('commercial.plus.checkout.continueWaffo', { amount: homeCheckoutTotalFormatted }) }}
+          </button>
+          <button
+            v-if="canPayHomeFromWallet"
+            type="button"
+            class="secondary wallet-btn"
+            :disabled="homeCheckoutBusy || mutating"
+            @click="subscribeFromWallet"
+          >
+            {{ t('commercial.plus.checkout.payFromWallet', { amount: homeMonthlyPriceFormatted }) }}
+          </button>
+        </div>
+      </form>
+    </dialog>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
-import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type SharedHostingPlan, type SharedHostingRegion, type SharedHostingService, type SharedHostingSubscription, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type WaffoOrder, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusPassOption, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import {
+  createCheckoutIntentKey,
+  getCurrentCheckoutSuccessUrl,
+  getWithdrawalConsentNote,
+  isOrderSettled,
+  isWaffoCheckoutUrl,
+  mapLocaleToWaffoLanguage,
+} from '../../lib/commercialization/waffo'
+import {
+  DEFAULT_DEDICATED_FALLBACK_OFFERS,
+  DEFAULT_DEDICATED_PLAYER_TIER,
+  DEFAULT_EXAMPLE_WEEKLY_HOURS,
+  estimateMonthlySavingsForWeeklyHours,
+  estimateMonthlyTotalForWeeklyHours,
+  getDedicatedPlayerTierOptionsForRegion,
+  getDedicatedTierLimits,
+  groupDedicatedOffersByRegion,
+  inferDedicatedOfferTier,
+  inferNearestDedicatedRegion,
+  resolveDedicatedOfferForTier,
+  type DedicatedPlayerTier,
+  type DedicatedRentalOffer,
+} from '../../lib/commercialization/dedicatedRental'
+import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
+import DedicatedRegionMap from './DedicatedRegionMap.vue'
 import DedicatedRentalPanel from './DedicatedRentalPanel.vue'
 
 const { locale, t } = useI18n()
@@ -266,40 +383,101 @@ const loading = ref(false)
 const mutating = ref(false)
 const error = ref(false)
 const message = ref('')
+const showHomeActivatedLink = ref(false)
 const offer = ref<XmclPlusOffer>()
 const subscription = ref<XmclPlusSubscription | null>(null)
 const allowances = ref<XmclPlusAllowances>()
 const balance = ref<BillingBalance>()
-const hostingPlans = ref<SharedHostingPlan[]>([])
-const serverSubscriptions = ref<SharedHostingSubscription[]>([])
-const serverServices = ref<SharedHostingService[]>([])
-const selectedServiceId = ref('')
-const confirmDialog = ref<HTMLDialogElement>()
-const purchaseRegionId = ref('')
-const testingRegions = ref(false)
-const regionLatencies = ref<Record<string, number>>({})
-const regionTestMessage = ref('')
-const regionTestController = ref<AbortController>()
-const purchaseRegions = ref<SharedHostingRegion[]>([])
-const serverManagementEnabled = false
 const dedicatedRentalEnabled = import.meta.env.VITE_DEDICATED_RENTAL_ENABLED === 'true'
-const confirmation = ref<
-  | { kind: 'purchase'; planId: SharedHostingPlan['planId'] }
-  | { kind: 'cancel'; subscription: SharedHostingSubscription }
->()
+const dedicatedPanelRef = ref<{ openCreateDialog: (offer: DedicatedRentalOffer) => void } | null>(null)
+const dedicatedLiveOffers = ref<DedicatedRentalOffer[]>([])
+const dedicatedRecommendedRegion = ref<string>()
+const dedicatedUserPickedRegion = ref(false)
+const dedicatedSelectedRegion = ref<string>('cn-taiwan-2')
+const selectedDedicatedTier = ref<DedicatedPlayerTier>(DEFAULT_DEDICATED_PLAYER_TIER)
+
+// Together Home dual-track checkout dialog state
+const homeDialogRef = ref<HTMLDialogElement | null>(null)
+const homeCheckoutMode = ref<'subscription' | 'pass'>('subscription')
+const homePassMonths = ref<1 | 3 | 12>(1)
+const homeAcceptedLegal = ref(false)
+const homeCheckoutBusy = ref(false)
+const homeCheckoutError = ref(false)
+const homeCheckoutMessage = ref('')
+const homeActiveOrder = ref<WaffoOrder>()
+let homePollTimer: ReturnType<typeof setInterval> | undefined
+
+const DEFAULT_PASS_OPTIONS: XmclPlusPassOption[] = [
+  { months: 1, amountMinor: 299 },
+  { months: 3, amountMinor: 897 },
+  { months: 12, amountMinor: 2990 },
+]
+const homeCurrency = computed(() => offer.value?.monthlyPrice.currency ?? offer.value?.currency ?? 'USD')
+const homeMonthlyMinor = computed(() => offer.value?.monthlyPrice.amountMinor ?? offer.value?.monthlyPriceMinor ?? 299)
+const homeMonthlyPriceFormatted = computed(() => money({ currency: homeCurrency.value, amountMinor: homeMonthlyMinor.value }))
+const subscriptionTrackEnabled = computed(() => offer.value?.checkoutModes?.subscription.enabled !== false)
+const directPassTrackEnabled = computed(() => offer.value?.checkoutModes?.directPass.enabled !== false)
+const effectivePassOptions = computed(() =>
+  offer.value?.passOptions?.length ? offer.value.passOptions : DEFAULT_PASS_OPTIONS,
+)
+const selectedPassOption = computed(() =>
+  effectivePassOptions.value.find(o => o.months === homePassMonths.value) ?? effectivePassOptions.value[0],
+)
+const selectedPassFormatted = computed(() =>
+  money({ currency: homeCurrency.value, amountMinor: selectedPassOption.value?.amountMinor ?? homeMonthlyMinor.value }),
+)
+const homeCheckoutTotalFormatted = computed(() =>
+  homeCheckoutMode.value === 'subscription' ? homeMonthlyPriceFormatted.value : selectedPassFormatted.value,
+)
+const canPayHomeFromWallet = computed(() =>
+  (balance.value?.available.amountMinor ?? 0) >= homeMonthlyMinor.value,
+)
+const homeWithdrawalConsentNote = computed(() => getWithdrawalConsentNote(locale.value))
+
+const effectiveDedicatedOffers = computed(() =>
+  dedicatedLiveOffers.value.length ? dedicatedLiveOffers.value : DEFAULT_DEDICATED_FALLBACK_OFFERS,
+)
+
+const dedicatedRegionGroups = computed(() =>
+  groupDedicatedOffersByRegion(effectiveDedicatedOffers.value),
+)
+
+const dedicatedNearestRegion = computed(() => {
+  const availableRegionCodes = dedicatedRegionGroups.value.map((r) => r.regionCode)
+  let timeZone: string | undefined
+  let languages: readonly string[] | undefined
+  if (typeof window !== 'undefined') {
+    try {
+      timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    } catch {
+      // ignore
+    }
+    languages = navigator.languages
+  }
+  return inferNearestDedicatedRegion({
+    recommendedRegionCode: dedicatedRecommendedRegion.value,
+    timeZone,
+    locale: locale.value,
+    languages,
+    availableRegionCodes,
+  })
+})
+
 const billingBaseUrl = (import.meta.env.VITE_BILLING_API_BASE || '').replace(/\/$/, '')
 const api = billingBaseUrl ? new BillingApiClient({
   baseUrl: billingBaseUrl,
-  sharedHostingServiceBaseUrl: (import.meta.env.VITE_SHARED_HOSTING_API_BASE || billingBaseUrl).replace(/\/$/, ''),
-  getSession: async () => {
-    await initializeAccountSession()
-    return accountSession.session
-  },
-  refreshSession: refreshAccountSession,
+  ...createAccountSessionAuth(
+    async () => {
+      await initializeAccountSession()
+      return accountSession.session
+    },
+    refreshAccountSession,
+  ),
 }) : undefined
-const accountUrl = './account/'
-const billingUrl = './billing'
-const storyUrl = './story'
+const accountUrl = computed(() => `/${locale.value}/together/account/`)
+const billingUrl = computed(() => `/${locale.value}/together/billing`)
+const dashboardUrl = computed(() => `/${locale.value}/together/dashboard`)
+const storyUrl = computed(() => `/${locale.value}/together/story`)
 const homeFundingUrl = computed(() => {
   const requiredMinor = offer.value?.monthlyPrice.amountMinor ?? 299
   const availableMinor = balance.value?.available.amountMinor ?? 0
@@ -308,7 +486,7 @@ const homeFundingUrl = computed(() => {
     amountMinor: String(Math.max(1, requiredMinor - availableMinor)),
     currency: offer.value?.monthlyPrice.currency ?? 'USD',
   })
-  return `${billingUrl}?${params}`
+  return `${billingUrl.value}?${params}`
 })
 const supportedLegalLocales = new Set(['en', 'uk', 'ru', 'zh', 'zh-TW', 'de', 'fr', 'fr-CA', 'es', 'es-MX', 'it', 'pl', 'pt', 'ro', 'hu', 'sl', 'hr', 'el', 'jp', 'ko', 'ar', 'be', 'kk', 'tr', 'vi', 'hi', 'bn', 'jv', 'lol'])
 const legalLocale = computed(() => supportedLegalLocales.has(locale.value) ? locale.value : 'en')
@@ -319,125 +497,161 @@ const comingSoon = computed(() => locale.value === 'zh'
   : 'Coming soon')
 const termsUrl = computed(() => `https://www.xmcl.app/${legalLocale.value}/together/terms`)
 const privacyUrl = computed(() => `https://www.xmcl.app/${legalLocale.value}/together/privacy`)
-const aiIncluded = computed(() => accountSession.session
-  ? allowances.value?.aiUnits.included ?? 0
-  : offer.value?.aiUnitsPerPeriod ?? 2_000_000)
-const aiConsumed = computed(() => allowances.value?.aiUnits.consumed ?? 0)
-const aiRemaining = computed(() => allowances.value?.aiUnits.remaining ?? 0)
-const turnIncluded = computed(() => accountSession.session
-  ? allowances.value?.turnEgressBytes.included ?? 0
-  : offer.value?.turnEgressBytesPerPeriod ?? 20_000_000_000)
-const turnConsumed = computed(() => allowances.value?.turnEgressBytes.consumed ?? 0)
-const turnRemaining = computed(() => allowances.value?.turnEgressBytes.remaining ?? 0)
-const allowanceStatus = computed(() => allowances.value?.aiUnits.meteringStatus === 'not_configured'
-  ? t('commercial.plus.meteringUnavailable')
-  : '')
-const confirmationPlan = computed(() => confirmation.value?.kind === 'purchase'
-  ? hostingPlans.value.find(plan => plan.planId === confirmation.value?.planId)
-  : undefined)
-const confirmationTitle = computed(() => confirmation.value?.kind === 'purchase'
-  ? t('commercial.plus.confirm.purchaseTitle', { plan: confirmationPlan.value?.displayName ?? '' })
-  : t('commercial.plus.confirm.cancelTitle', {
-      plan: confirmation.value?.kind === 'cancel' ? confirmation.value.subscription.plan.displayName : '',
-    }))
-const confirmationDescription = computed(() => {
-  if (confirmation.value?.kind === 'purchase') {
-    const plan = confirmationPlan.value
-    if (!plan) return ''
-    return t('commercial.plus.confirm.purchaseDescription', {
-      monthly: money({ currency: plan.currency, amountMinor: plan.monthlyBaseMinor }),
-      hourly: money({ currency: plan.currency, amountMinor: plan.hourlyAmountMinor }),
-    })
-  }
-  if (confirmation.value?.kind === 'cancel') {
-    return t('commercial.plus.confirm.cancelDescription', {
-      date: date(confirmation.value.subscription.currentPeriodEndsAt),
-    })
-  }
-  return ''
+const DEFAULT_AI_ESCALATIONS = 10
+const homeAiEscalationsCount = computed(() =>
+  allowances.value?.aiEscalations?.perPlusPerPeriod
+  ?? offer.value?.aiEscalationsPerPeriod
+  ?? DEFAULT_AI_ESCALATIONS)
+const dedicatedAiEscalationsCount = computed(() =>
+  allowances.value?.aiEscalations?.perServicePerPeriod ?? DEFAULT_AI_ESCALATIONS)
+const homeIsActiveOrDue = computed(() =>
+  subscription.value?.status === 'active' || subscription.value?.status === 'payment_due')
+const activeDedicatedCount = computed(() =>
+  (allowances.value?.sources ?? []).filter((s) => s.source === 'dedicated_rental').length)
+const hasActiveServices = computed(() =>
+  homeIsActiveOrDue.value || activeDedicatedCount.value > 0)
+
+const lodgeTierOptions = computed(() =>
+  getDedicatedPlayerTierOptionsForRegion(effectiveDedicatedOffers.value, dedicatedSelectedRegion.value),
+)
+
+const selectedLodgeOffer = computed(() =>
+  resolveDedicatedOfferForTier(
+    effectiveDedicatedOffers.value,
+    dedicatedSelectedRegion.value,
+    selectedDedicatedTier.value,
+  ),
+)
+
+const activeLodgeTier = computed<DedicatedPlayerTier>(() => {
+  const inferred = selectedLodgeOffer.value ? inferDedicatedOfferTier(selectedLodgeOffer.value) : 'custom'
+  if (inferred !== 'custom') return inferred
+  return selectedDedicatedTier.value
 })
-const cancellationRetentionDate = computed(() => {
-  if (confirmation.value?.kind !== 'cancel') return ''
-  const retentionEndsAt = new Date(confirmation.value.subscription.currentPeriodEndsAt)
-  retentionEndsAt.setUTCDate(retentionEndsAt.getUTCDate() + 30)
-  return date(retentionEndsAt.toISOString())
+
+const homePlan = computed(() => ({
+  location: t('commercial.plus.catalog.home.location'),
+  players: t('commercial.plus.catalog.home.players'),
+  description: t('commercial.plus.catalog.home.description'),
+  highlightTitle: t('commercial.plus.catalog.home.highlightTitle'),
+  highlightSub: t('commercial.plus.catalog.home.highlightSub'),
+  price: offer.value ? money(offer.value.monthlyPrice) : '$2.99',
+  techSummary: t('commercial.plus.catalog.home.techSummary'),
+  selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
+}))
+
+const lodgePlan = computed(() => {
+  const currentOffer = selectedLodgeOffer.value
+  const tier = activeLodgeTier.value
+  const isMonthlyFlat = currentOffer?.billingMode === 'monthly_flat' || currentOffer?.hourlyMinor === 0
+  const fallbackSpecs: Record<DedicatedPlayerTier, { cpu: number; memory: number; storage: number; runtime: string }> = {
+    camp: { cpu: 2, memory: 6, storage: 10, runtime: '$0.21–$0.40' },
+    lodge: { cpu: 3, memory: 8, storage: 25, runtime: '$0.34–$0.64' },
+    village: { cpu: 4, memory: 16, storage: 50, runtime: '$0.51–$0.96' },
+  }
+  const fallback = fallbackSpecs[tier]
+  const limits = getDedicatedTierLimits(tier)
+
+  const price = currentOffer
+    ? money({ currency: currentOffer.currency, amountMinor: currentOffer.monthlyBaseMinor })
+    : '$3.99'
+
+  const runtime = isMonthlyFlat
+    ? ''
+    : t('commercial.plus.catalog.runtime', {
+        price: currentOffer
+          ? money({ currency: currentOffer.currency, amountMinor: currentOffer.hourlyMinor })
+          : fallback.runtime,
+      })
+
+  const highlightTitle = currentOffer && !isMonthlyFlat
+    ? t('commercial.plus.catalog.weeklyValuePitch', {
+        hours: DEFAULT_EXAMPLE_WEEKLY_HOURS,
+        price: money({
+          currency: currentOffer.currency,
+          amountMinor: estimateMonthlyTotalForWeeklyHours(currentOffer, DEFAULT_EXAMPLE_WEEKLY_HOURS),
+        }),
+      })
+    : ''
+
+  const savingsMinor = currentOffer && !isMonthlyFlat
+    ? estimateMonthlySavingsForWeeklyHours(currentOffer, DEFAULT_EXAMPLE_WEEKLY_HOURS)
+    : 0
+  const highlightSub = savingsMinor > 0 && currentOffer
+    ? t('commercial.plus.catalog.weeklySavings', {
+        savings: money({ currency: currentOffer.currency, amountMinor: savingsMinor }),
+      })
+    : ''
+
+  const experienceHighlight = `${t(`commercial.plus.catalog.tierOptions.${tier}.shortNote`)} · ${t('commercial.plus.catalog.viewDistanceHighlight', { distance: limits.maxViewDistance })}`
+
+  const techSummary = t('commercial.plus.catalog.techSummary', {
+    cpu: currentOffer?.vcpu ?? fallback.cpu,
+    memory: currentOffer?.memoryGiB ?? fallback.memory,
+    storage: currentOffer?.maxStorageGiB ?? fallback.storage,
+  })
+
+  return {
+    location: currentOffer?.regionName || t('commercial.plus.catalog.hosted'),
+    description: t(`commercial.plus.catalog.${tier}.description`),
+    highlightTitle,
+    highlightSub,
+    experienceHighlight,
+    price,
+    runtime,
+    techSummary,
+  }
 })
-const selectedService = computed(() =>
-  serverServices.value.find(service => service.serviceId === selectedServiceId.value)
-  ?? serverServices.value[0])
-const catalogPlans = computed(() => [
-  {
-    id: 'home',
-    name: 'Home',
-    location: t('commercial.plus.catalog.home.location'),
-    description: t('commercial.plus.catalog.home.description'),
-    price: offer.value ? money(offer.value.monthlyPrice) : '$2.99',
-    runtime: '',
-    recommended: false,
-    selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
-    planId: undefined,
-    subscriptions: [] as SharedHostingSubscription[],
-    specs: [
-      { label: t('commercial.plus.catalog.runsOn'), value: t('commercial.plus.catalog.home.runsOn') },
-      { label: t('commercial.plus.catalog.bestFor'), value: t('commercial.plus.catalog.home.bestFor') },
-      { label: t('commercial.plus.catalog.connection'), value: t('commercial.plus.catalog.home.connection') },
-    ],
-  },
-  {
-    id: 'camp',
-    name: 'Camp',
-    location: t('commercial.plus.catalog.hosted'),
-    description: t('commercial.plus.catalog.camp.description'),
-    price: serverPrice('shared-small', 'monthly', '$4'),
-    runtime: t('commercial.plus.catalog.runtime', { price: serverPrice('shared-small', 'hourly', '$0.06') }),
-    recommended: false,
-    selected: activeSubscriptionsFor('shared-small').length > 0,
-    planId: 'shared-small' as const,
-    subscriptions: activeSubscriptionsFor('shared-small'),
-    specs: [
-      { label: t('commercial.plus.catalog.memory'), value: '4 GiB' },
-      { label: t('commercial.plus.catalog.cpu'), value: '2 / 4 vCPU' },
-      { label: t('commercial.plus.catalog.storage'), value: '32 GiB' },
-    ],
-  },
-  {
-    id: 'lodge',
-    name: 'Lodge',
-    location: t('commercial.plus.catalog.hosted'),
-    description: t('commercial.plus.catalog.lodge.description'),
-    price: serverPrice('shared-medium', 'monthly', '$6'),
-    runtime: t('commercial.plus.catalog.runtime', { price: serverPrice('shared-medium', 'hourly', '$0.09') }),
-    recommended: true,
-    selected: activeSubscriptionsFor('shared-medium').length > 0,
-    planId: 'shared-medium' as const,
-    subscriptions: activeSubscriptionsFor('shared-medium'),
-    specs: [
-      { label: t('commercial.plus.catalog.memory'), value: '6 GiB' },
-      { label: t('commercial.plus.catalog.cpu'), value: '3 / 6 vCPU' },
-      { label: t('commercial.plus.catalog.storage'), value: '48 GiB' },
-    ],
-  },
-  {
-    id: 'village',
-    name: 'Village',
-    location: t('commercial.plus.catalog.hosted'),
-    description: t('commercial.plus.catalog.village.description'),
-    price: serverPrice('shared-large', 'monthly', '$8'),
-    runtime: t('commercial.plus.catalog.runtime', { price: serverPrice('shared-large', 'hourly', '$0.12') }),
-    recommended: false,
-    selected: activeSubscriptionsFor('shared-large').length > 0,
-    planId: 'shared-large' as const,
-    subscriptions: activeSubscriptionsFor('shared-large'),
-    specs: [
-      { label: t('commercial.plus.catalog.memory'), value: '8 GiB' },
-      { label: t('commercial.plus.catalog.cpu'), value: '4 / 8 vCPU' },
-      { label: t('commercial.plus.catalog.storage'), value: '64 GiB' },
-    ],
-  },
-])
+
+function onSelectDedicatedRegion(regionCode: string) {
+  dedicatedSelectedRegion.value = regionCode
+  dedicatedUserPickedRegion.value = true
+  const options = getDedicatedPlayerTierOptionsForRegion(effectiveDedicatedOffers.value, regionCode)
+  if (options.length && !options.some((opt) => opt.tier === selectedDedicatedTier.value)) {
+    const preferred = options.find((opt) => opt.tier === DEFAULT_DEDICATED_PLAYER_TIER) ?? options[0]
+    selectedDedicatedTier.value = preferred.tier
+  }
+}
+
+function onDedicatedCatalogLoaded(payload: {
+  offers: DedicatedRentalOffer[]
+  recommendedRegionCode?: string
+  dnsBaseDomain?: string
+}) {
+  dedicatedLiveOffers.value = payload.offers
+  dedicatedRecommendedRegion.value = payload.recommendedRegionCode
+  if (!dedicatedUserPickedRegion.value) {
+    dedicatedSelectedRegion.value = dedicatedNearestRegion.value
+  }
+  const options = getDedicatedPlayerTierOptionsForRegion(payload.offers, dedicatedSelectedRegion.value)
+  if (options.length && !options.some((opt) => opt.tier === selectedDedicatedTier.value)) {
+    const preferred = options.find((opt) => opt.tier === DEFAULT_DEDICATED_PLAYER_TIER) ?? options[0]
+    selectedDedicatedTier.value = preferred.tier
+  }
+}
+
+function openSelectedLodgeCreateDialog() {
+  const target = selectedLodgeOffer.value
+  if (target) {
+    dedicatedPanelRef.value?.openCreateDialog(target)
+  }
+}
+
+function onDedicatedServiceCreated() {
+  window.location.assign(dashboardUrl.value)
+}
 
 onMounted(() => {
+  dedicatedSelectedRegion.value = dedicatedNearestRegion.value
+  window.addEventListener('visibilitychange', onHomeCheckoutReturn)
+  window.addEventListener('focus', onHomeCheckoutReturn)
   window.setTimeout(() => void initializePortal(), 0)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('visibilitychange', onHomeCheckoutReturn)
+  window.removeEventListener('focus', onHomeCheckoutReturn)
+  stopHomeOrderPolling()
 })
 
 async function initializePortal() {
@@ -465,10 +679,6 @@ async function refresh() {
     subscription.value = nextSubscription
     allowances.value = nextAllowances
     balance.value = nextBalance
-    hostingPlans.value = []
-    serverSubscriptions.value = []
-    serverServices.value = []
-    purchaseRegions.value = []
     message.value = ''
   } catch (cause) {
     error.value = true
@@ -478,47 +688,137 @@ async function refresh() {
   }
 }
 
-async function subscribe() {
+async function openHomeCheckout() {
   if (!api) return
   await initializeAccountSession()
   if (!accountSession.session) {
-    window.location.assign(accountUrl)
+    window.location.assign(accountUrl.value)
     return
   }
-  const requiredMinor = offer.value?.monthlyPrice.amountMinor ?? 299
-  const availableMinor = balance.value?.available.amountMinor
-  if (availableMinor !== undefined && availableMinor < requiredMinor) {
-    redirectToBilling(requiredMinor - availableMinor, offer.value?.monthlyPrice.currency ?? 'USD')
-    return
+  homeCheckoutMode.value = subscriptionTrackEnabled.value ? 'subscription' : 'pass'
+  homeCheckoutError.value = false
+  homeCheckoutMessage.value = ''
+  homeActiveOrder.value = undefined
+  stopHomeOrderPolling()
+  homeDialogRef.value?.showModal()
+}
+
+function closeHomeCheckout() {
+  stopHomeOrderPolling()
+  homeDialogRef.value?.close()
+}
+
+function onHomeDialogClose() {
+  stopHomeOrderPolling()
+}
+
+async function startHomeWaffoCheckout() {
+  if (!api || !homeAcceptedLegal.value) return
+  homeCheckoutBusy.value = true
+  homeCheckoutError.value = false
+  homeCheckoutMessage.value = ''
+  try {
+    const order = await api.createTogetherHomeCheckout({
+      mode: homeCheckoutMode.value,
+      ...(homeCheckoutMode.value === 'pass' ? { months: homePassMonths.value } : {}),
+      language: mapLocaleToWaffoLanguage(locale.value),
+      successUrl: getCurrentCheckoutSuccessUrl(),
+      idempotencyKey: createCheckoutIntentKey('home-checkout'),
+    })
+    homeActiveOrder.value = order
+    if (!order.approvalUrl || !isWaffoCheckoutUrl(order.approvalUrl)) {
+      throw new Error(t('commercial.checkout.unsafeUrl'))
+    }
+    const opened = window.open(order.approvalUrl, '_blank', 'noopener,noreferrer')
+    homeCheckoutMessage.value = opened
+      ? t('commercial.checkout.opened')
+      : t('commercial.checkout.blocked')
+    startHomeOrderPolling()
+  } catch (cause) {
+    homeCheckoutError.value = true
+    homeCheckoutMessage.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
+  } finally {
+    homeCheckoutBusy.value = false
   }
+}
+
+async function subscribeFromWallet() {
+  if (!api) return
   mutating.value = true
-  error.value = false
+  homeCheckoutError.value = false
   try {
     await api.subscribeXmclPlus()
+    closeHomeCheckout()
     await refresh()
+    message.value = t('commercial.plus.checkout.activated')
+    showHomeActivatedLink.value = true
+    error.value = false
   } catch (cause) {
-    if (cause instanceof BillingApiError && cause.code === 'insufficient_balance') {
-      redirectToBilling(
-        Math.max(1, requiredMinor - (balance.value?.available.amountMinor ?? 0)),
-        offer.value?.monthlyPrice.currency ?? 'USD',
-      )
-      return
-    }
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
+    homeCheckoutError.value = true
+    homeCheckoutMessage.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
   } finally {
     mutating.value = false
   }
 }
 
-function redirectToBilling(amountMinor: number, currency: string) {
-  const target = new URL(billingUrl, window.location.href)
-  target.search = new URLSearchParams({
-    reason: 'home-insufficient-balance',
-    amountMinor: String(amountMinor),
-    currency,
-  }).toString()
-  window.location.assign(target)
+function startHomeOrderPolling() {
+  stopHomeOrderPolling()
+  homePollTimer = setInterval(() => {
+    void pollHomeOrder()
+  }, 2500)
+}
+
+function stopHomeOrderPolling() {
+  if (homePollTimer) clearInterval(homePollTimer)
+  homePollTimer = undefined
+}
+
+function onHomeCheckoutReturn() {
+  if (document.visibilityState === 'visible' && homeActiveOrder.value && !isOrderSettled(homeActiveOrder.value)) {
+    void pollHomeOrder()
+  }
+}
+
+async function pollHomeOrder() {
+  if (!api || !homeActiveOrder.value) return
+  try {
+    const updated = await api.getOrder(homeActiveOrder.value.orderId)
+    homeActiveOrder.value = updated
+    if (updated.fulfillment?.status === 'fulfilled' || (updated.status === 'completed' && !updated.intent)) {
+      stopHomeOrderPolling()
+      await refresh()
+      closeHomeCheckout()
+      message.value = t('commercial.plus.checkout.activated')
+      showHomeActivatedLink.value = true
+      error.value = false
+    } else if (updated.fulfillment?.status === 'failed') {
+      stopHomeOrderPolling()
+      homeCheckoutError.value = true
+      homeCheckoutMessage.value = t('commercial.plus.checkout.fulfillmentFailed')
+      await refresh()
+    } else if (updated.status === 'cancelled' || updated.status === 'failed') {
+      stopHomeOrderPolling()
+      homeCheckoutError.value = true
+      homeCheckoutMessage.value = t('commercial.plus.checkout.paymentNotCompleted')
+    }
+  } catch {
+    // Keep polling on transient network error
+  }
+}
+
+async function reactivate() {
+  if (!api) return
+  mutating.value = true
+  error.value = false
+  try {
+    await api.reactivateXmclPlus()
+    await refresh()
+  } catch (cause) {
+    error.value = true
+    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
+  } finally {
+    mutating.value = false
+  }
 }
 
 async function cancel() {
@@ -536,206 +836,11 @@ async function cancel() {
   }
 }
 
-async function subscribeServer(planId: SharedHostingPlan['planId'], regionId: string) {
-  if (!api) return
-  mutating.value = true
-  error.value = false
-  try {
-    await api.createSharedHostingSubscription(planId, regionId)
-    await refresh()
-  } catch (cause) {
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.server.subscribeError')
-  } finally {
-    mutating.value = false
-  }
-}
-
-async function cancelServer(subscriptionId: string) {
-  if (!api) return
-  mutating.value = true
-  error.value = false
-  try {
-    await api.cancelSharedHostingSubscription(subscriptionId)
-    await refresh()
-  } catch (cause) {
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.server.cancelError')
-  } finally {
-    mutating.value = false
-  }
-}
-
-async function operateServer(service: SharedHostingService, operation: 'start' | 'stop') {
-  if (!api) return
-  mutating.value = true
-  error.value = false
-  try {
-    await (operation === 'start'
-      ? api.startSharedHostingService(service.serviceId)
-      : api.stopSharedHostingService(service.serviceId))
-    await refresh()
-  } catch (cause) {
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.server.operationError')
-  } finally {
-    mutating.value = false
-  }
-}
-
-function canStart(service: SharedHostingService) {
-  return ['ready', 'failed'].includes(service.status)
-}
-
-function canStop(service: SharedHostingService) {
-  return ['starting', 'running'].includes(service.status)
-}
-
-function serviceStatus(service: SharedHostingService) {
-  return t(`commercial.server.status.${service.status}`)
-}
-
-function serverName(service: SharedHostingService, index: number) {
-  const names: Record<SharedHostingPlan['planId'], string> = {
-    'shared-small': 'Camp',
-    'shared-medium': 'Lodge',
-    'shared-large': 'Village',
-  }
-  return t('commercial.server.serverNumber', { plan: names[service.planId], number: index + 1 })
-}
-
-function regionName(regionId?: string) {
-  const region = purchaseRegions.value.find(value => value.regionId === regionId)
-  return region ? regionLabel(region) : (regionId ?? '—')
-}
-
-function memoryUsage(service: SharedHostingService) {
-  if (!service.metrics) return '—'
-  return `${number(service.metrics.memoryUsageMiB)} / ${number(service.metrics.memoryLimitMiB)} MiB`
-}
-
-function serverPrice(planId: SharedHostingPlan['planId'], kind: 'monthly' | 'hourly', fallback: string) {
-  const plan = hostingPlans.value.find(item => item.planId === planId)
-  if (!plan) return fallback
-  return money({ currency: plan.currency, amountMinor: kind === 'monthly' ? plan.monthlyBaseMinor : plan.hourlyAmountMinor })
-}
-
-function activeSubscriptionsFor(planId: SharedHostingPlan['planId']) {
-  return serverSubscriptions.value.filter(item => item.planId === planId && item.status !== 'cancelled')
-}
-
-function subscriptionStatus(item: SharedHostingSubscription) {
-  if (item.status === 'payment_due') return t('commercial.server.paymentDue')
-  if (item.cancelAtPeriodEnd) return t('commercial.server.cancelsOn', { date: date(item.currentPeriodEndsAt) })
-  return t('commercial.server.renewsOn', { date: date(item.currentPeriodEndsAt) })
-}
-
-function openPurchaseDialog(planId: SharedHostingPlan['planId']) {
-  purchaseRegionId.value = 'sgp'
-  regionLatencies.value = {}
-  regionTestMessage.value = ''
-  confirmation.value = { kind: 'purchase', planId }
-  confirmDialog.value?.showModal()
-}
-
-function openCancelDialog(subscription: SharedHostingSubscription) {
-  confirmation.value = { kind: 'cancel', subscription }
-  confirmDialog.value?.showModal()
-}
-
-function clearConfirmation() {
-  regionTestController.value?.abort()
-  confirmation.value = undefined
-}
-
-async function confirmAction() {
-  const action = confirmation.value
-  if (!action) return
-  if (action.kind === 'purchase') await subscribeServer(action.planId, purchaseRegionId.value)
-  else await cancelServer(action.subscription.subscriptionId)
-  confirmDialog.value?.close()
-}
-
-
 function money(value: { currency: string; amountMinor: number }) {
   return formatIsoMoney(value, locale.value)
 }
 function date(value: string) {
   return new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(value))
-}
-function number(value: number) {
-  return new Intl.NumberFormat(locale.value).format(value)
-}
-function bytes(value: number) {
-  if (value === 0) return '0 GB'
-  return `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(value / 1_000_000_000)} GB`
-}
-function regionLabel(region: SharedHostingRegion) {
-  const country = new Intl.DisplayNames([locale.value], { type: 'region' }).of(region.country)
-  const latency = regionLatencies.value[region.regionId]
-  return `${region.city} · ${country ?? region.country}${latency === undefined ? '' : ` · ${latency} ms`}`
-}
-async function testRegions() {
-  regionTestController.value?.abort()
-  const controller = new AbortController()
-  regionTestController.value = controller
-  testingRegions.value = true
-  regionLatencies.value = {}
-  regionTestMessage.value = ''
-  try {
-    await Promise.all(purchaseRegions.value.map(region => measureRegion(region, controller.signal)))
-    const samples = new Map<string, number[]>()
-    for (let round = 0; round < 3; round += 1) {
-      const results = await Promise.all(purchaseRegions.value.map(async (region) => ({
-        id: region.regionId,
-        latency: await measureRegion(region, controller.signal),
-      })))
-      for (const result of results) {
-        if (result.latency === undefined) continue
-        samples.set(result.id, [...(samples.get(result.id) ?? []), result.latency])
-      }
-    }
-    if (controller.signal.aborted) return
-    const latencies = Object.fromEntries([...samples].map(([id, values]) => {
-      const sorted = [...values].sort((left, right) => left - right)
-      return [id, Math.round(sorted[Math.floor(sorted.length / 2)])]
-    }))
-    regionLatencies.value = latencies
-    const fastest = purchaseRegions.value
-      .filter(region => latencies[region.regionId] !== undefined)
-      .sort((left, right) => latencies[left.regionId] - latencies[right.regionId])[0]
-    if (!fastest) {
-      regionTestMessage.value = t('commercial.plus.confirm.testUnavailable')
-      return
-    }
-    purchaseRegionId.value = fastest.regionId
-    regionTestMessage.value = t('commercial.plus.confirm.testComplete', {
-      location: regionLabel(fastest).replace(` · ${latencies[fastest.regionId]} ms`, ''),
-      latency: latencies[fastest.regionId],
-    })
-  } finally {
-    if (regionTestController.value === controller) {
-      testingRegions.value = false
-      regionTestController.value = undefined
-    }
-  }
-}
-async function measureRegion(region: SharedHostingRegion, signal: AbortSignal) {
-  const startedAt = performance.now()
-  try {
-    await Promise.race([
-      fetch(`${region.latencyTestUrl}?xmcl-latency=${Date.now()}-${Math.random()}`, {
-        method: 'HEAD',
-        mode: 'no-cors',
-        cache: 'no-store',
-        signal,
-      }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4_000)),
-    ])
-    return performance.now() - startedAt
-  } catch {
-    return undefined
-  }
 }
 </script>
 
@@ -753,44 +858,65 @@ h1, h2, h3, p { margin: 0; }
 .hero-note { border-left: 2px solid var(--xmcl-lime); display: grid; gap: 9px; padding: 8px 0 8px 18px; }
 .hero-note span { color: var(--xmcl-orange); font-size: 9px; font-weight: 850; letter-spacing: .11em; }
 .hero-note strong { font-size: 18px; line-height: 1.3; }
-.catalog { display: grid; gap: 30px; }
+.portal-feedback { margin-bottom: 20px; }
+.portal-feedback .notice { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.inline-dashboard-link { color: var(--xmcl-orange); font-weight: 850; text-decoration: none; white-space: nowrap; }
+.inline-dashboard-link:hover { text-decoration: underline; }
+.quick-access-bar {
+  align-items: center;
+  background: var(--xmcl-ink);
+  border-radius: 14px;
+  color: var(--xmcl-panel);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: clamp(28px, 4vw, 40px);
+  padding: 14px 20px;
+}
+.quick-access-bar.compact {
+  background: var(--xmcl-panel);
+  border: 1px solid var(--xmcl-line);
+  color: var(--xmcl-ink);
+  padding: 10px 16px;
+}
+.quick-access-chips {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.status-chip {
+  background: color-mix(in srgb, var(--xmcl-panel) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--xmcl-panel) 18%, transparent);
+  border-radius: 999px;
+  color: color-mix(in srgb, var(--xmcl-panel) 88%, transparent);
+  font-size: 12px;
+  padding: 5px 12px;
+}
+.status-chip strong { color: var(--xmcl-lime); font-weight: 850; }
+.status-chip.warn strong { color: var(--xmcl-orange); }
+.quick-access-cta {
+  background: var(--xmcl-lime);
+  border: 1px solid var(--xmcl-lime);
+  border-radius: 8px;
+  color: #17211f;
+  font-size: 12px;
+  font-weight: 850;
+  padding: 8px 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.quick-access-note { color: var(--xmcl-muted); font-size: 12px; font-weight: 600; }
+.quick-access-links { align-items: center; display: flex; flex-wrap: wrap; gap: 14px; }
+.quick-access-links a { color: var(--xmcl-ink); font-size: 12px; font-weight: 800; text-decoration: none; }
+.quick-access-links a:hover { color: var(--xmcl-orange); }
+.catalog { display: grid; gap: 30px; margin-top: clamp(44px, 6vw, 72px); }
 .section-intro { display: grid; gap: 9px; max-width: 720px; }
 .section-intro h2, .shared-heading h2, .runtime-copy h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: -.045em; line-height: 1; }
 .section-intro > p:last-child, .shared-heading > p:last-child, .runtime-copy > p:last-child { color: var(--xmcl-muted); line-height: 1.55; }
-.account-overview { background: var(--xmcl-ink); border-radius: 14px; color: var(--xmcl-panel); display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; }
-.account-overview article { display: grid; gap: 3px; padding: 18px 22px; }
-.account-overview article + article { border-left: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); }
-.account-overview small, .account-overview span, .account-overview > p { color: color-mix(in srgb, var(--xmcl-panel) 68%, transparent); font-size: 11px; }
-.account-overview strong { font-size: 23px; letter-spacing: -.025em; }
-.account-overview a { color: var(--xmcl-lime); font-size: 11px; font-weight: 800; margin-top: 3px; width: fit-content; }
-.account-overview > p { border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); grid-column: 1 / -1; padding: 10px 22px; }
-.server-manager { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: grid; gap: 18px; padding: 24px; }
-.server-manager > header { align-items: end; display: flex; gap: 32px; justify-content: space-between; }
-.server-manager > header h2 { font-size: 26px; letter-spacing: -.035em; margin-top: 5px; }
-.server-manager > header > p { color: var(--xmcl-muted); font-size: 12px; line-height: 1.5; max-width: 520px; }
-.server-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-.server-tabs button { background: transparent; border-color: var(--xmcl-line); color: var(--xmcl-ink); display: grid; flex: 0 0 auto; gap: 2px; min-width: 140px; text-align: left; }
-.server-tabs button.active { background: var(--xmcl-ink); color: var(--xmcl-panel); }
-.server-tabs small { color: var(--xmcl-muted); font-size: 9px; font-weight: 600; }
-.server-tabs button.active small { color: color-mix(in srgb, var(--xmcl-panel) 70%, transparent); }
-.server-panel { background: color-mix(in srgb, var(--xmcl-ink) 3%, transparent); border-radius: 12px; display: grid; gap: 18px; padding: 20px; }
-.server-panel-heading, .server-panel-heading > div { align-items: center; display: flex; gap: 10px; }
-.server-panel-heading { justify-content: space-between; }
-.server-panel-heading > div > div { display: grid; gap: 2px; }
-.server-panel-heading small { color: var(--xmcl-muted); font-size: 10px; }
-.server-panel-heading button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
-.status-dot { background: #9ba3a0; border-radius: 50%; display: block; height: 10px; width: 10px; }
-.status-dot.running, .status-dot.ready { background: #2e9b57; }
-.status-dot.starting, .status-dot.stopping, .status-dot.pending { background: var(--xmcl-orange); }
-.status-dot.failed, .status-dot.payment_due { background: #bd3f2b; }
-.server-metrics { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
-.server-metrics > div { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 10px; display: grid; gap: 7px; padding: 14px; }
-.server-metrics span { color: var(--xmcl-muted); font-size: 10px; }
-.server-metrics strong { font-size: 20px; }
-.server-metrics progress { accent-color: var(--xmcl-orange); height: 6px; width: 100%; }
-.launcher-guide { border-left: 3px solid var(--xmcl-lime); color: var(--xmcl-muted); font-size: 11px; line-height: 1.55; padding-left: 12px; }
-.plan-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.plan-card { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px; position: relative; }
+.plan-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.plan-card { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 28px; position: relative; }
 .plan-card.recommended { border-color: var(--xmcl-ink); box-shadow: inset 0 4px 0 var(--xmcl-lime); }
 .plan-card.selected { border-color: var(--xmcl-ink); box-shadow: inset 0 4px 0 var(--xmcl-orange); }
 .plan-topline { align-items: center; display: flex; justify-content: space-between; min-height: 20px; }
@@ -798,31 +924,53 @@ h1, h2, h3, p { margin: 0; }
 .plan-topline small { background: var(--xmcl-lime); border-radius: 999px; color: #17211f; font-size: 9px; font-weight: 850; padding: 4px 7px; }
 .plan-topline .selected-badge { background: var(--xmcl-orange); color: white; }
 .plan-topline .ending-badge { background: color-mix(in srgb, var(--xmcl-orange) 16%, var(--xmcl-panel)); color: var(--xmcl-orange); }
-.plan-card h3 { font-size: 25px; letter-spacing: -.035em; }
-.plan-description { color: var(--xmcl-muted); font-size: 13px; line-height: 1.5; margin-top: 8px; min-height: 58px; }
+.plan-heading { display: grid; gap: 8px; }
+.plan-card h3 { font-size: 26px; letter-spacing: -.035em; }
+.audience-pill { background: color-mix(in srgb, var(--xmcl-ink) 7%, transparent); border: 1px solid color-mix(in srgb, var(--xmcl-ink) 12%, transparent); border-radius: 999px; color: var(--xmcl-ink); font-size: 11px; font-weight: 800; padding: 3px 10px; width: fit-content; }
+.plan-description { color: var(--xmcl-muted); font-size: 13px; line-height: 1.5; min-height: 40px; }
+.player-tier-selector { display: grid; gap: 8px; }
+.player-tier-label { color: var(--xmcl-muted); font-size: 10px; font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.player-tier-pills { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.player-tier-pill {
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  color: var(--xmcl-ink);
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  padding: 10px 8px;
+  text-align: center;
+  transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.player-tier-pill:hover { border-color: color-mix(in srgb, var(--xmcl-ink) 45%, transparent); }
+.player-tier-pill.selected {
+  background: color-mix(in srgb, var(--xmcl-lime) 28%, var(--xmcl-paper));
+  border-color: var(--xmcl-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--xmcl-lime) 45%, transparent);
+}
+.player-tier-pill strong { color: var(--xmcl-ink); font-size: 12px; font-weight: 850; line-height: 1.25; }
+.player-tier-pill small { color: var(--xmcl-muted); font-size: 10px; font-weight: 600; line-height: 1.3; }
+.value-callout { background: color-mix(in srgb, var(--xmcl-lime) 24%, transparent); border: 1px solid color-mix(in srgb, var(--xmcl-ink) 14%, transparent); border-radius: 12px; display: grid; gap: 4px; padding: 12px 14px; }
+.value-primary { color: var(--xmcl-ink); font-size: 14px; font-weight: 850; letter-spacing: -.015em; line-height: 1.35; }
+.value-savings { color: #247845; font-size: 11px; font-weight: 800; line-height: 1.35; }
+.value-experience { color: var(--xmcl-muted); font-size: 11px; font-weight: 700; line-height: 1.35; }
+.price-breakdown { display: grid; gap: 4px; }
 .plan-price { align-items: baseline; display: flex; gap: 6px; }
-.plan-price strong { font-size: 38px; letter-spacing: -.05em; }
+.plan-price strong { font-size: 30px; letter-spacing: -.045em; }
 .plan-price span { color: var(--xmcl-muted); font-size: 12px; }
-.billing-model { background: color-mix(in srgb, var(--xmcl-lime) 18%, transparent); border-radius: 8px; font-size: 12px; font-weight: 750; padding: 10px 12px; }
-.billing-model.metered { background: color-mix(in srgb, var(--xmcl-orange) 10%, transparent); color: var(--xmcl-orange); }
-.plan-card dl { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 10px; margin: 0; padding: 14px 0; }
-.plan-spec { display: grid; grid-template-columns: 1fr auto; }
-.plan-card dt { color: var(--xmcl-muted); font-size: 11px; }
-.plan-card dd { font-size: 11px; font-weight: 750; margin: 0; text-align: right; }
+.billing-caption { color: var(--xmcl-muted); font-size: 11px; font-weight: 650; line-height: 1.45; }
+.billing-caption.metered { color: var(--xmcl-orange); }
 .ai-included { align-items: start; display: flex; gap: 10px; margin-top: auto; }
-.ai-included > span { align-items: center; background: color-mix(in srgb, var(--xmcl-orange) 12%, transparent); border-radius: 8px; color: var(--xmcl-orange); display: flex; flex: 0 0 32px; height: 32px; justify-content: center; }
+.ai-included > span { align-items: center; background: color-mix(in srgb, var(--xmcl-orange) 12%, transparent); border-radius: 8px; color: var(--xmcl-orange); display: flex; flex: 0 0 30px; height: 30px; justify-content: center; }
 .ai-included p { color: var(--xmcl-muted); font-size: 11px; line-height: 1.45; }
 .ai-included strong { color: var(--xmcl-ink); display: block; font-size: 12px; }
-.plan-action { border-top: 1px solid var(--xmcl-line); display: grid; padding-top: 16px; }
+.tech-summary { border-top: 1px solid var(--xmcl-line); color: var(--xmcl-muted); font-size: 11px; line-height: 1.4; padding-top: 12px; }
+.plan-action { display: grid; }
 .plan-action button, .plan-action a { text-align: center; width: 100%; }
 .plan-action button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 .plan-state { color: var(--xmcl-muted); font-size: 11px; line-height: 1.45; }
-.server-subscriptions { display: grid; gap: 8px; margin-bottom: 12px; }
-.server-subscriptions > div { align-items: center; background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border-radius: 8px; display: flex; gap: 8px; justify-content: space-between; padding: 9px 10px; }
-.server-subscriptions span { color: var(--xmcl-muted); display: grid; font-size: 9px; gap: 2px; line-height: 1.3; }
-.server-subscriptions span strong { color: var(--xmcl-ink); font-size: 11px; }
-.server-subscriptions .text-button, .server-subscriptions a { background: transparent; border: 0; color: var(--xmcl-orange); font-size: 10px; padding: 3px; text-align: right; width: auto; }
-.shared-experience { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 64px; grid-template-columns: .8fr 1.2fr; margin: clamp(72px, 9vw, 120px) 0; padding: clamp(52px, 7vw, 84px) 0; }
+.shared-experience { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 64px; grid-template-columns: .8fr 1.2fr; margin-top: clamp(72px, 9vw, 120px); padding: clamp(52px, 7vw, 84px) 0; }
 .shared-heading { display: grid; gap: 10px; }
 .shared-features { display: grid; grid-template-columns: 1fr 1fr; }
 .shared-features article { display: flex; gap: 18px; padding: 8px 28px; }
@@ -846,26 +994,99 @@ h1, h2, h3, p { margin: 0; }
 .error { border-color: #bd3f2b; color: #bd3f2b; }
 button.secondary { background: transparent; border-color: color-mix(in srgb, var(--xmcl-panel) 35%, transparent); color: var(--xmcl-panel); }
 button:disabled { cursor: not-allowed; opacity: .55; }
-.confirm-dialog { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 18px; color: var(--xmcl-ink); max-width: 520px; padding: 0; width: calc(100% - 32px); }
-.confirm-dialog::backdrop { background: color-mix(in srgb, var(--xmcl-ink) 68%, transparent); backdrop-filter: blur(3px); }
-.confirm-dialog form { display: grid; gap: 16px; padding: 30px; position: relative; }
-.confirm-dialog h2 { font-size: 28px; letter-spacing: -.035em; line-height: 1.1; }
-.confirm-dialog form > p:not(.eyebrow), .retention-note p { color: var(--xmcl-muted); font-size: 13px; line-height: 1.6; }
-.dialog-close { background: transparent; border: 0; color: var(--xmcl-muted); font-size: 24px; padding: 4px; position: absolute; right: 14px; top: 10px; }
-.region-picker { background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border: 1px solid var(--xmcl-line); border-radius: 10px; display: grid; gap: 8px; padding: 14px; }
-.region-picker-heading { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
-.region-picker label { font-size: 13px; font-weight: 800; }
-.region-picker .text-button { background: transparent; border: 0; color: var(--xmcl-orange); font-size: 11px; padding: 2px; }
-.region-picker select { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 8px; color: var(--xmcl-ink); font: inherit; font-size: 13px; padding: 10px 12px; width: 100%; }
-.region-picker p { color: var(--xmcl-muted); font-size: 11px; line-height: 1.5; }
-.region-picker .region-test-result { color: var(--xmcl-ink); font-weight: 750; }
-.retention-note { background: color-mix(in srgb, var(--xmcl-orange) 9%, transparent); border-left: 3px solid var(--xmcl-orange); display: grid; gap: 5px; padding: 14px 16px; }
-.retention-note strong { font-size: 13px; }
-.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
-.dialog-actions button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 .service-legal { border-top: 1px solid var(--xmcl-line); color: var(--xmcl-muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 14px; margin-top: 64px; padding-top: 18px; }
 .service-legal a { color: var(--xmcl-ink); font-weight: 750; }
-@media (max-width: 1100px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan-description { min-height: 0; } }
-@media (max-width: 860px) { .plus-hero, .shared-experience, .runtime-story { grid-template-columns: 1fr; } .plus-hero { align-items: start; gap: 28px; } .hero-note { max-width: 420px; } .shared-experience, .runtime-story { gap: 36px; } }
-@media (max-width: 600px) { .plus-portal { padding-inline: 16px; } .sign-in, .server-manager > header { align-items: stretch; flex-direction: column; } .account-overview, .plan-grid, .shared-features, .server-metrics { grid-template-columns: 1fr; } .account-overview article + article { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); } .shared-features article { padding: 18px 0; } .shared-features article + article { border-left: 0; border-top: 1px solid var(--xmcl-line); } .plan-card { padding: 22px; } .server-manager { padding: 18px; } }
+.billing-source-tag { color: var(--xmcl-muted); font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+.reactivate-row { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; width: 100%; }
+.home-checkout-dialog {
+  background: var(--xmcl-panel);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 18px;
+  color: var(--xmcl-ink);
+  max-width: 520px;
+  padding: 0;
+  width: calc(100% - 32px);
+}
+.home-checkout-dialog::backdrop { background: color-mix(in srgb, var(--xmcl-ink) 64%, transparent); backdrop-filter: blur(3px); }
+.home-checkout-dialog form { display: grid; gap: 16px; padding: 28px; position: relative; }
+.home-checkout-dialog h2 { font-size: 22px; letter-spacing: -.03em; line-height: 1.25; margin: 0; padding-right: 36px; }
+.home-checkout-dialog .dialog-close {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--xmcl-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 22px;
+  height: 32px;
+  justify-content: center;
+  line-height: 1;
+  padding: 0;
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  width: 32px;
+}
+.home-checkout-dialog .dialog-close:hover { background: color-mix(in srgb, var(--xmcl-ink) 8%, transparent); color: var(--xmcl-ink); }
+.track-switcher { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.track-option {
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 12px;
+  color: var(--xmcl-ink);
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  text-align: left;
+}
+.track-option.selected {
+  background: color-mix(in srgb, var(--xmcl-lime) 20%, var(--xmcl-paper));
+  border-color: var(--xmcl-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--xmcl-lime) 45%, transparent);
+}
+.track-option .track-price { font-size: 16px; font-weight: 850; }
+.track-option small { color: var(--xmcl-muted); font-size: 11px; font-weight: 500; line-height: 1.4; }
+.pass-options { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pass-chip {
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  color: var(--xmcl-ink);
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  text-align: center;
+}
+.pass-chip.selected {
+  background: color-mix(in srgb, var(--xmcl-lime) 25%, var(--xmcl-paper));
+  border-color: var(--xmcl-ink);
+}
+.order-link-box {
+  align-items: center;
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  display: flex;
+  font-size: 12px;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.order-link-box a { color: var(--xmcl-orange); font-weight: 800; text-decoration: none; }
+.consent-checkbox {
+  align-items: flex-start;
+  color: var(--xmcl-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: 11px;
+  gap: 8px;
+  line-height: 1.45;
+}
+.consent-checkbox input { flex: 0 0 auto; margin-top: 2px; }
+.consent-checkbox a { color: var(--xmcl-ink); font-weight: 700; }
+.dialog-actions { display: grid; gap: 8px; }
+.dialog-actions .wallet-btn { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
+@media (max-width: 860px) { .plus-hero, .shared-experience, .runtime-story, .plan-grid { grid-template-columns: 1fr; } .plus-hero { align-items: start; gap: 28px; } .hero-note { max-width: 420px; } .shared-experience, .runtime-story { gap: 36px; } .plan-description { min-height: 0; } }
+@media (max-width: 600px) { .plus-portal { padding-inline: 16px; } .sign-in { align-items: stretch; flex-direction: column; } .plan-grid, .shared-features, .player-tier-pills { grid-template-columns: 1fr; } .shared-features article { padding: 18px 0; } .shared-features article + article { border-left: 0; border-top: 1px solid var(--xmcl-line); } .plan-card { padding: 22px; } }
 </style>

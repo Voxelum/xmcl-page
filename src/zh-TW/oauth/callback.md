@@ -1,5 +1,6 @@
 ---
 title: XMCL 登入
+description: 完成 XMCL 帳號登入。
 layout: page
 aside: false
 editLink: false
@@ -10,7 +11,7 @@ head:
 ---
 
 <script setup>
-import OAuthCallback from '../../../.vitepress/theme/components/commercialization/OAuthCallback.vue'
+import AccountOAuth from '../../../.vitepress/theme/components/commercialization/AccountOAuth.vue'
 </script>
 
-<OAuthCallback />
+<AccountOAuth callback-only />
