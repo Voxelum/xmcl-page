@@ -75,6 +75,12 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BillingApiError, formatIsoMoney, type BillingApi, type WaffoOrder } from '../../lib/commercialization/billing'
+import {
+  createCheckoutIntentKey,
+  getLegalUrls,
+  getWithdrawalConsentNote,
+  isWaffoCheckoutUrl,
+} from '../../lib/commercialization/waffo'
 
 const props = withDefaults(defineProps<{
   api?: BillingApi
@@ -336,18 +342,6 @@ function stopPolling() {
   pollTimer = undefined
 }
 
-function isWaffoCheckoutUrl(value: string) {
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' && (
-      url.hostname === 'checkout.waffo.ai' ||
-      url.hostname === 'pancake.waffo.ai'
-    )
-  } catch {
-    return false
-  }
-}
-
 function describeError(cause: unknown) {
   if (cause instanceof BillingApiError) {
     if (cause.code === 'top_up_below_minimum') {
@@ -359,7 +353,7 @@ function describeError(cause: unknown) {
 }
 
 function createIntentKey() {
-  return globalThis.crypto?.randomUUID?.() ?? `billing-checkout-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  return createCheckoutIntentKey('billing-checkout')
 }
 
 function compactId(value: string) {

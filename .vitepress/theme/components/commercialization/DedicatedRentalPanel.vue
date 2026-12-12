@@ -19,14 +19,19 @@
         </div>
       </header>
 
-      <p v-if="notice" :class="['dedicated-notice', { error: noticeError }]" role="status">{{ notice }}</p>
+      <p v-if="notice" :class="['dedicated-notice', { error: noticeError }]" role="status">
+        {{ notice }}
+        <a v-if="insufficientStartTopUpUrl" :href="insufficientStartTopUpUrl" class="inline-topup-link">
+          {{ t('commercial.dedicated.topUpNow') }} →
+        </a>
+      </p>
 
       <!-- Active servers list -->
       <section v-if="services.length" class="dedicated-services">
       <article
         v-for="service in services"
         :key="service.serviceId"
-        class="dedicated-service-card"
+        :class="['dedicated-service-card', { highlighted: highlightedServiceId === service.serviceId }]"
       >
         <div class="service-header">
           <div>
@@ -100,6 +105,44 @@
         </div>
 
         <p class="stage-hint">{{ stageDescription(service) }}</p>
+
+        <!-- Grace Period Warning Banner -->
+        <div v-if="graceCountdown(service)" class="alert-banner grace-banner" role="alert">
+          <div>
+            <strong>{{ t('commercial.dedicated.graceBannerTitle', { time: graceCountdown(service) }) }}</strong>
+            <p>{{ t('commercial.dedicated.graceBannerDesc') }}</p>
+          </div>
+          <div class="alert-banner-actions">
+            <a :href="billingTopUpUrl(500)" class="banner-cta">{{ t('commercial.dedicated.addFundsNow') }}</a>
+            <button type="button" class="secondary small" @click="openShareModal(service)">
+              {{ t('commercial.dedicated.copyFriendLink') }}
+            </button>
+          </div>
+        </div>
+
+        <!-- past_due Recovery Banner -->
+        <div v-if="service.status === 'past_due'" class="alert-banner past-due-banner" role="alert">
+          <div>
+            <strong>{{ t('commercial.dedicated.pastDueTitle', { amount: money({ currency: service.offer.currency, amountMinor: service.offer.monthlyBaseMinor }) }) }}</strong>
+            <p>{{ t('commercial.dedicated.pastDueDesc') }}</p>
+          </div>
+          <div class="alert-banner-actions">
+            <a :href="billingTopUpUrl(service.offer.monthlyBaseMinor)" class="banner-cta">{{ t('commercial.dedicated.addFundsReactivate') }}</a>
+          </div>
+        </div>
+
+        <!-- Server-Exclusive Friend Pool Display -->
+        <div class="pool-row">
+          <div class="pool-info">
+            <span class="pool-label">{{ t('commercial.dedicated.poolLabel') }}</span>
+            <strong>{{ money({ currency: service.funding?.currency ?? service.offer.currency, amountMinor: service.funding?.poolAvailableMinor ?? 0 }) }}</strong>
+            <span class="pool-hours">(~{{ (service.funding?.estimatedHoursFromPool ?? 0).toFixed(1) }} {{ t('commercial.dedicated.hoursShort') }})</span>
+            <small class="pool-hint">· {{ t('commercial.dedicated.friendsCanChipIn') }}</small>
+          </div>
+          <button type="button" class="secondary small" @click="openShareModal(service)">
+            {{ t('commercial.dedicated.chipInLinkBtn') }}
+          </button>
+        </div>
 
         <!-- 4-step progress stepper during transitional phases -->
         <ol v-if="progressSteps(service).length" class="progress-stepper">
@@ -360,15 +403,132 @@
           </div>
         </label>
 
+        <!-- Balance & Payment Mode -->
+        <div class="create-balance-bar">
+          <div>
+            <small>{{ t('commercial.server.balance') }}</small>
+            <strong>{{ money({ currency: createTargetOffer.currency, amountMinor: availableBalanceMinor }) }}</strong>
+            <small class="balance-req">
+              ({{ t('commercial.dedicated.starterBaseRequired', {
+                base: money({ currency: createTargetOffer.currency, amountMinor: createTargetOffer.monthlyBaseMinor }),
+                buffer: money({ currency: createTargetOffer.currency, amountMinor: createTargetOffer.hourlyMinor * 2 }),
+              }) }})
+            </small>
+          </div>
+          <label v-if="hasEnoughForBaseFee" class="pay-waffo-toggle">
+            <input v-model="forceStarterPackWaffo" type="checkbox" :disabled="busy" />
+            <span>{{ t('commercial.dedicated.payWithWaffoToggle') }}</span>
+          </label>
+        </div>
+
+        <!-- Starter Pack One-Step Checkout Section -->
+        <div v-if="useStarterPackCheckout" class="starter-pack-box">
+          <p class="starter-pack-title">{{ t('commercial.dedicated.starterPackTitle') }}</p>
+          <p class="starter-pack-desc">{{ t('commercial.dedicated.starterPackDesc') }}</p>
+          <div class="starter-presets">
+            <button
+              v-for="preset in STARTER_TOPUP_PRESETS"
+              :key="preset"
+              type="button"
+              :class="['starter-preset', { selected: starterRuntimeTopUpMinor === preset }]"
+              :disabled="busy"
+              @click="starterRuntimeTopUpMinor = preset"
+            >
+              <strong>{{ preset === 0 ? t('commercial.dedicated.baseOnly') : `+${money({ currency: createTargetOffer.currency, amountMinor: preset })}` }}</strong>
+              <span v-if="preset > 0">≈ {{ estimateRuntimeHours(preset, createTargetOffer.hourlyMinor) }} {{ t('commercial.dedicated.hoursShort') }}</span>
+              <span v-else>{{ t('commercial.dedicated.noExtraRuntime') }}</span>
+              <small>{{ t('commercial.dedicated.starterTotal', { total: money({ currency: createTargetOffer.currency, amountMinor: createTargetOffer.monthlyBaseMinor + preset }) }) }}</small>
+            </button>
+          </div>
+
+          <div v-if="starterActiveOrder?.approvalUrl && isWaffoCheckoutUrl(starterActiveOrder.approvalUrl) && !isOrderSettled(starterActiveOrder)" class="starter-order-link">
+            <span>{{ t('commercial.plus.checkout.waitingPayment') }}</span>
+            <a :href="starterActiveOrder.approvalUrl" target="_blank" rel="noopener noreferrer">{{ t('commercial.checkout.openCheckout') }} ↗</a>
+          </div>
+
+          <label class="consent-checkbox">
+            <input v-model="starterAcceptedLegal" type="checkbox" :disabled="busy" />
+            <span>
+              {{ t('commercial.checkout.legalNote') }}
+              <a :href="legalUrls.termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
+              {{ t('commercial.checkout.and') }}
+              <a :href="legalUrls.privacyUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.privacy') }}</a>.
+              {{ starterWithdrawalConsentNote }}
+            </span>
+          </label>
+        </div>
+
         <div class="create-dialog-actions">
           <button type="button" class="secondary" :disabled="busy" @click="closeCreateDialog">
             {{ t('commercial.dedicated.subdomainCancel') }}
           </button>
-          <button type="submit" :disabled="busy || !accountSession.session">
-            {{ busy ? t('commercial.dedicated.working') : t('commercial.dedicated.subscribe') }}
+          <button
+            type="submit"
+            :disabled="busy || !accountSession.session || (useStarterPackCheckout && !starterAcceptedLegal)"
+          >
+            {{ busy
+              ? t('commercial.dedicated.working')
+              : useStarterPackCheckout
+                ? t('commercial.dedicated.payAndCreate', { amount: money({ currency: createTargetOffer.currency, amountMinor: starterTotalMinor }) })
+                : t('commercial.dedicated.subscribe')
+            }}
           </button>
         </div>
       </form>
+    </dialog>
+
+    <!-- Owner Share Link Modal -->
+    <dialog ref="shareDialogRef" class="create-dialog share-dialog" @close="shareTargetService = undefined">
+      <div v-if="shareTargetService" class="share-modal-body">
+        <button type="button" class="dialog-close" :aria-label="t('commercial.dedicated.close')" @click="closeShareModal">×</button>
+        <p class="eyebrow">{{ t('commercial.dedicated.shareModalEyebrow') }}</p>
+        <h2>{{ t('commercial.dedicated.shareModalTitle', { name: shareTargetService.name }) }}</h2>
+        <p class="share-modal-desc">{{ t('commercial.dedicated.shareModalDesc') }}</p>
+
+        <div class="share-stats">
+          <div>
+            <small>{{ t('commercial.dedicated.poolLabel') }}</small>
+            <strong>{{ money({ currency: shareTargetService.funding?.currency ?? shareTargetService.offer.currency, amountMinor: shareTargetService.funding?.poolAvailableMinor ?? 0 }) }}</strong>
+          </div>
+          <div>
+            <small>{{ t('commercial.dedicated.totalContributed') }}</small>
+            <strong>{{ money({ currency: shareTargetService.funding?.currency ?? shareTargetService.offer.currency, amountMinor: shareLinkState?.totalContributedMinor ?? shareTargetService.funding?.totalContributedMinor ?? 0 }) }}</strong>
+          </div>
+          <div>
+            <small>{{ t('commercial.dedicated.contributorsCount') }}</small>
+            <strong>{{ shareLinkState?.contributionCount ?? shareTargetService.funding?.contributionCount ?? 0 }}</strong>
+          </div>
+        </div>
+
+        <p v-if="shareError" class="dedicated-notice error" role="alert">{{ shareError }}</p>
+
+        <div v-if="shareLinkState?.shareEnabled && shareLinkState.shareCode" class="share-url-box">
+          <code>{{ buildFundShareUrl(shareLinkState.shareCode) }}</code>
+          <button type="button" class="secondary small" @click="copyShareUrl(shareLinkState.shareCode)">
+            {{ copiedShareUrl ? t('commercial.dedicated.copied') : t('commercial.dedicated.copyLink') }}
+          </button>
+        </div>
+        <p v-else class="share-disabled-note">{{ t('commercial.dedicated.shareDisabledNote') }}</p>
+
+        <div class="share-modal-actions">
+          <button
+            v-if="!shareLinkState?.shareEnabled || !shareLinkState?.shareCode"
+            type="button"
+            :disabled="shareBusy"
+            @click="generateOrRotateShareLink(false)"
+          >
+            {{ shareBusy ? t('commercial.dedicated.working') : t('commercial.dedicated.generateLink') }}
+          </button>
+          <template v-else>
+            <button type="button" class="secondary" :disabled="shareBusy" @click="generateOrRotateShareLink(true)">
+              {{ t('commercial.dedicated.rotateLink') }}
+            </button>
+            <button type="button" class="danger" :disabled="shareBusy" @click="disableShareLink">
+              {{ t('commercial.dedicated.disableLink') }}
+            </button>
+          </template>
+        </div>
+      </div>
     </dialog>
   </div>
 </template>
@@ -377,7 +537,17 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
-import { formatIsoMoney } from '../../lib/commercialization/billing'
+import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type WaffoOrder } from '../../lib/commercialization/billing'
+import {
+  createCheckoutIntentKey,
+  estimateRuntimeHours,
+  getCurrentCheckoutSuccessUrl,
+  getLegalUrls,
+  getWithdrawalConsentNote,
+  isOrderSettled,
+  isWaffoCheckoutUrl,
+  mapLocaleToWaffoLanguage,
+} from '../../lib/commercialization/waffo'
 import {
   advanceDedicatedRentalStep,
   DedicatedRentalApiClient,
@@ -388,6 +558,7 @@ import {
   isDedicatedTransitionalStage,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalConsoleSnapshot,
+  type DedicatedRentalFundingLink,
   type DedicatedRentalOffer,
   type DedicatedRentalServerSettings,
   type DedicatedRentalServiceRecord,
@@ -397,6 +568,7 @@ import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
 const props = defineProps<{
   apiBaseUrl: string
   enabled: boolean
+  balance?: BillingBalance
 }>()
 
 const emit = defineEmits<{
@@ -415,6 +587,24 @@ const createTargetOffer = ref<DedicatedRentalOffer>()
 const createDraftName = ref('')
 const createDraftSubdomain = ref('')
 const createDialogError = ref('')
+const STARTER_TOPUP_PRESETS = [500, 1000, 2000, 0] as const
+const starterRuntimeTopUpMinor = ref<number>(500)
+const forceStarterPackWaffo = ref(false)
+const starterAcceptedLegal = ref(false)
+const starterActiveOrder = ref<WaffoOrder>()
+let starterPollTimer: ReturnType<typeof setInterval> | undefined
+const highlightedServiceId = ref<string>()
+const insufficientStartTopUpUrl = ref<string>()
+const nowMs = ref(Date.now())
+let graceTickTimer: number | undefined
+
+// Owner Share Link modal state
+const shareDialogRef = ref<HTMLDialogElement | null>(null)
+const shareTargetService = ref<DedicatedRentalServiceRecord>()
+const shareLinkState = ref<DedicatedRentalFundingLink>()
+const shareBusy = ref(false)
+const shareError = ref('')
+const copiedShareUrl = ref(false)
 const loading = ref(false)
 const busy = ref(false)
 const busyServiceId = ref<string>()
@@ -486,6 +676,36 @@ const api = computed(() => props.enabled && props.apiBaseUrl
     })
   : undefined)
 
+const billingApi = computed(() => props.enabled && props.apiBaseUrl
+  ? new BillingApiClient({
+      baseUrl: props.apiBaseUrl,
+      ...createAccountSessionAuth(
+        async () => {
+          await initializeAccountSession()
+          return accountSession.session
+        },
+        refreshAccountSession,
+      ),
+    })
+  : undefined)
+
+const availableBalanceMinor = computed(() => props.balance?.available.amountMinor ?? 0)
+const hasEnoughForBaseFee = computed(() => {
+  const offer = createTargetOffer.value
+  if (!offer) return true
+  return availableBalanceMinor.value >= offer.monthlyBaseMinor
+})
+const useStarterPackCheckout = computed(() =>
+  !hasEnoughForBaseFee.value || forceStarterPackWaffo.value,
+)
+const starterTotalMinor = computed(() => {
+  const offer = createTargetOffer.value
+  if (!offer) return 0
+  return offer.monthlyBaseMinor + starterRuntimeTopUpMinor.value
+})
+const legalUrls = computed(() => getLegalUrls(locale.value))
+const starterWithdrawalConsentNote = computed(() => getWithdrawalConsentNote(locale.value))
+
 const hasTransitionalService = computed(() =>
   services.value.some((s) => isDedicatedTransitionalStage(s.activeAllocation?.stage)),
 )
@@ -516,11 +736,20 @@ watch(openConsoleServiceId, (id) => {
 
 onMounted(() => {
   if (props.enabled && accountSession.session) void refresh()
+  window.addEventListener('visibilitychange', onStarterCheckoutReturn)
+  window.addEventListener('focus', onStarterCheckoutReturn)
+  graceTickTimer = window.setInterval(() => {
+    nowMs.value = Date.now()
+  }, 1000)
 })
 
 onBeforeUnmount(() => {
   stopPolling()
   stopConsolePolling()
+  stopStarterPolling()
+  window.removeEventListener('visibilitychange', onStarterCheckoutReturn)
+  window.removeEventListener('focus', onStarterCheckoutReturn)
+  if (graceTickTimer !== undefined) window.clearInterval(graceTickTimer)
 })
 
 function openCreateDialog(offer: DedicatedRentalOffer) {
@@ -528,14 +757,20 @@ function openCreateDialog(offer: DedicatedRentalOffer) {
   createDraftName.value = ''
   createDraftSubdomain.value = suggestedSubdomain.value
   createDialogError.value = ''
+  starterRuntimeTopUpMinor.value = 500
+  forceStarterPackWaffo.value = false
+  starterActiveOrder.value = undefined
+  stopStarterPolling()
   createDialogRef.value?.showModal()
 }
 
 function closeCreateDialog() {
+  stopStarterPolling()
   createDialogRef.value?.close()
 }
 
 function onCreateDialogClose() {
+  stopStarterPolling()
   createTargetOffer.value = undefined
   createDialogError.value = ''
 }
@@ -672,12 +907,16 @@ function formatDedicatedError(err: unknown, fallbackKey: string): string {
 async function submitCreateDialog() {
   const offer = createTargetOffer.value
   if (!api.value || !offer) return
+  if (useStarterPackCheckout.value) {
+    await submitStarterPackCheckout(offer)
+    return
+  }
   busy.value = true
   createDialogError.value = ''
   noticeError.value = false
   notice.value = ''
   try {
-    await api.value.createService({
+    const created = await api.value.createService({
       offerId: offer.offerId,
       offerVersion: offer.version,
       name: createDraftName.value,
@@ -686,11 +925,190 @@ async function submitCreateDialog() {
     closeCreateDialog()
     await refresh()
     emit('balanceChanged')
+    highlightedServiceId.value = created.serviceId
     panelRootRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err) {
     createDialogError.value = formatDedicatedError(err, 'commercial.dedicated.createError')
   } finally {
     busy.value = false
+  }
+}
+
+async function submitStarterPackCheckout(offer: DedicatedRentalOffer) {
+  if (!billingApi.value || !starterAcceptedLegal.value) return
+  busy.value = true
+  createDialogError.value = ''
+  try {
+    const order = await billingApi.value.createDedicatedStarterPackCheckout({
+      offerId: offer.offerId,
+      offerVersion: String(offer.version),
+      name: createDraftName.value || undefined,
+      subdomain: createDraftSubdomain.value || undefined,
+      runtimeTopUpMinor: starterRuntimeTopUpMinor.value,
+      language: mapLocaleToWaffoLanguage(locale.value),
+      successUrl: getCurrentCheckoutSuccessUrl(),
+      idempotencyKey: createCheckoutIntentKey('starter-pack'),
+    })
+    starterActiveOrder.value = order
+    if (!order.approvalUrl || !isWaffoCheckoutUrl(order.approvalUrl)) {
+      throw new Error(t('commercial.checkout.unsafeUrl'))
+    }
+    const opened = window.open(order.approvalUrl, '_blank', 'noopener,noreferrer')
+    if (!opened) {
+      createDialogError.value = t('commercial.checkout.blocked')
+    }
+    startStarterPolling()
+  } catch (err) {
+    createDialogError.value = err instanceof BillingApiError
+      ? err.message
+      : formatDedicatedError(err, 'commercial.dedicated.createError')
+  } finally {
+    busy.value = false
+  }
+}
+
+function startStarterPolling() {
+  stopStarterPolling()
+  starterPollTimer = setInterval(() => {
+    void pollStarterOrder()
+  }, 2500)
+}
+
+function stopStarterPolling() {
+  if (starterPollTimer) clearInterval(starterPollTimer)
+  starterPollTimer = undefined
+}
+
+function onStarterCheckoutReturn() {
+  if (document.visibilityState === 'visible' && starterActiveOrder.value && !isOrderSettled(starterActiveOrder.value)) {
+    void pollStarterOrder()
+  }
+}
+
+async function pollStarterOrder() {
+  if (!billingApi.value || !starterActiveOrder.value) return
+  try {
+    const updated = await billingApi.value.getOrder(starterActiveOrder.value.orderId)
+    starterActiveOrder.value = updated
+    if (updated.fulfillment?.status === 'fulfilled') {
+      stopStarterPolling()
+      const createdId = updated.fulfillment.serviceId
+      closeCreateDialog()
+      await refresh()
+      emit('balanceChanged')
+      if (createdId) highlightedServiceId.value = createdId
+      noticeError.value = false
+      notice.value = t('commercial.dedicated.starterFulfilled')
+      panelRootRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    } else if (updated.fulfillment?.status === 'failed') {
+      stopStarterPolling()
+      emit('balanceChanged')
+      forceStarterPackWaffo.value = false
+      createDialogError.value = t('commercial.dedicated.starterFulfillmentFailed')
+    } else if (updated.status === 'cancelled' || updated.status === 'failed') {
+      stopStarterPolling()
+      createDialogError.value = t('commercial.plus.checkout.paymentNotCompleted')
+    }
+  } catch {
+    // Keep polling on transient network errors
+  }
+}
+
+function billingTopUpUrl(amountMinor: number, currency = 'USD'): string {
+  const params = new URLSearchParams({
+    amountMinor: String(Math.max(500, amountMinor)),
+    currency,
+  })
+  return `./billing?${params}`
+}
+
+function graceCountdown(service: DedicatedRentalServiceRecord): string {
+  const expiresAt = service.activeAllocation?.graceExpiresAt
+  if (!expiresAt) return ''
+  const diffMs = new Date(expiresAt).getTime() - nowMs.value
+  if (!Number.isFinite(diffMs) || diffMs <= 0) return ''
+  const totalSec = Math.ceil(diffMs / 1000)
+  const mins = Math.floor(totalSec / 60)
+  const secs = totalSec % 60
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
+}
+
+function buildFundShareUrl(shareCode: string): string {
+  if (typeof window === 'undefined') return `./fund?code=${encodeURIComponent(shareCode)}`
+  const url = new URL('./fund', window.location.href)
+  url.searchParams.set('code', shareCode)
+  return url.toString()
+}
+
+async function openShareModal(service: DedicatedRentalServiceRecord) {
+  shareTargetService.value = service
+  shareError.value = ''
+  copiedShareUrl.value = false
+  shareLinkState.value = service.funding
+    ? {
+        shareCode: service.funding.shareCode,
+        shareEnabled: service.funding.shareEnabled,
+        totalContributedMinor: service.funding.totalContributedMinor,
+        contributionCount: service.funding.contributionCount,
+      }
+    : { shareEnabled: false }
+  shareDialogRef.value?.showModal()
+  if (!api.value) return
+  shareBusy.value = true
+  try {
+    shareLinkState.value = await api.value.getFundingLink(service.serviceId)
+  } catch (err) {
+    // Fallback to service.funding if endpoint returns 404 or not yet generated
+    if (!(err instanceof DedicatedRentalApiError && err.status === 404)) {
+      shareError.value = formatDedicatedError(err, 'commercial.dedicated.loadError')
+    }
+  } finally {
+    shareBusy.value = false
+  }
+}
+
+function closeShareModal() {
+  shareDialogRef.value?.close()
+}
+
+async function generateOrRotateShareLink(rotate: boolean) {
+  const service = shareTargetService.value
+  if (!api.value || !service) return
+  shareBusy.value = true
+  shareError.value = ''
+  try {
+    shareLinkState.value = await api.value.createOrRotateFundingLink(service.serviceId, { rotate })
+    await refresh()
+  } catch (err) {
+    shareError.value = formatDedicatedError(err, 'commercial.dedicated.loadError')
+  } finally {
+    shareBusy.value = false
+  }
+}
+
+async function disableShareLink() {
+  const service = shareTargetService.value
+  if (!api.value || !service) return
+  shareBusy.value = true
+  shareError.value = ''
+  try {
+    shareLinkState.value = await api.value.disableFundingLink(service.serviceId)
+    await refresh()
+  } catch (err) {
+    shareError.value = formatDedicatedError(err, 'commercial.dedicated.loadError')
+  } finally {
+    shareBusy.value = false
+  }
+}
+
+async function copyShareUrl(shareCode: string) {
+  const url = buildFundShareUrl(shareCode)
+  try {
+    await navigator.clipboard.writeText(url)
+    copiedShareUrl.value = true
+    window.setTimeout(() => { copiedShareUrl.value = false }, 2000)
+  } catch {
+    shareError.value = url
   }
 }
 
@@ -863,6 +1281,7 @@ async function startService(service: DedicatedRentalServiceRecord) {
   busyServiceId.value = service.serviceId
   noticeError.value = false
   notice.value = ''
+  insufficientStartTopUpUrl.value = undefined
   try {
     await api.value.startService(service.serviceId)
     openConsoleServiceId.value = service.serviceId
@@ -871,6 +1290,10 @@ async function startService(service: DedicatedRentalServiceRecord) {
   } catch (err) {
     noticeError.value = true
     notice.value = formatDedicatedError(err, 'commercial.dedicated.startError')
+    if (err instanceof DedicatedRentalApiError && err.code === 'insufficient_balance') {
+      const shortfall = Math.max(500, service.offer.hourlyMinor * 2 - availableBalanceMinor.value)
+      insufficientStartTopUpUrl.value = billingTopUpUrl(shortfall, service.offer.currency)
+    }
   } finally {
     busyServiceId.value = undefined
   }
@@ -1069,6 +1492,146 @@ button.secondary { background: transparent; border-color: var(--xmcl-line); colo
 button.danger { background: transparent; border-color: color-mix(in srgb, #bd3f2b 55%, transparent); color: #bd3f2b; }
 button.small { font-size: 11px; padding: 5px 10px; }
 button:disabled { cursor: not-allowed; opacity: .55; }
+.inline-topup-link { color: var(--xmcl-orange); font-weight: 800; margin-left: 8px; text-decoration: none; }
+.dedicated-service-card.highlighted { border-color: var(--xmcl-ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--xmcl-lime) 45%, transparent); }
+.alert-banner {
+  align-items: center;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 12px 14px;
+}
+.alert-banner strong { display: block; font-size: 13px; }
+.alert-banner p { font-size: 12px; margin: 2px 0 0; opacity: .88; }
+.alert-banner-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; }
+.grace-banner {
+  background: color-mix(in srgb, #e88a1a 16%, var(--xmcl-panel));
+  border: 1px solid color-mix(in srgb, #bd3f2b 55%, transparent);
+  color: var(--xmcl-ink);
+}
+.past-due-banner {
+  background: color-mix(in srgb, #bd3f2b 12%, var(--xmcl-panel));
+  border: 1px solid color-mix(in srgb, #bd3f2b 55%, transparent);
+  color: var(--xmcl-ink);
+}
+.banner-cta {
+  background: var(--xmcl-lime);
+  border: 1px solid var(--xmcl-ink);
+  border-radius: 8px;
+  color: #17211f;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 12px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.pool-row {
+  align-items: center;
+  background: color-mix(in srgb, var(--xmcl-lime) 10%, var(--xmcl-paper));
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.pool-info { align-items: baseline; display: flex; flex-wrap: wrap; font-size: 13px; gap: 6px; }
+.pool-label { color: var(--xmcl-muted); font-size: 12px; font-weight: 700; }
+.pool-hours { color: var(--xmcl-muted); font-size: 12px; }
+.pool-hint { color: var(--xmcl-muted); font-size: 11px; }
+.create-balance-bar {
+  align-items: center;
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+.create-balance-bar small { color: var(--xmcl-muted); margin-right: 6px; }
+.balance-req { margin-left: 6px; }
+.pay-waffo-toggle { align-items: center; cursor: pointer; display: flex; font-size: 12px; font-weight: 700; gap: 6px; }
+.starter-pack-box {
+  background: color-mix(in srgb, var(--xmcl-lime) 10%, var(--xmcl-paper));
+  border: 1px solid var(--xmcl-line);
+  border-radius: 12px;
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+.starter-pack-title { font-size: 13px; font-weight: 800; margin: 0; }
+.starter-pack-desc { color: var(--xmcl-muted); font-size: 12px; margin: -4px 0 0; }
+.starter-presets { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.starter-preset {
+  background: var(--xmcl-panel);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  color: var(--xmcl-ink);
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  text-align: left;
+}
+.starter-preset.selected {
+  background: color-mix(in srgb, var(--xmcl-lime) 25%, var(--xmcl-panel));
+  border-color: var(--xmcl-ink);
+}
+.starter-preset span { color: var(--xmcl-orange); font-size: 11px; font-weight: 750; }
+.starter-preset small { color: var(--xmcl-muted); font-size: 11px; font-weight: 600; }
+.starter-order-link {
+  align-items: center;
+  background: var(--xmcl-panel);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 8px;
+  display: flex;
+  font-size: 12px;
+  justify-content: space-between;
+  padding: 8px 12px;
+}
+.starter-order-link a { color: var(--xmcl-orange); font-weight: 800; text-decoration: none; }
+.consent-checkbox {
+  align-items: flex-start;
+  color: var(--xmcl-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: 11px;
+  gap: 8px;
+  line-height: 1.45;
+}
+.consent-checkbox input { flex: 0 0 auto; margin-top: 2px; }
+.consent-checkbox a { color: var(--xmcl-ink); font-weight: 700; }
+.share-modal-body { display: grid; gap: 14px; position: relative; }
+.share-modal-desc { color: var(--xmcl-muted); font-size: 13px; margin: 0; }
+.share-stats {
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 12px;
+}
+.share-stats small { color: var(--xmcl-muted); display: block; font-size: 11px; }
+.share-stats strong { font-size: 15px; }
+.share-url-box {
+  align-items: center;
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+.share-url-box code { font-size: 12px; overflow-wrap: anywhere; }
+.share-disabled-note { color: var(--xmcl-muted); font-size: 12px; margin: 0; }
+.share-modal-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 @media (max-width: 960px) {
   .progress-stepper, .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

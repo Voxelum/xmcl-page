@@ -521,6 +521,21 @@ commercial:
     projectBoundary: XMCL 始終免費並保持開源。Together 是選用服務，不登入 Together 帳戶也能使用啟動器。
     serviceOperator: XMCL Together 是由 CI010 營運的選用線上服務。
     storyLink: XMCL 的故事
+    reactivate: 恢復訂閱
+    billingSourceWaffo: Waffo 自動續費
+    checkout:
+      title: 選擇 Together Home 付款方式
+      autoRenewTitle: 按月自動續費
+      autoRenewNote: 自動續費 · 信用卡 / Apple Pay / Google Pay
+      directPassTitle: 一次性直購時長
+      directPassNote: 一次性付款 · 支援微信支付、信用卡、Apple/Google Pay · 無需 $5 錢包最低儲值
+      passMonths: '{months} 個月'
+      continueWaffo: 前往 Waffo 結帳（{amount}）
+      payFromWallet: 或使用錢包餘額支付 {amount}
+      waitingPayment: 等待 Waffo 付款完成…
+      activated: Together Home 已啟用！
+      fulfillmentFailed: 付款已成功並記入您的錢包餘額，但啟用需要重試。
+      paymentNotCompleted: 付款未完成，您可隨時重試。
     catalog:
       heroNote: 四種方案，總有一個適合你們。
       eyebrow: 選擇方案
@@ -722,6 +737,54 @@ commercial:
       releasing: 正在確認雲端主機已釋放並自動結算執行費用…
       released: 世界存檔已安全儲存在雲端，目前不產生執行小時費用。
       failed: 本次啟動未能完成，未就緒的預扣額度會自動全額退回。
+    topUpNow: 立即儲值
+    hoursShort: 小時
+    poolLabel: 伺服器專屬執行池
+    friendsCanChipIn: 好友可 AA 分攤
+    chipInLinkBtn: 好友 AA 連結
+    graceBannerTitle: '餘額不足 — 寬限期倒數：{time} 後將自動儲存存檔並停服'
+    graceBannerDesc: 立即儲值或分享好友 AA 連結，即可不中斷繼續遊玩。
+    addFundsNow: 立即儲值
+    copyFriendLink: 複製好友 AA 連結
+    pastDueTitle: '月基礎費（{amount}）已逾期 — 世界存檔已安全保留'
+    pastDueDesc: 儲值錢包餘額即可恢復此伺服器並隨時繼續遊玩。
+    addFundsReactivate: 儲值以恢復伺服器
+    starterBaseRequired: '基礎費 {base} · 建議 2 小時啟動緩衝 {buffer}'
+    payWithWaffoToggle: 使用 Waffo 付款
+    starterPackTitle: 新手包一步結帳
+    starterPackDesc: 透過 Waffo 一次性支付首月基礎費與初始執行小時額度。
+    baseOnly: 僅基礎費
+    noExtraRuntime: 不含額外執行額度
+    starterTotal: '合計 {total}'
+    payAndCreate: '支付 {amount} 並建立伺服器'
+    starterFulfilled: 伺服器已建立並就緒！
+    starterFulfillmentFailed: 付款已成功並安全記入您的錢包餘額，請再次點擊建立以完成伺服器初始化。
+    shareModalEyebrow: 好友 AA / 分攤
+    shareModalTitle: '分享「{name}」的執行池連結'
+    shareModalDesc: 任何擁有此連結的好友無需登入即可直接向本伺服器專屬執行池儲值。
+    totalContributed: 累計分攤金額
+    contributorsCount: 分攤次數
+    copyLink: 複製連結
+    shareDisabledNote: 分享連結目前已停用，產生連結即可邀請好友一起 AA。
+    generateLink: 產生好友 AA 連結
+    rotateLink: 重設連結
+    disableLink: 停用連結
+  fund:
+    eyebrow: 好友 AA / 分攤儲值
+    invalidTitle: 分攤連結無法使用
+    invalidDesc: 此伺服器分攤連結無效、已失效或已被服主停用。
+    exploreTogether: 了解 XMCL Together
+    currentPool: 目前伺服器執行池
+    totalContributed: 好友累計分攤
+    contributions: '共 {count} 筆'
+    trustNote: 您的 100% 儲值金額將專用於本伺服器執行池（不可用於其他服務或提領）。
+    estimatedPlayTime: '{amount} ≈ 約 {hours} 小時 {tier} 遊玩時長'
+    nicknameLabel: 您的暱稱（選填）
+    nicknamePlaceholder: 例如：小明
+    chipInCta: '透過 Waffo 分攤 {amount}'
+    thanksTitle: 感謝您的分攤支持！
+    thanksDesc: '伺服器執行池已更新（目前約可用 {hours} 小時）。'
+    chipInAgain: 再次分攤
 logViewer: 記錄檢視器
 download-flathub: Flathub
 fullChangelog: 更新內容

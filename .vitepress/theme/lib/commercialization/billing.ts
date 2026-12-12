@@ -37,6 +37,14 @@ export type WaffoOrderStatus =
   | 'disputed'
   | 'failed'
 
+export interface WaffoOrderFulfillment {
+  status: 'fulfilled' | 'failed'
+  fulfilledAt: string
+  serviceId?: string
+  subscriptionId?: string
+  errorCode?: string
+}
+
 export interface WaffoOrder {
   orderId: string
   status: WaffoOrderStatus
@@ -45,6 +53,8 @@ export interface WaffoOrder {
   createdAt: string
   updatedAt: string
   providerReference?: string
+  intent?: Record<string, unknown>
+  fulfillment?: WaffoOrderFulfillment
 }
 
 export interface LedgerEntry {
@@ -83,6 +93,16 @@ export interface CreateWaffoOrderInput {
   idempotencyKey?: string
 }
 
+export interface XmclPlusPassOption {
+  months: 1 | 3 | 12
+  amountMinor: number
+}
+
+export interface XmclPlusCheckoutModes {
+  subscription: { enabled: boolean; paymentMethods: string[] }
+  directPass: { enabled: boolean; paymentMethods: string[] }
+}
+
 export interface XmclPlusOffer {
   offerId: 'xmcl-plus'
   displayName: string
@@ -93,6 +113,8 @@ export interface XmclPlusOffer {
   serverAiUnitsPerPeriod: number
   currency: string
   monthlyPrice: Money
+  passOptions?: XmclPlusPassOption[]
+  checkoutModes?: XmclPlusCheckoutModes
 }
 
 export interface XmclPlusSubscription {
@@ -104,6 +126,29 @@ export interface XmclPlusSubscription {
   createdAt: string
   updatedAt: string
   cancelAtPeriodEnd?: true
+  billingSource?: 'wallet' | 'waffo_subscription'
+  providerOrderId?: string
+  paymentMethod?: string
+  paymentLast4?: string
+}
+
+export interface TogetherHomeCheckoutInput {
+  mode: 'subscription' | 'pass'
+  months?: 1 | 3 | 12
+  language?: string
+  successUrl?: string
+  idempotencyKey?: string
+}
+
+export interface DedicatedStarterPackCheckoutInput {
+  offerId: string
+  offerVersion: string | number
+  name?: string
+  subdomain?: string
+  runtimeTopUpMinor?: number
+  language?: string
+  successUrl?: string
+  idempotencyKey?: string
 }
 
 export interface XmclPlusAllowanceSource {
@@ -143,6 +188,9 @@ export interface BillingApi {
   getXmclPlusAllowances(): Promise<XmclPlusAllowances>
   subscribeXmclPlus(): Promise<XmclPlusSubscription>
   cancelXmclPlus(): Promise<XmclPlusSubscription>
+  reactivateXmclPlus(): Promise<XmclPlusSubscription>
+  createTogetherHomeCheckout(input: TogetherHomeCheckoutInput): Promise<WaffoOrder>
+  createDedicatedStarterPackCheckout(input: DedicatedStarterPackCheckoutInput): Promise<WaffoOrder>
 }
 
 export class BillingApiError extends Error {
@@ -242,6 +290,44 @@ export class BillingApiClient implements BillingApi {
     return this.request<XmclPlusSubscription>('/v1/xmcl-plus/cancel', {
       method: 'POST',
       idempotencyKey: this.createIdempotencyKey(),
+    })
+  }
+
+  reactivateXmclPlus() {
+    return this.request<XmclPlusSubscription>('/v1/xmcl-plus/reactivate', {
+      method: 'POST',
+      idempotencyKey: this.createIdempotencyKey(),
+    })
+  }
+
+  createTogetherHomeCheckout(input: TogetherHomeCheckoutInput) {
+    const idempotencyKey = input.idempotencyKey ?? this.createIdempotencyKey()
+    return this.request<WaffoOrder>('/v1/billing/waffo/together-home/checkout', {
+      method: 'POST',
+      body: JSON.stringify({
+        mode: input.mode,
+        ...(input.months !== undefined ? { months: input.months } : {}),
+        ...(input.language ? { language: input.language } : {}),
+        ...(input.successUrl ? { successUrl: input.successUrl } : {}),
+      }),
+      idempotencyKey,
+    })
+  }
+
+  createDedicatedStarterPackCheckout(input: DedicatedStarterPackCheckoutInput) {
+    const idempotencyKey = input.idempotencyKey ?? this.createIdempotencyKey()
+    return this.request<WaffoOrder>('/v1/billing/waffo/dedicated/starter-pack', {
+      method: 'POST',
+      body: JSON.stringify({
+        offerId: input.offerId,
+        offerVersion: String(input.offerVersion),
+        ...(input.name?.trim() ? { name: input.name.trim() } : {}),
+        ...(input.subdomain?.trim() ? { subdomain: input.subdomain.trim().toLowerCase() } : {}),
+        ...(input.runtimeTopUpMinor !== undefined ? { runtimeTopUpMinor: input.runtimeTopUpMinor } : {}),
+        ...(input.language ? { language: input.language } : {}),
+        ...(input.successUrl ? { successUrl: input.successUrl } : {}),
+      }),
+      idempotencyKey,
     })
   }
 

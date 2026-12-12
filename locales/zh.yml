@@ -593,6 +593,21 @@ commercial:
     projectBoundary: XMCL 始终免费并保持开源。Together 是可选服务，不登录 Together 账户也能使用启动器。
     serviceOperator: XMCL Together 是由 CI010 运营的可选在线服务。
     storyLink: XMCL 的故事
+    reactivate: 恢复订阅
+    billingSourceWaffo: Waffo 自动续费
+    checkout:
+      title: 选择 Together Home 支付方式
+      autoRenewTitle: 按月自动续费
+      autoRenewNote: 自动续费 · 银行卡 / Apple Pay / Google Pay
+      directPassTitle: 一次性直购时长
+      directPassNote: 一次性支付 · 支持微信支付、银行卡、Apple/Google Pay · 无需 $5 钱包最低充值
+      passMonths: '{months} 个月'
+      continueWaffo: 前往 Waffo 结账（{amount}）
+      payFromWallet: 或使用钱包余额支付 {amount}
+      waitingPayment: 等待 Waffo 支付完成…
+      activated: Together Home 已激活！
+      fulfillmentFailed: 支付已成功并记入您的钱包余额，但激活需要重试。
+      paymentNotCompleted: 支付未完成，您可随时重试。
     catalog:
       heroNote: 四种方案，总有一个适合你们。
       eyebrow: 选择方案
@@ -794,6 +809,54 @@ commercial:
       releasing: 正在确认云主机已释放并自动结算运行费用…
       released: 世界存档已安全保存在云端，当前不产生运行小时费用。
       failed: 本次启动未能完成，未就绪的预扣额度会自动全额退回。
+    topUpNow: 立即充值
+    hoursShort: 小时
+    poolLabel: 服务器专属运行池
+    friendsCanChipIn: 好友可 AA 拼单
+    chipInLinkBtn: 好友 AA 链接
+    graceBannerTitle: '余额不足 — 宽限期倒计时：{time} 后将自动保存存档并停服'
+    graceBannerDesc: 立即充值或分享好友 AA 链接，即可不中断继续游玩。
+    addFundsNow: 立即充值
+    copyFriendLink: 复制好友 AA 链接
+    pastDueTitle: '月基础费（{amount}）已逾期 — 世界存档已安全保留'
+    pastDueDesc: 充值钱包余额即可恢复该服务器并随时继续游玩。
+    addFundsReactivate: 充值以恢复服务器
+    starterBaseRequired: '基础费 {base} · 建议 2 小时启动缓冲 {buffer}'
+    payWithWaffoToggle: 使用 Waffo 支付
+    starterPackTitle: 新手包一步结账
+    starterPackDesc: 通过 Waffo 一次性支付首月基础费与初始运行小时额度。
+    baseOnly: 仅基础费
+    noExtraRuntime: 不含额外运行额度
+    starterTotal: '合计 {total}'
+    payAndCreate: '支付 {amount} 并创建服务器'
+    starterFulfilled: 服务器已创建并就绪！
+    starterFulfillmentFailed: 支付已成功并安全记入您的钱包余额，请再次点击创建以完成服务器初始化。
+    shareModalEyebrow: 好友 AA / 拼单
+    shareModalTitle: '分享「{name}」的运行池链接'
+    shareModalDesc: 任何拥有此链接的好友无需登录即可直接向本服务器专属运行池充值。
+    totalContributed: 累计拼单金额
+    contributorsCount: 拼单次数
+    copyLink: 复制链接
+    shareDisabledNote: 分享链接当前已停用，生成链接即可邀请好友一起 AA。
+    generateLink: 生成好友 AA 链接
+    rotateLink: 重置链接
+    disableLink: 停用链接
+  fund:
+    eyebrow: 好友 AA / 拼单充值
+    invalidTitle: 拼单链接不可用
+    invalidDesc: 该服务器拼单链接无效、已失效或已被服主停用。
+    exploreTogether: 了解 XMCL Together
+    currentPool: 当前服务器运行池
+    totalContributed: 好友累计拼单
+    contributions: '共 {count} 笔'
+    trustNote: 您的 100% 充值金额将专用于本服务器运行池（不可用于其他服务或提现）。
+    estimatedPlayTime: '{amount} ≈ 约 {hours} 小时 {tier} 游玩时长'
+    nicknameLabel: 您的昵称（选填）
+    nicknamePlaceholder: 例如：小明
+    chipInCta: '通过 Waffo 拼单 {amount}'
+    thanksTitle: 感谢您的拼单支持！
+    thanksDesc: '服务器运行池已更新（当前约可用 {hours} 小时）。'
+    chipInAgain: 再次拼单
 docHub:
   kicker: 官方文档
   title: XMCL 文档中心

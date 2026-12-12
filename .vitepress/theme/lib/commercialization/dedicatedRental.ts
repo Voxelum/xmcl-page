@@ -125,6 +125,8 @@ export interface DedicatedRentalAllocation {
   lastError?: string | null
   lastHeartbeatAt?: string
   leaseExpiresAt: string
+  graceStartedAt?: string
+  graceExpiresAt?: string
   onlinePlayers?: number
   onlinePlayerNames?: string[]
   idleSince?: string
@@ -135,6 +137,51 @@ export interface DedicatedRentalAllocation {
   stoppedAt?: string
   releasedAt?: string
   updatedAt: string
+}
+
+export interface DedicatedRentalServiceFunding {
+  poolAvailableMinor: number
+  poolReservedMinor: number
+  currency: string
+  estimatedHoursFromPool: number
+  shareCode?: string
+  shareEnabled: boolean
+  totalContributedMinor: number
+  contributionCount: number
+}
+
+export interface DedicatedRentalFundingLink {
+  shareCode?: string
+  shareEnabled: boolean
+  totalContributedMinor?: number
+  contributionCount?: number
+}
+
+export interface PublicDedicatedFundingSummary {
+  shareCode: string
+  serviceName: string
+  hostname?: string
+  region: string
+  regionLabel: string
+  tier: string
+  tierLabel: string
+  hourlyMinor: number
+  monthlyBaseMinor: number
+  currency: string
+  poolAvailableMinor: number
+  estimatedHoursFromPool: number
+  totalContributedMinor: number
+  contributionCount: number
+  minAmountMinor: number
+  presetAmountsMinor: number[]
+}
+
+export interface PublicDedicatedFundingOrderStatus {
+  order: import('./billing').WaffoOrder
+  poolAvailableMinor: number
+  estimatedHoursFromPool: number
+  totalContributedMinor: number
+  contributionCount: number
 }
 
 export interface DedicatedRentalServiceRecord {
@@ -155,6 +202,7 @@ export interface DedicatedRentalServiceRecord {
   createdAt: string
   updatedAt: string
   activeAllocation?: DedicatedRentalAllocation
+  funding?: DedicatedRentalServiceFunding
 }
 
 export interface DedicatedRentalServiceDetail {
@@ -230,6 +278,9 @@ export interface DedicatedRentalApi {
   bootstrapService(serviceId: string): Promise<DedicatedRentalBootstrapResult>
   stopService(serviceId: string): Promise<DedicatedRentalAllocation>
   releaseService(serviceId: string, options?: { forceEmergency?: boolean }): Promise<DedicatedRentalReleaseResult>
+  getFundingLink?(serviceId: string): Promise<DedicatedRentalFundingLink>
+  createOrRotateFundingLink?(serviceId: string, options?: { rotate?: boolean }): Promise<DedicatedRentalFundingLink>
+  disableFundingLink?(serviceId: string): Promise<DedicatedRentalFundingLink>
 }
 
 const RESERVED_SUBDOMAINS = new Set([
@@ -1110,9 +1161,37 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
     )
   }
 
+  getFundingLink(serviceId: string): Promise<DedicatedRentalFundingLink> {
+    return this.request<DedicatedRentalFundingLink>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/funding-link`,
+      { method: 'GET' },
+    )
+  }
+
+  createOrRotateFundingLink(serviceId: string, options?: { rotate?: boolean }): Promise<DedicatedRentalFundingLink> {
+    return this.request<DedicatedRentalFundingLink>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/funding-link`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ ...(options?.rotate ? { rotate: true } : {}) }),
+        idempotencyKey: this.createIdempotencyKey(),
+      },
+    )
+  }
+
+  disableFundingLink(serviceId: string): Promise<DedicatedRentalFundingLink> {
+    return this.request<DedicatedRentalFundingLink>(
+      `/v1/dedicated-rental/services/${encodeURIComponent(serviceId)}/funding-link`,
+      {
+        method: 'DELETE',
+        idempotencyKey: this.createIdempotencyKey(),
+      },
+    )
+  }
+
   private request<T>(
     path: string,
-    init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH'; body?: string; idempotencyKey?: string },
+    init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: string; idempotencyKey?: string },
   ): Promise<T> {
     return dpopJsonRequest(
       this.options.baseUrl,
@@ -1174,3 +1253,106 @@ export async function advanceDedicatedRentalStep(
     await api.reconcileService(service.serviceId)
   }
 }
+
+export interface DedicatedFundingApiOptions {
+  baseUrl: string
+  fetch?: typeof globalThis.fetch
+  createIdempotencyKey?: () => string
+}
+
+export interface CreatePublicFundingOrderInput {
+  amountMinor: number
+  contributorLabel?: string
+  language?: string
+  successUrl?: string
+  idempotencyKey?: string
+}
+
+/**
+ * Standalone public (unauthenticated) client for Friend AA / Chip-In pages.
+ */
+export class DedicatedFundingApiClient {
+  private readonly baseUrl: string
+  private readonly fetchImpl: typeof globalThis.fetch
+  private readonly createIdempotencyKey: () => string
+
+  constructor(options: DedicatedFundingApiOptions) {
+    this.baseUrl = options.baseUrl.replace(/\/$/, '')
+    this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis)
+    this.createIdempotencyKey = options.createIdempotencyKey ?? (() => createBrowserId('fund'))
+  }
+
+  getSummary(shareCode: string): Promise<PublicDedicatedFundingSummary> {
+    return this.request<PublicDedicatedFundingSummary>(
+      `/v1/public/dedicated-funding/${encodeURIComponent(shareCode)}`,
+      { method: 'GET' },
+    )
+  }
+
+  createOrder(
+    shareCode: string,
+    input: CreatePublicFundingOrderInput,
+  ): Promise<import('./billing').WaffoOrder> {
+    const idempotencyKey = input.idempotencyKey ?? this.createIdempotencyKey()
+    const trimmedLabel = input.contributorLabel?.trim().slice(0, 32)
+    return this.request<import('./billing').WaffoOrder>(
+      `/v1/public/dedicated-funding/${encodeURIComponent(shareCode)}/orders`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': idempotencyKey,
+        },
+        body: JSON.stringify({
+          amountMinor: input.amountMinor,
+          ...(trimmedLabel ? { contributorLabel: trimmedLabel } : {}),
+          ...(input.language ? { language: input.language } : {}),
+          ...(input.successUrl ? { successUrl: input.successUrl } : {}),
+        }),
+      },
+    )
+  }
+
+  getOrderStatus(shareCode: string, orderId: string): Promise<PublicDedicatedFundingOrderStatus> {
+    return this.request<PublicDedicatedFundingOrderStatus>(
+      `/v1/public/dedicated-funding/${encodeURIComponent(shareCode)}/orders/${encodeURIComponent(orderId)}`,
+      { method: 'GET' },
+    )
+  }
+
+  private async request<T>(path: string, init: RequestInit): Promise<T> {
+    let response: Response
+    try {
+      response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+        ...init,
+        headers: {
+          Accept: 'application/json',
+          ...(init.headers || {}),
+        },
+      })
+    } catch {
+      throw new DedicatedRentalApiError('The funding service could not be reached.', 0, 'network_error')
+    }
+    const text = await response.text()
+    let data: unknown
+    try {
+      data = text ? JSON.parse(text) : undefined
+    } catch {
+      data = undefined
+    }
+    if (!response.ok) {
+      const obj = (data && typeof data === 'object') ? data as Record<string, unknown> : undefined
+      const code = typeof obj?.error === 'string'
+        ? obj.error
+        : typeof obj?.code === 'string'
+        ? obj.code
+        : undefined
+      const message = typeof obj?.message === 'string'
+        ? obj.message
+        : code || `Request failed (${response.status})`
+      throw new DedicatedRentalApiError(message, response.status, code)
+    }
+    return data as T
+  }
+}
+

@@ -47,6 +47,7 @@
         ref="dedicatedPanelRef"
         :api-base-url="billingBaseUrl"
         :enabled="dedicatedRentalEnabled"
+        :balance="balance"
         @balance-changed="refresh"
         @catalog-loaded="onDedicatedCatalogLoaded"
       />
@@ -133,16 +134,25 @@
           </div>
           <div v-else class="plan-action">
             <template v-if="accountSession.session">
+              <div v-if="subscription?.billingSource === 'waffo_subscription' && subscription.status !== 'cancelled'" class="billing-source-tag">
+                <span>{{ t('commercial.plus.billingSourceWaffo') }}</span>
+                <span v-if="subscription.paymentLast4"> · •••• {{ subscription.paymentLast4 }}</span>
+              </div>
               <a v-if="subscription?.status === 'payment_due'" :href="homeFundingUrl">{{ t('commercial.plus.addFunds') }}</a>
-              <button v-else-if="!subscription || subscription.status === 'cancelled'" type="button" :disabled="mutating || loading" @click="subscribe">
+              <button v-else-if="!subscription || subscription.status === 'cancelled'" type="button" :disabled="mutating || loading" @click="openHomeCheckout">
                 {{ t('commercial.plus.subscribe') }}
               </button>
               <button v-else-if="!subscription.cancelAtPeriodEnd" type="button" class="secondary" :disabled="mutating || loading" @click="cancel">
                 {{ t('commercial.plus.cancel') }}
               </button>
-              <span v-else class="plan-state">{{ t('commercial.plus.cancelsOn', { date: date(subscription.currentPeriodEndsAt) }) }}</span>
+              <div v-else class="reactivate-row">
+                <span class="plan-state">{{ t('commercial.plus.cancelsOn', { date: date(subscription.currentPeriodEndsAt) }) }}</span>
+                <button type="button" :disabled="mutating || loading" @click="reactivate">
+                  {{ t('commercial.plus.reactivate') }}
+                </button>
+              </div>
             </template>
-            <button v-else type="button" :disabled="mutating" @click="subscribe">
+            <button v-else type="button" :disabled="mutating" @click="openHomeCheckout">
               {{ t('commercial.plus.subscribe') }}
             </button>
           </div>
@@ -185,14 +195,107 @@
       <a :href="termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
       <a :href="privacyUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.privacy') }}</a>
     </footer>
+
+    <!-- Together Home Dual-Track Checkout Dialog -->
+    <dialog ref="homeDialogRef" class="home-checkout-dialog" @close="onHomeDialogClose">
+      <form method="dialog" @submit.prevent="startHomeWaffoCheckout">
+        <button type="button" class="dialog-close" :aria-label="t('commercial.dedicated.close')" @click="closeHomeCheckout">×</button>
+        <p class="eyebrow">TOGETHER HOME</p>
+        <h2>{{ t('commercial.plus.checkout.title') }}</h2>
+
+        <div class="track-switcher" role="tablist">
+          <button
+            v-if="subscriptionTrackEnabled"
+            type="button"
+            role="tab"
+            :aria-selected="homeCheckoutMode === 'subscription'"
+            :class="['track-option', { selected: homeCheckoutMode === 'subscription' }]"
+            :disabled="homeCheckoutBusy"
+            @click="homeCheckoutMode = 'subscription'"
+          >
+            <strong>{{ t('commercial.plus.checkout.autoRenewTitle') }}</strong>
+            <span class="track-price">{{ homeMonthlyPriceFormatted }}{{ t('commercial.plus.catalog.perMonth') }}</span>
+            <small>{{ t('commercial.plus.checkout.autoRenewNote') }}</small>
+          </button>
+          <button
+            v-if="directPassTrackEnabled"
+            type="button"
+            role="tab"
+            :aria-selected="homeCheckoutMode === 'pass'"
+            :class="['track-option', { selected: homeCheckoutMode === 'pass' }]"
+            :disabled="homeCheckoutBusy"
+            @click="homeCheckoutMode = 'pass'"
+          >
+            <strong>{{ t('commercial.plus.checkout.directPassTitle') }}</strong>
+            <span class="track-price">{{ selectedPassFormatted }}</span>
+            <small>{{ t('commercial.plus.checkout.directPassNote') }}</small>
+          </button>
+        </div>
+
+        <div v-if="homeCheckoutMode === 'pass'" class="pass-options">
+          <button
+            v-for="opt in effectivePassOptions"
+            :key="opt.months"
+            type="button"
+            :class="['pass-chip', { selected: homePassMonths === opt.months }]"
+            :disabled="homeCheckoutBusy"
+            @click="homePassMonths = opt.months"
+          >
+            <strong>{{ t('commercial.plus.checkout.passMonths', { months: opt.months }) }}</strong>
+            <span>{{ money({ currency: homeCurrency, amountMinor: opt.amountMinor }) }}</span>
+          </button>
+        </div>
+
+        <p v-if="homeCheckoutMessage" :class="['notice', { error: homeCheckoutError }]" role="status">{{ homeCheckoutMessage }}</p>
+
+        <div v-if="homeActiveOrder && homeActiveOrder.approvalUrl && isWaffoCheckoutUrl(homeActiveOrder.approvalUrl) && !isOrderSettled(homeActiveOrder)" class="order-link-box">
+          <span>{{ t('commercial.plus.checkout.waitingPayment') }}</span>
+          <a :href="homeActiveOrder.approvalUrl" target="_blank" rel="noopener noreferrer">{{ t('commercial.checkout.openCheckout') }} ↗</a>
+        </div>
+
+        <label class="consent-checkbox">
+          <input v-model="homeAcceptedLegal" type="checkbox" :disabled="homeCheckoutBusy" />
+          <span>
+            {{ t('commercial.checkout.legalNote') }}
+            <a :href="termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
+            {{ t('commercial.checkout.and') }}
+            <a :href="privacyUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.privacy') }}</a>.
+            {{ homeWithdrawalConsentNote }}
+          </span>
+        </label>
+
+        <div class="dialog-actions">
+          <button type="submit" class="primary-btn" :disabled="homeCheckoutBusy || !homeAcceptedLegal">
+            {{ homeCheckoutBusy ? t('commercial.checkout.preparing') : t('commercial.plus.checkout.continueWaffo', { amount: homeCheckoutTotalFormatted }) }}
+          </button>
+          <button
+            v-if="canPayHomeFromWallet"
+            type="button"
+            class="secondary wallet-btn"
+            :disabled="homeCheckoutBusy || mutating"
+            @click="subscribeFromWallet"
+          >
+            {{ t('commercial.plus.checkout.payFromWallet', { amount: homeMonthlyPriceFormatted }) }}
+          </button>
+        </div>
+      </form>
+    </dialog>
   </main>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
-import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type WaffoOrder, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusPassOption, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import {
+  createCheckoutIntentKey,
+  getCurrentCheckoutSuccessUrl,
+  getWithdrawalConsentNote,
+  isOrderSettled,
+  isWaffoCheckoutUrl,
+  mapLocaleToWaffoLanguage,
+} from '../../lib/commercialization/waffo'
 import {
   DEFAULT_DEDICATED_FALLBACK_OFFERS,
   DEFAULT_EXAMPLE_WEEKLY_HOURS,
@@ -222,6 +325,44 @@ const dedicatedLiveOffers = ref<DedicatedRentalOffer[]>([])
 const dedicatedRecommendedRegion = ref<string>()
 const dedicatedUserPickedRegion = ref(false)
 const dedicatedSelectedRegion = ref<string>('cn-taiwan-2')
+
+// Together Home dual-track checkout dialog state
+const homeDialogRef = ref<HTMLDialogElement | null>(null)
+const homeCheckoutMode = ref<'subscription' | 'pass'>('subscription')
+const homePassMonths = ref<1 | 3 | 12>(1)
+const homeAcceptedLegal = ref(false)
+const homeCheckoutBusy = ref(false)
+const homeCheckoutError = ref(false)
+const homeCheckoutMessage = ref('')
+const homeActiveOrder = ref<WaffoOrder>()
+let homePollTimer: ReturnType<typeof setInterval> | undefined
+
+const DEFAULT_PASS_OPTIONS: XmclPlusPassOption[] = [
+  { months: 1, amountMinor: 299 },
+  { months: 3, amountMinor: 897 },
+  { months: 12, amountMinor: 2990 },
+]
+const homeCurrency = computed(() => offer.value?.monthlyPrice.currency ?? offer.value?.currency ?? 'USD')
+const homeMonthlyMinor = computed(() => offer.value?.monthlyPrice.amountMinor ?? offer.value?.monthlyPriceMinor ?? 299)
+const homeMonthlyPriceFormatted = computed(() => money({ currency: homeCurrency.value, amountMinor: homeMonthlyMinor.value }))
+const subscriptionTrackEnabled = computed(() => offer.value?.checkoutModes?.subscription.enabled !== false)
+const directPassTrackEnabled = computed(() => offer.value?.checkoutModes?.directPass.enabled !== false)
+const effectivePassOptions = computed(() =>
+  offer.value?.passOptions?.length ? offer.value.passOptions : DEFAULT_PASS_OPTIONS,
+)
+const selectedPassOption = computed(() =>
+  effectivePassOptions.value.find(o => o.months === homePassMonths.value) ?? effectivePassOptions.value[0],
+)
+const selectedPassFormatted = computed(() =>
+  money({ currency: homeCurrency.value, amountMinor: selectedPassOption.value?.amountMinor ?? homeMonthlyMinor.value }),
+)
+const homeCheckoutTotalFormatted = computed(() =>
+  homeCheckoutMode.value === 'subscription' ? homeMonthlyPriceFormatted.value : selectedPassFormatted.value,
+)
+const canPayHomeFromWallet = computed(() =>
+  (balance.value?.available.amountMinor ?? 0) >= homeMonthlyMinor.value,
+)
+const homeWithdrawalConsentNote = computed(() => getWithdrawalConsentNote(locale.value))
 
 const effectiveDedicatedOffers = computed(() =>
   dedicatedLiveOffers.value.length ? dedicatedLiveOffers.value : DEFAULT_DEDICATED_FALLBACK_OFFERS,
@@ -439,7 +580,15 @@ function selectDedicatedTier(tier: 'camp' | 'lodge' | 'village') {
 
 onMounted(() => {
   dedicatedSelectedRegion.value = dedicatedNearestRegion.value
+  window.addEventListener('visibilitychange', onHomeCheckoutReturn)
+  window.addEventListener('focus', onHomeCheckoutReturn)
   window.setTimeout(() => void initializePortal(), 0)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('visibilitychange', onHomeCheckoutReturn)
+  window.removeEventListener('focus', onHomeCheckoutReturn)
+  stopHomeOrderPolling()
 })
 
 async function initializePortal() {
@@ -476,47 +625,133 @@ async function refresh() {
   }
 }
 
-async function subscribe() {
+async function openHomeCheckout() {
   if (!api) return
   await initializeAccountSession()
   if (!accountSession.session) {
     window.location.assign(accountUrl)
     return
   }
-  const requiredMinor = offer.value?.monthlyPrice.amountMinor ?? 299
-  const availableMinor = balance.value?.available.amountMinor
-  if (availableMinor !== undefined && availableMinor < requiredMinor) {
-    redirectToBilling(requiredMinor - availableMinor, offer.value?.monthlyPrice.currency ?? 'USD')
-    return
+  homeCheckoutMode.value = subscriptionTrackEnabled.value ? 'subscription' : 'pass'
+  homeCheckoutError.value = false
+  homeCheckoutMessage.value = ''
+  homeActiveOrder.value = undefined
+  stopHomeOrderPolling()
+  homeDialogRef.value?.showModal()
+}
+
+function closeHomeCheckout() {
+  stopHomeOrderPolling()
+  homeDialogRef.value?.close()
+}
+
+function onHomeDialogClose() {
+  stopHomeOrderPolling()
+}
+
+async function startHomeWaffoCheckout() {
+  if (!api || !homeAcceptedLegal.value) return
+  homeCheckoutBusy.value = true
+  homeCheckoutError.value = false
+  homeCheckoutMessage.value = ''
+  try {
+    const order = await api.createTogetherHomeCheckout({
+      mode: homeCheckoutMode.value,
+      ...(homeCheckoutMode.value === 'pass' ? { months: homePassMonths.value } : {}),
+      language: mapLocaleToWaffoLanguage(locale.value),
+      successUrl: getCurrentCheckoutSuccessUrl(),
+      idempotencyKey: createCheckoutIntentKey('home-checkout'),
+    })
+    homeActiveOrder.value = order
+    if (!order.approvalUrl || !isWaffoCheckoutUrl(order.approvalUrl)) {
+      throw new Error(t('commercial.checkout.unsafeUrl'))
+    }
+    const opened = window.open(order.approvalUrl, '_blank', 'noopener,noreferrer')
+    homeCheckoutMessage.value = opened
+      ? t('commercial.checkout.opened')
+      : t('commercial.checkout.blocked')
+    startHomeOrderPolling()
+  } catch (cause) {
+    homeCheckoutError.value = true
+    homeCheckoutMessage.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
+  } finally {
+    homeCheckoutBusy.value = false
   }
+}
+
+async function subscribeFromWallet() {
+  if (!api) return
   mutating.value = true
-  error.value = false
+  homeCheckoutError.value = false
   try {
     await api.subscribeXmclPlus()
+    closeHomeCheckout()
     await refresh()
   } catch (cause) {
-    if (cause instanceof BillingApiError && cause.code === 'insufficient_balance') {
-      redirectToBilling(
-        Math.max(1, requiredMinor - (balance.value?.available.amountMinor ?? 0)),
-        offer.value?.monthlyPrice.currency ?? 'USD',
-      )
-      return
-    }
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
+    homeCheckoutError.value = true
+    homeCheckoutMessage.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
   } finally {
     mutating.value = false
   }
 }
 
-function redirectToBilling(amountMinor: number, currency: string) {
-  const target = new URL(billingUrl, window.location.href)
-  target.search = new URLSearchParams({
-    reason: 'home-insufficient-balance',
-    amountMinor: String(amountMinor),
-    currency,
-  }).toString()
-  window.location.assign(target)
+function startHomeOrderPolling() {
+  stopHomeOrderPolling()
+  homePollTimer = setInterval(() => {
+    void pollHomeOrder()
+  }, 2500)
+}
+
+function stopHomeOrderPolling() {
+  if (homePollTimer) clearInterval(homePollTimer)
+  homePollTimer = undefined
+}
+
+function onHomeCheckoutReturn() {
+  if (document.visibilityState === 'visible' && homeActiveOrder.value && !isOrderSettled(homeActiveOrder.value)) {
+    void pollHomeOrder()
+  }
+}
+
+async function pollHomeOrder() {
+  if (!api || !homeActiveOrder.value) return
+  try {
+    const updated = await api.getOrder(homeActiveOrder.value.orderId)
+    homeActiveOrder.value = updated
+    if (updated.fulfillment?.status === 'fulfilled' || (updated.status === 'completed' && !updated.intent)) {
+      stopHomeOrderPolling()
+      await refresh()
+      closeHomeCheckout()
+      message.value = t('commercial.plus.checkout.activated')
+      error.value = false
+    } else if (updated.fulfillment?.status === 'failed') {
+      stopHomeOrderPolling()
+      homeCheckoutError.value = true
+      homeCheckoutMessage.value = t('commercial.plus.checkout.fulfillmentFailed')
+      await refresh()
+    } else if (updated.status === 'cancelled' || updated.status === 'failed') {
+      stopHomeOrderPolling()
+      homeCheckoutError.value = true
+      homeCheckoutMessage.value = t('commercial.plus.checkout.paymentNotCompleted')
+    }
+  } catch {
+    // Keep polling on transient network error
+  }
+}
+
+async function reactivate() {
+  if (!api) return
+  mutating.value = true
+  error.value = false
+  try {
+    await api.reactivateXmclPlus()
+    await refresh()
+  } catch (cause) {
+    error.value = true
+    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.plus.subscribeError')
+  } finally {
+    mutating.value = false
+  }
 }
 
 async function cancel() {
@@ -632,6 +867,90 @@ button.secondary { background: transparent; border-color: color-mix(in srgb, var
 button:disabled { cursor: not-allowed; opacity: .55; }
 .service-legal { border-top: 1px solid var(--xmcl-line); color: var(--xmcl-muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 14px; margin-top: 64px; padding-top: 18px; }
 .service-legal a { color: var(--xmcl-ink); font-weight: 750; }
+.billing-source-tag { color: var(--xmcl-muted); font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+.reactivate-row { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; width: 100%; }
+.home-checkout-dialog {
+  background: var(--xmcl-panel);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 16px;
+  color: var(--xmcl-ink);
+  max-width: 520px;
+  padding: 26px;
+  width: calc(100% - 32px);
+}
+.home-checkout-dialog::backdrop { background: rgba(0, 0, 0, .55); }
+.home-checkout-dialog form { display: grid; gap: 16px; position: relative; }
+.home-checkout-dialog h2 { font-size: 22px; margin-top: -6px; }
+.home-checkout-dialog .dialog-close {
+  background: transparent;
+  border: 1px solid var(--xmcl-line);
+  border-radius: 8px;
+  color: var(--xmcl-ink);
+  font-size: 18px;
+  line-height: 1;
+  padding: 4px 10px;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.track-switcher { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.track-option {
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 12px;
+  color: var(--xmcl-ink);
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  text-align: left;
+}
+.track-option.selected {
+  background: color-mix(in srgb, var(--xmcl-lime) 20%, var(--xmcl-paper));
+  border-color: var(--xmcl-ink);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--xmcl-lime) 45%, transparent);
+}
+.track-option .track-price { font-size: 16px; font-weight: 850; }
+.track-option small { color: var(--xmcl-muted); font-size: 11px; font-weight: 500; line-height: 1.4; }
+.pass-options { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pass-chip {
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  color: var(--xmcl-ink);
+  display: grid;
+  gap: 2px;
+  padding: 10px;
+  text-align: center;
+}
+.pass-chip.selected {
+  background: color-mix(in srgb, var(--xmcl-lime) 25%, var(--xmcl-paper));
+  border-color: var(--xmcl-ink);
+}
+.order-link-box {
+  align-items: center;
+  background: var(--xmcl-paper);
+  border: 1px solid var(--xmcl-line);
+  border-radius: 10px;
+  display: flex;
+  font-size: 12px;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.order-link-box a { color: var(--xmcl-orange); font-weight: 800; text-decoration: none; }
+.consent-checkbox {
+  align-items: flex-start;
+  color: var(--xmcl-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: 11px;
+  gap: 8px;
+  line-height: 1.45;
+}
+.consent-checkbox input { flex: 0 0 auto; margin-top: 2px; }
+.consent-checkbox a { color: var(--xmcl-ink); font-weight: 700; }
+.dialog-actions { display: grid; gap: 8px; }
+.dialog-actions .wallet-btn { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 @media (max-width: 1100px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan-description { min-height: 0; } }
 @media (max-width: 860px) { .plus-hero, .shared-experience, .runtime-story { grid-template-columns: 1fr; } .plus-hero { align-items: start; gap: 28px; } .hero-note { max-width: 420px; } .shared-experience, .runtime-story { gap: 36px; } }
 @media (max-width: 600px) { .plus-portal { padding-inline: 16px; } .sign-in { align-items: stretch; flex-direction: column; } .account-overview, .plan-grid, .shared-features { grid-template-columns: 1fr; } .account-overview article + article { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); } .shared-features article { padding: 18px 0; } .shared-features article + article { border-left: 0; border-top: 1px solid var(--xmcl-line); } .plan-card { padding: 22px; } }

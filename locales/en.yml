@@ -711,6 +711,21 @@ commercial:
       the launcher works without a Together account.
     serviceOperator: XMCL Together is an optional online service operated by CI010.
     storyLink: The story of XMCL
+    reactivate: Reactivate
+    billingSourceWaffo: Auto-renew via Waffo
+    checkout:
+      title: Choose how to pay for Together Home
+      autoRenewTitle: Auto-Renew Monthly
+      autoRenewNote: Auto-renew · Card / Apple Pay / Google Pay
+      directPassTitle: One-Time Direct Pass
+      directPassNote: One-time · Supports WeChat Pay, Card, Apple/Google Pay · No $5 wallet minimum
+      passMonths: '{months} mo'
+      continueWaffo: Continue to Waffo Checkout ({amount})
+      payFromWallet: Or pay {amount} from wallet balance
+      waitingPayment: Waiting for Waffo checkout to finish…
+      activated: Together Home is now active!
+      fulfillmentFailed: Payment succeeded and was credited to your wallet, but activation needs a retry.
+      paymentNotCompleted: Payment was not completed. You can try again anytime.
     catalog:
       heroNote: Four plans. One will fit your group.
       eyebrow: Choose a plan
@@ -931,6 +946,54 @@ commercial:
       releasing: Confirming the cloud server is released and settling runtime billing…
       released: World is safely archived in cloud storage. Hourly billing is paused.
       failed: Startup did not complete. Unused pre-readiness reservations are refunded automatically.
+    topUpNow: Top up now
+    hoursShort: hrs
+    poolLabel: Server Runtime Pool
+    friendsCanChipIn: Friends can chip in
+    chipInLinkBtn: Chip-In Link / AA
+    graceBannerTitle: 'Low balance — Grace period active: {time} left before world saves & stops'
+    graceBannerDesc: Add funds or share your Friend Chip-In link to keep the server running without interruption.
+    addFundsNow: Add Funds Now
+    copyFriendLink: Copy Friend Chip-In Link
+    pastDueTitle: 'Monthly base fee ({amount}) past due — world is safely preserved'
+    pastDueDesc: Top up your wallet to reactivate this server and resume playing anytime.
+    addFundsReactivate: Add Funds to Reactivate
+    starterBaseRequired: 'base {base} · recommended 2h start buffer {buffer}'
+    payWithWaffoToggle: Pay with Waffo
+    starterPackTitle: Starter Pack One-Step Checkout
+    starterPackDesc: Pay the monthly base fee plus initial runtime credit in a single Waffo checkout.
+    baseOnly: Base fee only
+    noExtraRuntime: No extra runtime credit
+    starterTotal: 'Total {total}'
+    payAndCreate: 'Pay {amount} & Create Server'
+    starterFulfilled: Server created and ready!
+    starterFulfillmentFailed: Payment succeeded and funds are safely credited to your wallet. Click Create to finish setting up your server.
+    shareModalEyebrow: FRIEND AA / CHIP-IN
+    shareModalTitle: 'Share runtime pool for "{name}"'
+    shareModalDesc: Anyone with this link can chip in directly to this server’s exclusive runtime pool without signing in.
+    totalContributed: Total contributed
+    contributorsCount: Contributions
+    copyLink: Copy link
+    shareDisabledNote: Share link is currently disabled. Generate a link to let friends chip in.
+    generateLink: Generate Chip-In Link
+    rotateLink: Rotate Link
+    disableLink: Disable Link
+  fund:
+    eyebrow: FRIEND CHIP-IN / AA
+    invalidTitle: Funding link unavailable
+    invalidDesc: This server chip-in link is invalid, expired, or has been disabled by the server owner.
+    exploreTogether: Explore XMCL Together
+    currentPool: Current Server Pool
+    totalContributed: Total Friend Contributions
+    contributions: '{count} contributions'
+    trustNote: 100% of your contribution goes exclusively to this server’s runtime pool (cannot be spent on other services or withdrawn).
+    estimatedPlayTime: '{amount} ≈ ~{hours} hours of {tier} play time'
+    nicknameLabel: Your nickname (optional)
+    nicknamePlaceholder: e.g. Alex
+    chipInCta: 'Chip in {amount} via Waffo'
+    thanksTitle: Thank you for chipping in!
+    thanksDesc: 'The server runtime pool has been updated (~{hours} hours available).'
+    chipInAgain: Chip in again
 themes:
   nav: Themes
   kicker: Community Gallery

@@ -35,6 +35,7 @@ import GuideDocFooter from './components/GuideDocFooter.vue'
 import DocumentationHub from './components/DocumentationHub.vue'
 import AsideLastUpdated from './components/AsideLastUpdated.vue'
 import NavLanguageSelector from './components/NavLanguageSelector.vue'
+import DedicatedServerFund from './components/commercialization/DedicatedServerFund.vue'
 
 const supportedLocales = ['ar', 'be', 'bn', 'de', 'el', 'en', 'es-MX', 'es', 'fr-CA', 'fr', 'hi', 'hr', 'hu', 'it', 'jp', 'jv', 'kk', 'ko', 'lol', 'pl', 'pt', 'ro', 'ru', 'sl', 'tr', 'uk', 'vi', 'zh-TW', 'zh']
 
@@ -142,5 +143,6 @@ export default {
     app.component('AppLabymodPicture', AppLabymodPicture)
     app.component('LogViewer', LogViewer)
     app.component('DocumentationHub', DocumentationHub)
+    app.component('DedicatedServerFund', DedicatedServerFund)
   },
 }

@@ -24,6 +24,7 @@
       <article>
         <span>Together Home</span>
         <strong>{{ plusStatus }}</strong>
+        <small v-if="plusBillingSourceLabel" class="source-pill">{{ plusBillingSourceLabel }}</small>
         <small>{{ plusPeriod }}</small>
       </article>
       <article>
@@ -88,6 +89,15 @@ const plusPeriod = computed(() =>
     ? periodLabel(subscription.value.currentPeriodEndsAt, subscription.value.cancelAtPeriodEnd)
     : '—'
 )
+const plusBillingSourceLabel = computed(() => {
+  const sub = subscription.value
+  if (!sub || sub.status === 'cancelled') return ''
+  if (sub.billingSource === 'waffo_subscription') {
+    const suffix = sub.paymentLast4 ? ` · •••• ${sub.paymentLast4}` : ''
+    return `${t('commercial.plus.billingSourceWaffo')}${suffix}`
+  }
+  return ''
+})
 
 onMounted(async () => {
   await initializeAccountSession()
