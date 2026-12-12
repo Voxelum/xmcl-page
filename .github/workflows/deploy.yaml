@@ -23,9 +23,16 @@ on:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  deploy_production:
+    name: Deploy Production (www.xmcl.app)
+    if: github.ref_name == 'master'
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_name == 'staging' && 'staging' || 'production' }}
+    concurrency:
+      group: xmcl-page-deploy-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://www.xmcl.app
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,8 +46,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .vitepress/cache/github
-          key: github-data-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: github-data-v1-prod-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
+            github-data-v1-prod-
             github-data-v1-
       - uses: pnpm/action-setup@v4
         with:
@@ -51,27 +59,24 @@ jobs:
           node-version: 20
       - name: "Install"
         run: "pnpm i"
-      - name: "Build"
+      - name: "Build (production)"
         run: "pnpm run build"
         env:
           DEV: false
           PROD: true
           VITE_GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
-          VITE_COMMERCIAL_API_BASE: ${{ github.ref_name == 'staging' && 'https://api-staging.xmcl.app' || 'https://api.xmcl.app' }}
-          VITE_BILLING_API_BASE: ${{ github.ref_name == 'staging' && 'https://api-staging.xmcl.app' || 'https://api.xmcl.app' }}
-          VITE_SHARED_HOSTING_API_BASE: ${{ github.ref_name == 'staging' && 'https://api-staging.xmcl.app' || 'https://api.xmcl.app' }}
-          VITE_DEDICATED_RENTAL_ENABLED: ${{ github.ref_name == 'staging' && 'true' || 'false' }}
-          VITE_ADMIN_API_BASE: ${{ github.ref_name == 'staging' && 'https://api-staging.xmcl.app' || 'https://api.xmcl.app' }}
-          VITE_DISABLE_APPEARANCE: ${{ github.ref_name == 'staging' && 'true' || 'false' }}
+          VITE_COMMERCIAL_API_BASE: https://api.xmcl.app
+          VITE_BILLING_API_BASE: https://api.xmcl.app
+          VITE_SHARED_HOSTING_API_BASE: https://api.xmcl.app
+          VITE_DEDICATED_RENTAL_ENABLED: 'false'
+          VITE_ADMIN_API_BASE: https://api.xmcl.app
+          VITE_DISABLE_APPEARANCE: 'false'
       - uses: actions/setup-python@v5
-        if: github.ref == 'refs/heads/master'
         with:
           python-version: '3.12'
       - name: Generate the published theme registry and assets
-        if: github.ref == 'refs/heads/master'
         run: python -B scripts/theme_catalog.py --output .vitepress/dist
       - name: Deploy Azure
-        if: github.ref_name == 'master'
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
@@ -84,15 +89,69 @@ jobs:
           skip_app_build: true
           skip_api_build: true
       - name: Deploy Cloudflare Pages production
-        if: github.ref_name == 'master'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           command: pages deploy .vitepress/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'xmcl-page' }}
-      - name: Deploy Cloudflare Pages staging
-        if: github.ref_name == 'staging'
+
+  deploy_staging:
+    name: Deploy Staging (staging.xmcl.app)
+    if: github.ref_name == 'master' || github.ref_name == 'staging'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: xmcl-page-deploy-staging
+      cancel-in-progress: false
+    environment:
+      name: staging
+      url: https://staging.xmcl.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/checkout@v4
+        with:
+          repository: voxelum/minecraft-launcher-core-node
+          path: src/en/core
+          ref: 'gh-pages'
+      - name: Restore GitHub data cache
+        uses: actions/cache@v4
+        with:
+          path: .vitepress/cache/github
+          key: github-data-v1-staging-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            github-data-v1-staging-
+            github-data-v1-
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.3.0
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: "Install"
+        run: "pnpm i"
+      - name: "Build (staging)"
+        run: "pnpm run build"
+        env:
+          DEV: false
+          PROD: true
+          VITE_GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
+          VITE_COMMERCIAL_API_BASE: https://api-staging.xmcl.app
+          VITE_BILLING_API_BASE: https://api-staging.xmcl.app
+          VITE_SHARED_HOSTING_API_BASE: https://api-staging.xmcl.app
+          VITE_DEDICATED_RENTAL_ENABLED: 'true'
+          VITE_ADMIN_API_BASE: https://api-staging.xmcl.app
+          VITE_DISABLE_APPEARANCE: 'true'
+      - name: Deploy Cloudflare Pages staging (xmcl-page-staging -> staging.xmcl.app)
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy .vitepress/dist --project-name=${{ vars.CLOUDFLARE_PAGES_STAGING_PROJECT || 'xmcl-page-staging' }} --branch=staging
+      - name: Deploy Cloudflare Pages staging preview alias (staging.xmcl-page.pages.dev)
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
