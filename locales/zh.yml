@@ -515,14 +515,6 @@ commercial:
     refresh: 刷新
     refreshing: 正在刷新…
     signIn: 登录
-  playModes:
-    label: 选择朋友们一起玩的方式
-    plusEyebrow: 好友主机
-    plusTitle: Together Home
-    plusDescription: 本地启动世界，直连遇到困难时由 Together 保证联机体验。
-    serverEyebrow: 持久在线
-    serverTitle: Together Camp、Lodge 或 Village
-    serverDescription: 即使房主不在线，也让同一个持久世界随时开放。
   billing:
     eyebrow: XMCL 账单
     title: 账单与余额
@@ -588,77 +580,12 @@ commercial:
     restoreFailed: 无法恢复上次结账；重试仍会使用同一付款意图。
     newIntent: 现在可以创建新的付款意图，请勿继续使用之前的 Waffo 链接。
   server:
-    eyebrow: XMCL 联机 / 持久在线
-    title: 给朋友们一个随时准备好的世界。
-    description: 给朋友们一个随时在线的模组世界，不必再让某个人一直开着电脑。
-    storyLink: XMCL 的悲伤往事
-    billingLink: 账单与余额
-    from: 起
-    priceSuffix: / 月 + 运行时费用
-    experienceEyebrow: TOGETHER CAMP · LODGE · VILLAGE
-    experienceTitle: 不依赖房主，也不必等某个人上线。
-    experienceDescription: 把朋友们的模组世界放在持久基础设施上，并选择适合整合包的性能。
-    alwaysAvailable: 世界随时可用
-    performancePlans: 档性能配置
-    aiBonus: 每月赠送 AI units
-    alwaysOnTitle: 世界属于所有朋友
-    alwaysOnDescription: 不再依赖某一位玩家的电脑和时间，大家随时都能回到同一个持久世界。
-    rightSizeTitle: 为整合包选择合适性能
-    rightSizeDescription: 按当前整合包选择合适的性能、内存和存储，需要时再升级。
-    signInTitle: 登录后管理服务器
-    signInDescription: 服务器套餐和订阅都属于你的 XMCL 账户。
-    overview: 服务器订阅
-    yourServer: 你的服务器套餐
     balance: 余额
     addFunds: 充值
-    paymentDue: 订阅待付款，充值足够余额后会自动恢复。
-    cancelsOn: 将于 {date} 取消。
-    renewsOn: 将于 {date} 续期。
     cancel: 取消套餐
-    plansEyebrow: 共享托管
-    choosePlan: 选择套餐
-    planDescription: 月费加服务器运行时计费；每个有效套餐都赠送用于整合包与服务器配置的 AI 协助额度。
     current: 当前
-    perMonth: / 月
-    runtimePrice: + 每运行小时 {amount}
-    cpu: CPU
-    cpuValue: "{count} vCPU"
-    memory: 内存
-    storage: 持久存储
-    includedAi: 赠送 AI 协助
-    includedAiValue: 每月 200,000 units
-    select: 选择 {plan}
-    selected: 已选择
-    unavailable: 不可选择
-    noPlans: 当前没有已发布的共享托管套餐。
-    loadError: 无法加载服务器套餐。
     subscribeError: 无法创建订阅。
     cancelError: 无法取消订阅。
-    managerEyebrow: 你的托管服务器
-    managerTitle: 服务器管理
-    managerDescription: 每台服务器独立运行和计费；在这里查看状态并控制开关。
-    serverNumber: "{plan} 服务器 {number}"
-    start: 启动服务器
-    stop: 停止服务器
-    cpuUsage: CPU 使用率
-    memoryUsage: 内存使用
-    launcherGuide: 模组、整合包、世界和其他具体设置请前往 XMCL 启动器调整。
-    operationError: 无法更改服务器状态。
-    status:
-      pending: 等待容量
-      queued: 等待容量
-      ready: 已停止
-      starting: 正在启动
-      running: 运行中
-      stopping: 正在停止并保存
-      payment_due: 待付款
-      failed: 需要处理
-      retained: 存档保留中
-      deleted: 已删除
-    plusEyebrow: 更喜欢好友主机？
-    plusTitle: 也可以从自己的电脑开世界。
-    plusDescription: Together 让好友直联更加可靠，并赠送同样用于排查整合包问题的 AI 协助。
-    plusAction: 查看好友联机
   plus:
     eyebrow: XMCL TOGETHER
     title: 一起玩的朋友，才是玩 Minecraft 最高级的配置。
@@ -666,9 +593,6 @@ commercial:
     projectBoundary: XMCL 始终免费并保持开源。Together 是可选服务，不登录 Together 账户也能使用启动器。
     serviceOperator: XMCL Together 是由 CI010 运营的可选在线服务。
     storyLink: XMCL 的故事
-    perMonth: / 月
-    from: 起
-    priceSuffix: / 月
     catalog:
       heroNote: 四种方案，总有一个适合你们。
       eyebrow: 选择方案
@@ -717,8 +641,6 @@ commercial:
       pauseTitle: 不玩就暂停
       pauseDescription: 暂停后停止运行时计费，下次从原来的世界继续。
     confirm:
-      serverNumber: "{plan} 服务器 #{number}"
-      addAnother: 再购买一台
       close: 关闭
       purchaseEyebrow: 创建新服务器
       cancelEyebrow: 取消服务器
@@ -737,14 +659,6 @@ commercial:
       back: 返回
       purchase: 确认购买
       cancel: 确认取消
-    experienceEyebrow: TOGETHER HOME · 好友主机
-    experienceTitle: 少排查问题，多和朋友待在同一个世界。
-    experienceDescription: Together 帮你们解决整合包问题，并在无法直连时维持顺畅联机。
-    networkLocations: 个全球中继节点
-    automatic: 自动
-    nearestRelay: 选择就近节点
-    guided: 智能
-    modpackHelp: 排查整合包问题
     signInTitle: 登录后管理 Together
     signInDescription: Together 订阅和额度都属于你的 XMCL 账户。
     disabled: 此部署未启用 Together。
@@ -754,11 +668,6 @@ commercial:
     subscribe: 购买 Together Home
     cancel: 取消订阅
     addFunds: 充值
-    inactiveTitle: 开通 XMCL Together
-    inactiveDescription: 使用 XMCL 现金余额订阅，首月费用将立即扣除。
-    activeTitle: XMCL Together 已生效
-    paymentDueTitle: 等待付款
-    paymentDueDescription: 请向账单余额充值以恢复 Together。
     renewsOn: 将于 {date} 续费。
     cancelsOn: 权益将保留至 {date}。
     status:
@@ -766,30 +675,13 @@ commercial:
       active: 已生效
       payment_due: 等待付款
       cancelled: 已取消
-    allowancesEyebrow: 你的每月用量
-    allowancesTitle: 体验背后的服务额度
     aiAllowance: 剩余 AI 协助额度
     aiUnits: 剩余加权 token units
     aiUsage: 已使用 {consumed} / 共 {included}
-    aiFormula: 用量 = 未命中缓存的输入 + ceil(命中缓存的输入 × 0.1) + 输出 × 4。
     turnAllowance: 联机中继
     turnEgress: 认证中继流量
     turnUsage: 已使用 {consumed} / 共 {included}
-    remainingUnavailable: 暂无剩余额度数据。
     meteringUnavailable: 用量计量尚未接入；这里显示的是包含额度，不是剩余额度。
-    sourcesTitle: 当前额度来源
-    source:
-      plus: Together：{ai} AI units 和 {turn} 联机中继
-      shared_hosting: 服务器套餐：{ai} AI units，不含 TURN
-    serverBonus: 每个有效服务器套餐每月另赠 200,000 AI units，用于协助整合包和服务器配置。
-    aiTitle: 先把整合包顺利跑起来
-    aiDescription: 协助诊断崩溃、依赖冲突和配置问题，不必再让某个朋友兼职做全队的技术支持。
-    turnTitle: 再让每个人稳定连进来
-    turnDescription: XMCL 会优先尝试直连；遇到网络或路由器限制时，自动使用最近的可用中继节点。
-    serverEyebrow: 还不够？
-    serverTitle: 给大家一个随时在线的世界。
-    serverDescription: 当好友主机已经不够用时，可以租用带持久存储和可选性能配置的 XMCL 独立服务器。
-    serverAction: 查看服务器套餐
   accountLinks:
     title: XMCL 服务
     plusTitle: 查看 Together
@@ -797,17 +689,12 @@ commercial:
     billingEyebrow: 账单
     billingTitle: 余额与记录
     billingDescription: 充值并查看扣费记录。
-    serverEyebrow: 服务器
-    serverTitle: 共享托管
-    serverDescription: 选择服务器套餐并管理订阅。
   dedicated:
     eyebrow: 云端服务器 · 预览版
     title: 按需启停的云端 Minecraft 服务器
     description: 游玩时按需启动云端服务器，停服后自动校验并归档存档、释放主机并停止小时计费。
     refresh: 刷新
-    stagingBadge: 预览
     perMonth: / 月
-    hourlyRate: '+ {hourly} / 运行小时 · 每次开机最低计费 {hours} 小时'
     perHourShort: /小时
     namePlaceholder: 服务器名称（可选）
     subdomainPlaceholder: 子域名（可选）
@@ -832,7 +719,6 @@ commercial:
     copied: 已复制
     lastSaved: '最新存档：{size} · {time}'
     noSnapshotYet: 首次启动将自动创建新世界。
-    empty: 还没有云端服务器，从上方套餐创建一个即可开始。
     loadError: 无法加载服务器列表。
     createError: 无法创建服务器。
     startError: 无法启动服务器。
@@ -845,8 +731,6 @@ commercial:
     fromPerHour: "{price}/小时起"
     createDialogEyebrow: 新建云端服务器
     createDialogTitle: "创建 {plan}"
-    recommended: 推荐
-    regionComingSoon: 即将开放
     console: 控制台
     hideConsole: 收起控制台
     consoleTitle: 实时控制台

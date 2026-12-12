@@ -117,70 +117,11 @@ test('Billing client refreshes an invalid access token and retries with the new 
   assert.deepEqual(authorization, ['DPoP stale-token', 'DPoP refreshed-token'])
 })
 
-test('Billing client reads plans and sends idempotent subscription mutations', async () => {
-  const requests: Array<{ url: string; init: RequestInit }> = []
-  const api = new BillingApiClient({
-    baseUrl: 'https://billing.example.test',
-    getSessionBearer: () => 'session-token',
-    createIdempotencyKey: (() => {
-      let index = 0
-      return () => `subscription-intent-${++index}`
-    })(),
-    fetch: async (url, init) => {
-      requests.push({ url: String(url), init: init ?? {} })
-      return new Response(JSON.stringify(
-        String(url).endsWith('/plans')
-          ? []
-          : {
-              subscriptionId: 'subscription-1',
-              planId: 'shared-small',
-              status: 'active',
-              currentPeriodStartedAt: '2026-08-11T00:00:00.000Z',
-              currentPeriodEndsAt: '2026-09-11T00:00:00.000Z',
-              createdAt: '2026-08-11T00:00:00.000Z',
-              updatedAt: '2026-08-11T00:00:00.000Z',
-              plan: {},
-            },
-      ), { status: 200 })
-    },
-  })
-
-  await api.getSharedHostingPlans()
-  await api.getSharedHostingRegions()
-  await api.createSharedHostingSubscription('shared-small', 'nrt')
-  await api.cancelSharedHostingSubscription('subscription-1')
-  await api.listSharedHostingServices()
-  await api.startSharedHostingService('service-1')
-  await api.stopSharedHostingService('service-1')
-
-  assert.equal(requests[0].url, 'https://billing.example.test/v1/shared-hosting/plans')
-  assert.equal(requests[1].url, 'https://billing.example.test/v1/shared-hosting/regions')
-  assert.equal(requests[2].init.body, JSON.stringify({ planId: 'shared-small', regionId: 'nrt' }))
-  assert.equal(new Headers(requests[2].init.headers).get('Idempotency-Key'), 'subscription-intent-1')
-  assert.equal(
-    requests[3].url,
-    'https://billing.example.test/v1/shared-hosting/subscriptions/subscription-1/cancel',
-  )
-  assert.equal(new Headers(requests[3].init.headers).get('Idempotency-Key'), 'subscription-intent-2')
-  assert.equal(requests[4].url, 'https://billing.example.test/v1/shared-hosting/services')
-  assert.equal(
-    requests[5].url,
-    'https://billing.example.test/v1/shared-hosting/services/service-1/start',
-  )
-  assert.equal(new Headers(requests[5].init.headers).get('Idempotency-Key'), 'subscription-intent-3')
-  assert.equal(
-    requests[6].url,
-    'https://billing.example.test/v1/shared-hosting/services/service-1/stop',
-  )
-  assert.equal(new Headers(requests[6].init.headers).get('Idempotency-Key'), 'subscription-intent-4')
-})
-
-test('Billing client preserves the service base path in requests and DPoP proofs', async () => {
+test('Billing client preserves a base path in requests and DPoP proofs', async () => {
   const requests: string[] = []
   const proofs: Array<{ method: string; url: string; accessToken?: string }> = []
   const api = new BillingApiClient({
-    baseUrl: 'https://billing.example.test',
-    sharedHostingServiceBaseUrl: 'https://services.example.test/api',
+    baseUrl: 'https://billing.example.test/api',
     getSession: () => ({
       accessToken: 'dpop-session-token',
       tokenType: 'DPoP',
@@ -192,18 +133,18 @@ test('Billing client preserves the service base path in requests and DPoP proofs
     },
     fetch: async (url) => {
       requests.push(String(url))
-      return new Response(JSON.stringify([]), { status: 200 })
+      return new Response(JSON.stringify({ items: [] }), { status: 200 })
     },
   })
 
-  await api.listSharedHostingServices()
+  await api.listOrders()
 
   assert.deepEqual(requests, [
-    'https://services.example.test/api/v1/shared-hosting/services',
+    'https://billing.example.test/api/v1/billing/orders',
   ])
   assert.deepEqual(proofs, [{
     method: 'GET',
-    url: 'https://services.example.test/api/v1/shared-hosting/services',
+    url: 'https://billing.example.test/api/v1/billing/orders',
     accessToken: 'dpop-session-token',
   }])
 })

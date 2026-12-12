@@ -314,7 +314,7 @@
     <!-- Create Server Modal Dialog -->
     <dialog ref="createDialogRef" class="create-dialog" @close="onCreateDialogClose">
       <form v-if="createTargetOffer" method="dialog" @submit.prevent="submitCreateDialog">
-        <button type="button" class="dialog-close" :aria-label="t('commercial.plus.confirm.close')" @click="closeCreateDialog">×</button>
+        <button type="button" class="dialog-close" :aria-label="t('commercial.dedicated.close')" @click="closeCreateDialog">×</button>
         <p class="eyebrow">{{ t('commercial.dedicated.createDialogEyebrow') }}</p>
         <h2>{{ t('commercial.dedicated.createDialogTitle', { plan: tierTitle(createTargetOffer) }) }}</h2>
         <div class="create-summary">
@@ -383,6 +383,8 @@ import {
   DedicatedRentalApiClient,
   DedicatedRentalApiError,
   formatDedicatedAddress,
+  getDedicatedTierLimits,
+  inferDedicatedOfferTier,
   isDedicatedTransitionalStage,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalConsoleSnapshot,
@@ -390,6 +392,7 @@ import {
   type DedicatedRentalServerSettings,
   type DedicatedRentalServiceRecord,
 } from '../../lib/commercialization/dedicatedRental'
+import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
 
 const props = defineProps<{
   apiBaseUrl: string
@@ -413,15 +416,12 @@ const createDraftName = ref('')
 const createDraftSubdomain = ref('')
 const createDialogError = ref('')
 const loading = ref(false)
-const loaded = ref(false)
 const busy = ref(false)
 const busyServiceId = ref<string>()
 const copiedServiceId = ref<string>()
 const notice = ref('')
 const noticeError = ref(false)
-const offers = ref<DedicatedRentalOffer[]>([])
 const dnsBaseDomain = ref<string>()
-const recommendedRegionCode = ref<string>()
 const services = ref<DedicatedRentalServiceRecord[]>([])
 const editingSubdomainServiceId = ref<string>()
 const editingSubdomainValue = ref('')
@@ -476,11 +476,13 @@ const suggestedSubdomain = computed(() => {
 const api = computed(() => props.enabled && props.apiBaseUrl
   ? new DedicatedRentalApiClient({
       baseUrl: props.apiBaseUrl,
-      getSession: async () => {
-        await initializeAccountSession()
-        return accountSession.session
-      },
-      refreshSession: refreshAccountSession,
+      ...createAccountSessionAuth(
+        async () => {
+          await initializeAccountSession()
+          return accountSession.session
+        },
+        refreshAccountSession,
+      ),
     })
   : undefined)
 
@@ -491,9 +493,7 @@ const hasTransitionalService = computed(() =>
 watch(() => accountSession.session?.accountId, (accountId) => {
   if (props.enabled && accountId) void refresh()
   else {
-    offers.value = []
     services.value = []
-    loaded.value = false
     stopPolling()
     stopConsolePolling()
   }
@@ -542,11 +542,9 @@ function onCreateDialogClose() {
 
 defineExpose({ openCreateDialog })
 
-function tierLimits(offer: Pick<DedicatedRentalOffer, 'tier' | 'offerId'>): { viewDistance: number; maxPlayers: number } {
-  const tier = offer.tier
-  if (tier === 'village' || offer.offerId.includes('village')) return { viewDistance: 16, maxPlayers: 40 }
-  if (tier === 'lodge' || offer.offerId.includes('lodge')) return { viewDistance: 12, maxPlayers: 20 }
-  return { viewDistance: 10, maxPlayers: 10 }
+function tierLimits(offer: Pick<DedicatedRentalOffer, 'tier' | 'offerId' | 'displayName'>): { viewDistance: number; maxPlayers: number } {
+  const limits = getDedicatedTierLimits(inferDedicatedOfferTier(offer))
+  return { viewDistance: limits.maxViewDistance, maxPlayers: limits.maxPlayers }
 }
 
 function tierTitle(offer: DedicatedRentalOffer) {
@@ -624,9 +622,7 @@ async function refresh() {
       api.value.listOffersCatalog(),
       api.value.listServices(),
     ])
-    offers.value = catalog.offers
     dnsBaseDomain.value = catalog.dnsBaseDomain
-    recommendedRegionCode.value = catalog.recommendedRegionCode
     emit('catalogLoaded', {
       offers: catalog.offers,
       recommendedRegionCode: catalog.recommendedRegionCode,
@@ -638,17 +634,14 @@ async function refresh() {
       const running = nextServices.find((s) => s.activeAllocation)
       if (running) openConsoleServiceId.value = running.serviceId
     }
-    loaded.value = true
     notice.value = ''
   } catch (err) {
     if (err instanceof DedicatedRentalApiError && err.status === 404) {
-      offers.value = []
       services.value = []
-      loaded.value = true
       return
     }
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.loadError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.loadError')
   } finally {
     loading.value = false
   }
@@ -770,7 +763,7 @@ async function sendConsoleCommand(serviceId: string) {
     window.setTimeout(() => void refreshConsole(serviceId), 1200)
   } catch (err) {
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.consoleError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.consoleError')
   } finally {
     sendingCommand.value = false
   }
@@ -826,7 +819,7 @@ async function saveSettings(service: DedicatedRentalServiceRecord) {
     notice.value = t('commercial.dedicated.settingsSaved')
   } catch (err) {
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.settingsError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.settingsError')
   } finally {
     savingSettings.value = false
   }
@@ -859,7 +852,7 @@ async function cancelService(service: DedicatedRentalServiceRecord) {
     notice.value = t('commercial.dedicated.cancelled')
   } catch (err) {
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.cancelError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.cancelError')
   } finally {
     busyServiceId.value = undefined
   }
@@ -893,7 +886,7 @@ async function stopService(service: DedicatedRentalServiceRecord) {
     await refresh()
   } catch (err) {
     noticeError.value = true
-    notice.value = err instanceof Error ? err.message : t('commercial.dedicated.stopError')
+    notice.value = formatDedicatedError(err, 'commercial.dedicated.stopError')
   } finally {
     busyServiceId.value = undefined
   }
@@ -1020,28 +1013,6 @@ function formatDateTime(iso: string) {
 .eyebrow { color: var(--xmcl-orange); font-size: 10px; font-weight: 850; letter-spacing: .13em; margin: 0; text-transform: uppercase; }
 .dedicated-notice { background: color-mix(in srgb, var(--xmcl-ink) 5%, transparent); border: 1px solid var(--xmcl-line); border-radius: 10px; font-size: 13px; margin: 0; padding: 12px 14px; }
 .dedicated-notice.error { border-color: #bd3f2b; color: #bd3f2b; }
-.region-bar { display: flex; flex-wrap: wrap; gap: 8px; }
-.region-pill { align-items: center; background: transparent; border: 1px solid var(--xmcl-line); border-radius: 999px; color: var(--xmcl-ink); cursor: pointer; display: inline-flex; font-size: 12px; font-weight: 700; gap: 6px; padding: 7px 14px; }
-.region-pill.active { background: var(--xmcl-lime); border-color: var(--xmcl-ink); color: #17211f; }
-.region-pill-meta { font-size: 10px; font-weight: 600; opacity: .7; }
-.region-pill-badge { background: color-mix(in srgb, var(--xmcl-ink) 14%, transparent); border-radius: 999px; font-size: 9px; font-weight: 850; padding: 2px 6px; text-transform: uppercase; }
-.dedicated-offers { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dedicated-offer-card { background: color-mix(in srgb, var(--xmcl-ink) 3%, transparent); border: 1px solid var(--xmcl-line); border-radius: 14px; display: flex; flex-direction: column; gap: 12px; padding: 20px; transition: border-color .2s, box-shadow .2s; }
-.dedicated-offer-card.highlighted { border-color: var(--xmcl-orange); box-shadow: 0 0 0 2px color-mix(in srgb, var(--xmcl-orange) 28%, transparent); }
-.offer-top { align-items: center; display: flex; justify-content: space-between; gap: 8px; }
-.offer-region { color: var(--xmcl-orange); font-size: 10px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
-.offer-badge { background: var(--xmcl-lime); border-radius: 999px; color: #17211f; font-size: 10px; font-weight: 850; padding: 3px 8px; }
-.dedicated-offer-card h3 { font-size: 20px; letter-spacing: -.03em; margin: 0; }
-.offer-desc { color: var(--xmcl-muted); font-size: 12px; line-height: 1.45; margin: 0; }
-.offer-pricing { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.offer-pricing strong { font-size: 28px; letter-spacing: -.04em; line-height: 1.1; }
-.offer-pricing span { color: var(--xmcl-muted); font-size: 12px; }
-.offer-hourly { color: var(--xmcl-orange) !important; font-weight: 700; width: 100%; }
-.offer-specs { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 12px 0; }
-.offer-specs dt { color: var(--xmcl-muted); font-size: 10px; text-transform: uppercase; letter-spacing: .04em; }
-.offer-specs dd { font-size: 13px; font-weight: 750; margin: 3px 0 0; }
-.offer-create { display: flex; flex-direction: column; gap: 8px; margin-top: auto; }
-.offer-create > input { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 8px; color: var(--xmcl-ink); font: inherit; font-size: 12px; min-width: 0; padding: 9px 11px; }
 .subdomain-input-group { align-items: center; background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 8px; display: flex; flex: 1; min-width: 0; overflow: hidden; }
 .subdomain-input-group input { background: transparent; border: 0; color: var(--xmcl-ink); flex: 1; font: inherit; font-size: 12px; min-width: 0; outline: none; padding: 9px 0 9px 11px; }
 .subdomain-suffix { color: var(--xmcl-muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; padding: 0 10px 0 4px; white-space: nowrap; }
@@ -1093,18 +1064,16 @@ function formatDateTime(iso: string) {
 .settings-actions { display: flex; gap: 8px; }
 .service-footer { color: var(--xmcl-muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 12px; justify-content: space-between; }
 .service-error { color: #bd3f2b; font-weight: 700; }
-.dedicated-empty { color: var(--xmcl-muted); font-size: 13px; margin: 0; }
 button { background: var(--xmcl-lime); border: 1px solid var(--xmcl-ink); border-radius: 8px; color: #17211f; cursor: pointer; font: inherit; font-size: 12px; font-weight: 800; padding: 9px 14px; white-space: nowrap; }
 button.secondary { background: transparent; border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 button.danger { background: transparent; border-color: color-mix(in srgb, #bd3f2b 55%, transparent); color: #bd3f2b; }
 button.small { font-size: 11px; padding: 5px 10px; }
 button:disabled { cursor: not-allowed; opacity: .55; }
 @media (max-width: 960px) {
-  .dedicated-offers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .progress-stepper, .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
-  .dedicated-offers, .progress-stepper, .settings-grid { grid-template-columns: 1fr; }
-  .dedicated-header, .service-header, .address-box, .subdomain-row, .offer-create { align-items: stretch; flex-direction: column; }
+  .progress-stepper, .settings-grid { grid-template-columns: 1fr; }
+  .dedicated-header, .service-header, .address-box, .subdomain-row { align-items: stretch; flex-direction: column; }
 }
 </style>

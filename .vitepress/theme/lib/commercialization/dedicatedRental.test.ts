@@ -7,6 +7,7 @@ import {
   DEFAULT_EXAMPLE_WEEKLY_HOURS,
   estimateMonthlyTotalForWeeklyHours,
   formatDedicatedAddress,
+  getDedicatedTierLimits,
   groupDedicatedOffersByRegion,
   inferNearestDedicatedRegion,
   isDedicatedTransitionalStage,
@@ -234,22 +235,31 @@ test('sanitizeSubdomainSuggestion normalizes valid names and rejects short/reser
   assert.equal(sanitizeSubdomainSuggestion('ab'), '')
   assert.equal(sanitizeSubdomainSuggestion('admin'), '')
   assert.equal(sanitizeSubdomainSuggestion('www'), '')
+  assert.equal(sanitizeSubdomainSuggestion('api-staging'), '')
+  assert.equal(sanitizeSubdomainSuggestion('play-staging'), '')
   assert.equal(sanitizeSubdomainSuggestion('a'.repeat(40)), 'a'.repeat(32))
+})
+
+test('getDedicatedTierLimits returns tier-specific view distance and player caps', () => {
+  assert.deepEqual(getDedicatedTierLimits('camp'), { maxViewDistance: 10, maxPlayers: 10 })
+  assert.deepEqual(getDedicatedTierLimits('lodge'), { maxViewDistance: 12, maxPlayers: 20 })
+  assert.deepEqual(getDedicatedTierLimits('village'), { maxViewDistance: 16, maxPlayers: 40 })
+  assert.deepEqual(getDedicatedTierLimits(undefined), { maxViewDistance: 10, maxPlayers: 10 })
 })
 
 test('estimateMonthlyTotalForWeeklyHours calculates base + 4 weeks of hourly play', () => {
   const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
   assert.equal(DEFAULT_EXAMPLE_WEEKLY_HOURS, 4)
   // Silicon Valley (4 hrs/wk = 16 hrs/mo)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-siliconvalley')!), 835)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-siliconvalley')!), 1243)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-siliconvalley')!), 1715)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-sjc')!), 835)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-sjc')!), 1243)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-sjc')!), 1715)
   // Taipei II (4 hrs/wk = 16 hrs/mo)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-taipei')!), 915)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-taipei')!), 1387)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-taipei')!), 1923)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-tpe')!), 915)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-tpe')!), 1387)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-tpe')!), 1923)
   // Custom weekly hours
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-frankfurt')!, 6), 499 + 24 * 24)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-fra')!, 6), 499 + 24 * 24)
 })
 
 test('groupDedicatedOffersByRegion groups 5 regions in tier order with min hourly rate', () => {

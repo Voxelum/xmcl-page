@@ -47,6 +47,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
 import { BillingApiClient, formatIsoMoney } from '../../lib/commercialization/billing'
+import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
 import BillingAccount from './BillingAccount.vue'
 import WaffoCheckout from './WaffoCheckout.vue'
 
@@ -59,24 +60,19 @@ const initialAmountMinor = ref(1000)
 const topUpCurrency = ref('USD')
 const accountUrl = computed(() => {
   if (typeof window === 'undefined') return '/en/together/account/'
-  const locale = window.location.pathname.split('/').filter(Boolean)[0]
-  const stagingPrefix = window.location.pathname.startsWith('/billing-staging/')
-    ? '/billing-staging'
-    : ''
-  const pathLocale = stagingPrefix
-    ? window.location.pathname.split('/').filter(Boolean)[1]
-    : locale
-  const targetLocale = pathLocale || 'en'
-  return `${stagingPrefix}/${targetLocale}/together/account/`
+  const pathLocale = window.location.pathname.split('/').filter(Boolean)[0] || 'en'
+  return `/${pathLocale}/together/account/`
 })
 const api = billingBaseUrl
   ? new BillingApiClient({
       baseUrl: billingBaseUrl,
-      getSession: async () => {
-        await initializeAccountSession()
-        return accountSession.session
-      },
-      refreshSession: refreshAccountSession,
+      ...createAccountSessionAuth(
+        async () => {
+          await initializeAccountSession()
+          return accountSession.session
+        },
+        refreshAccountSession,
+      ),
     })
   : undefined
 

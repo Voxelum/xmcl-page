@@ -1,13 +1,10 @@
 ---
-title: XMCL Together
-description: 选择 Together Home、Camp、Lodge 或 Village。
-layout: page
-aside: false
-editLink: false
+title: XMCL Together 已迁移
+noindex: true
+head:
+  - - meta
+    - http-equiv: refresh
+      content: "0; url=/zh/together/"
 ---
 
-<script setup>
-import PlusPortal from '../../../.vitepress/theme/components/commercialization/PlusPortal.vue'
-</script>
-
-<PlusPortal />
+[继续前往 XMCL Together](../together/)。

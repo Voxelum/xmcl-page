@@ -3,20 +3,23 @@
     <header>
       <div>
         <p class="eyebrow">XMCL TOGETHER</p>
-        <h2>{{ copy.title }}</h2>
+        <h2>{{ t('commercial.billing.title') }}</h2>
       </div>
-      <button type="button" :disabled="loading || !accountSession.session" @click="refresh">
-        {{ copy.refresh }}
-      </button>
+      <div class="header-actions">
+        <a class="together-link" href="../">{{ t('commercial.plus.eyebrow') }} →</a>
+        <button type="button" :disabled="loading || !accountSession.session" @click="refresh">
+          {{ t('commercial.common.refresh') }}
+        </button>
+      </div>
     </header>
 
-    <p v-if="!accountSession.session && !loading" class="notice">{{ copy.signIn }}</p>
+    <p v-if="!accountSession.session && !loading" class="notice">{{ t('commercial.billing.signInDescription') }}</p>
     <p v-else-if="error" class="notice error" role="alert">{{ error }}</p>
     <div v-else-if="balance && allowances" class="summary">
       <article>
-        <span>{{ copy.balance }}</span>
+        <span>{{ t('commercial.server.balance') }}</span>
         <strong>{{ money(balance.available) }}</strong>
-        <a href="../billing">{{ copy.addFunds }}</a>
+        <a href="../billing">{{ t('commercial.plus.addFunds') }}</a>
       </article>
       <article>
         <span>Together Home</span>
@@ -24,28 +27,16 @@
         <small>{{ plusPeriod }}</small>
       </article>
       <article>
-        <span>{{ copy.ai }}</span>
+        <span>{{ t('commercial.plus.aiAllowance') }}</span>
         <strong>{{ number(allowances.aiUnits.remaining) }}</strong>
         <small>{{ usage(allowances.aiUnits.consumed, allowances.aiUnits.included) }}</small>
       </article>
       <article>
-        <span>{{ copy.turn }}</span>
+        <span>{{ t('commercial.plus.turnAllowance') }}</span>
         <strong>{{ bytes(allowances.turnEgressBytes.remaining) }}</strong>
         <small>{{ usageBytes(allowances.turnEgressBytes.consumed, allowances.turnEgressBytes.included) }}</small>
       </article>
     </div>
-
-    <section v-if="subscriptions.length" class="subscriptions">
-      <h3>{{ copy.hosted }}</h3>
-      <article v-for="subscription in subscriptions" :key="subscription.subscriptionId">
-        <div>
-          <strong>{{ planName(subscription.planId) }}</strong>
-          <span>{{ subscription.status }}</span>
-        </div>
-        <small>{{ periodLabel(subscription.currentPeriodEndsAt, subscription.cancelAtPeriodEnd) }}</small>
-      </article>
-    </section>
-    <p v-else-if="balance && allowances" class="coming-soon">{{ copy.hostedComingSoon }}</p>
   </section>
 </template>
 
@@ -58,84 +49,34 @@ import {
   BillingApiError,
   formatIsoMoney,
   type BillingBalance,
-  type SharedHostingSubscription,
   type XmclPlusAllowances,
   type XmclPlusSubscription,
 } from '../../lib/commercialization/billing'
+import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
 
-const { locale } = useI18n()
-const copies = {
-  en: {
-    title: 'Services and remaining allowance', refresh: 'Refresh', signIn: 'Sign in above to view your Together services.',
-    balance: 'Available balance', addFunds: 'Add funds', ai: 'AI remaining', turn: 'TURN remaining',
-    hosted: 'Hosted server subscriptions', hostedComingSoon: 'Camp, Lodge, and Village are coming soon. No hosted server can be purchased or controlled during staging verification.',
-    active: 'Active', inactive: 'Not subscribed', renews: 'Renews', cancels: 'Cancels on',
-  },
-  uk: {
-    title: 'Сервіси та залишок лімітів', refresh: 'Оновити', signIn: 'Увійдіть вище, щоб переглянути ваші сервіси Together.',
-    balance: 'Доступний баланс', addFunds: 'Поповнити', ai: 'Залишок ШІ', turn: 'Залишок TURN',
-    hosted: 'Підписки на хмарні сервери', hostedComingSoon: 'Тарифи Camp, Lodge та Village з’являться незабаром.',
-    active: 'Активний', inactive: 'Не підписано', renews: 'Поновлюється', cancels: 'Скасовується',
-  },
-  de: {
-    title: 'Dienste und verbleibendes Kontingent', refresh: 'Aktualisieren', signIn: 'Melden Sie sich oben an, um Ihre Together-Dienste anzuzeigen.',
-    balance: 'Verfügbares Guthaben', addFunds: 'Guthaben aufladen', ai: 'Verbleibende KI', turn: 'Verbleibendes TURN',
-    hosted: 'Gehostete Server-Abonnements', hostedComingSoon: 'Camp, Lodge und Village sind in Kürze verfügbar.',
-    active: 'Aktiv', inactive: 'Nicht abonniert', renews: 'Verlängert sich', cancels: 'Kündigung am',
-  },
-  fr: {
-    title: 'Services et quota restant', refresh: 'Actualiser', signIn: 'Connectez-vous ci-dessus pour voir vos services Together.',
-    balance: 'Solde disponible', addFunds: 'Ajouter des fonds', ai: 'IA restante', turn: 'TURN restant',
-    hosted: 'Abonnements serveurs hébergés', hostedComingSoon: 'Camp, Lodge et Village arrivent bientôt.',
-    active: 'Actif', inactive: 'Non abonné', renews: 'Renouvellement', cancels: 'Annulation le',
-  },
-  es: {
-    title: 'Servicios y cuota restante', refresh: 'Actualizar', signIn: 'Inicia sesión arriba para ver tus servicios de Together.',
-    balance: 'Saldo disponible', addFunds: 'Añadir fondos', ai: 'IA restante', turn: 'TURN restante',
-    hosted: 'Suscripciones de servidores alojados', hostedComingSoon: 'Camp, Lodge y Village estarán disponibles pronto.',
-    active: 'Activo', inactive: 'No suscrito', renews: 'Renueva', cancels: 'Cancela el',
-  },
-  zh: {
-    title: '服务与剩余额度', refresh: '刷新', signIn: '请先在上方登录，以查看你的 Together 服务。',
-    balance: '可用余额', addFunds: '充值', ai: 'AI 剩余额度', turn: 'TURN 剩余流量',
-    hosted: '托管服务器订阅', hostedComingSoon: 'Camp、Lodge 和 Village 即将推出；staging 验证期间无法购买或控制托管服务器。',
-    active: '已开通', inactive: '未订阅', renews: '续费于', cancels: '将取消于',
-  },
-  'zh-TW': {
-    title: '服務與剩餘額度', refresh: '重新整理', signIn: '請先在上方登入，以查看你的 Together 服務。',
-    balance: '可用餘額', addFunds: '儲值', ai: 'AI 剩餘額度', turn: 'TURN 剩餘流量',
-    hosted: '託管伺服器訂閱', hostedComingSoon: 'Camp、Lodge 與 Village 即將推出；staging 驗證期間無法購買或控制託管伺服器。',
-    active: '已啟用', inactive: '未訂閱', renews: '續費於', cancels: '將取消於',
-  },
-} as Record<string, {
-  title: string; refresh: string; signIn: string;
-  balance: string; addFunds: string; ai: string; turn: string;
-  hosted: string; hostedComingSoon: string;
-  active: string; inactive: string; renews: string; cancels: string;
-}>
-const copy = computed(() => copies[locale.value] || copies.en)
+const { locale, t } = useI18n()
 const loading = ref(true)
 const error = ref('')
 const balance = ref<BillingBalance>()
 const allowances = ref<XmclPlusAllowances>()
 const subscription = ref<XmclPlusSubscription | null>(null)
-const subscriptions = ref<SharedHostingSubscription[]>([])
 const baseUrl = (import.meta.env.VITE_BILLING_API_BASE || '').replace(/\/$/, '')
 const api = baseUrl ? new BillingApiClient({
   baseUrl,
-  sharedHostingServiceBaseUrl: (import.meta.env.VITE_SHARED_HOSTING_API_BASE || baseUrl).replace(/\/$/, ''),
-  getSession: async () => {
-    await initializeAccountSession()
-    return accountSession.session
-  },
-  refreshSession: refreshAccountSession,
+  ...createAccountSessionAuth(
+    async () => {
+      await initializeAccountSession()
+      return accountSession.session
+    },
+    refreshAccountSession,
+  ),
 }) : undefined
 const plusStatus = computed(() =>
   subscription.value?.cancelAtPeriodEnd
-    ? copy.value.cancels
+    ? t('commercial.plus.status.cancelled')
     : subscription.value && subscription.value.status !== 'cancelled'
-    ? copy.value.active
-    : copy.value.inactive
+    ? t('commercial.plus.status.active')
+    : t('commercial.plus.status.inactive')
 )
 const plusPeriod = computed(() =>
   subscription.value && subscription.value.status !== 'cancelled'
@@ -161,7 +102,6 @@ async function refresh() {
       api.getXmclPlusAllowances(),
       api.getXmclPlusStatus(),
     ])
-    subscriptions.value = []
   } catch (cause) {
     error.value = cause instanceof BillingApiError ? cause.message : String(cause)
   } finally {
@@ -185,34 +125,26 @@ function usageBytes(consumed: number, included: number) {
   return `${bytes(consumed)} / ${bytes(included)}`
 }
 function periodLabel(value: string, cancels = false) {
-  const prefix = cancels ? copy.value.cancels : copy.value.renews
-  return `${prefix} ${new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(value))}`
-}
-function planName(planId: string) {
-  return ({ 'shared-small': 'Together Camp', 'shared-medium': 'Together Lodge', 'shared-large': 'Together Village' } as Record<string, string>)[planId] || planId
+  const formatted = new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium' }).format(new Date(value))
+  return cancels
+    ? t('commercial.plus.cancelsOn', { date: formatted })
+    : t('commercial.plus.renewsOn', { date: formatted })
 }
 </script>
 
 <style scoped>
 .service-status { color: var(--xmcl-ink); display: grid; gap: 18px; margin: -44px auto 70px; max-width: 980px; padding: 0 16px; }
-.service-status > header { align-items: end; display: flex; justify-content: space-between; }
+.service-status > header { align-items: end; display: flex; gap: 12px; justify-content: space-between; }
+.header-actions { align-items: center; display: flex; gap: 10px; }
+.together-link { color: var(--xmcl-orange); font-size: 13px; font-weight: 700; text-decoration: none; }
 .eyebrow { color: var(--xmcl-orange); font-size: 10px; font-weight: 850; letter-spacing: .12em; margin: 0; }
-h2, h3 { margin: 4px 0 0; }
-h2 { font-size: 28px; letter-spacing: -.035em; }
-button, a { background: var(--xmcl-lime); border: 1px solid var(--xmcl-ink); border-radius: 8px; color: #17211f; font: inherit; font-size: 12px; font-weight: 800; padding: 9px 13px; text-decoration: none; }
-button:disabled { cursor: not-allowed; opacity: .55; }
-.summary { display: grid; gap: 10px; grid-template-columns: repeat(4, 1fr); }
-.summary article, .subscriptions, .notice, .coming-soon { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 12px; }
-.summary article { display: grid; gap: 6px; padding: 18px; }
-.summary span, .summary small, .subscriptions span, .subscriptions small { color: var(--xmcl-muted); font-size: 11px; }
-.summary strong { font-size: 22px; }
-.summary a { background: transparent; border: 0; color: var(--xmcl-orange); padding: 0; width: fit-content; }
-.subscriptions { overflow: hidden; }
-.subscriptions h3 { padding: 17px 20px; }
-.subscriptions article { align-items: center; border-top: 1px solid var(--xmcl-line); display: flex; justify-content: space-between; padding: 14px 20px; }
-.subscriptions article div { display: grid; gap: 3px; }
-.notice, .coming-soon { color: var(--xmcl-muted); margin: 0; padding: 18px; }
-.error { border-color: #bd3f2b; color: #bd3f2b; }
-@media (max-width: 800px) { .summary { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 520px) { .summary { grid-template-columns: 1fr; } }
+h2 { margin: 4px 0 0; }
+button { background: transparent; border: 1px solid var(--xmcl-line); border-radius: 999px; color: inherit; cursor: pointer; font-weight: 700; padding: 7px 14px; }
+.summary { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.summary article { background: var(--xmcl-card); border: 1px solid var(--xmcl-line); border-radius: 14px; display: grid; gap: 5px; padding: 15px; }
+.summary span, .summary small, .notice { color: var(--xmcl-muted); font-size: 12px; }
+.summary strong { font-size: 20px; }
+.summary a { color: var(--xmcl-orange); font-size: 12px; font-weight: 700; text-decoration: none; }
+.notice { background: var(--xmcl-card); border: 1px solid var(--xmcl-line); border-radius: 14px; margin: 0; padding: 14px 16px; }
+.notice.error { border-color: rgba(239, 68, 68, .45); color: #ef4444; }
 </style>

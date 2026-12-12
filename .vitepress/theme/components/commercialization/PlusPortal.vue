@@ -51,69 +51,8 @@
         @catalog-loaded="onDedicatedCatalogLoaded"
       />
 
-      <section v-if="!initializing && serverManagementEnabled && accountSession.session && serverServices.length" class="server-manager">
-        <header>
-          <div>
-            <p class="eyebrow">{{ t('commercial.server.managerEyebrow') }}</p>
-            <h2>{{ t('commercial.server.managerTitle') }}</h2>
-          </div>
-          <p>{{ t('commercial.server.managerDescription') }}</p>
-        </header>
-        <div class="server-tabs" role="tablist">
-          <button
-            v-for="(service, index) in serverServices"
-            :key="service.serviceId"
-            type="button"
-            role="tab"
-            :aria-selected="selectedService?.serviceId === service.serviceId"
-            :class="{ active: selectedService?.serviceId === service.serviceId }"
-            @click="selectedServiceId = service.serviceId"
-          >
-            {{ serverName(service, index) }}
-            <small>{{ serviceStatus(service) }}</small>
-          </button>
-        </div>
-        <article v-if="selectedService" class="server-panel">
-          <div class="server-panel-heading">
-            <div>
-              <span :class="['status-dot', selectedService.status]" aria-hidden="true"></span>
-              <div>
-                <strong>{{ serviceStatus(selectedService) }}</strong>
-                <small>{{ regionName(selectedService.regionId) }}</small>
-              </div>
-            </div>
-            <button
-              v-if="canStop(selectedService)"
-              type="button"
-              class="secondary"
-              :disabled="mutating"
-              @click="operateServer(selectedService, 'stop')"
-            >{{ t('commercial.server.stop') }}</button>
-            <button
-              v-else-if="canStart(selectedService)"
-              type="button"
-              :disabled="mutating"
-              @click="operateServer(selectedService, 'start')"
-            >{{ t('commercial.server.start') }}</button>
-          </div>
-          <div class="server-metrics">
-            <div>
-              <span>{{ t('commercial.server.cpuUsage') }}</span>
-              <strong>{{ selectedService.metrics ? `${selectedService.metrics.cpuPercent.toFixed(1)}%` : '—' }}</strong>
-              <progress :value="Math.min(selectedService.metrics?.cpuPercent ?? 0, 100)" max="100"></progress>
-            </div>
-            <div>
-              <span>{{ t('commercial.server.memoryUsage') }}</span>
-              <strong>{{ memoryUsage(selectedService) }}</strong>
-              <progress :value="selectedService.metrics?.memoryUsageMiB ?? 0" :max="selectedService.metrics?.memoryLimitMiB ?? 1"></progress>
-            </div>
-          </div>
-          <p class="launcher-guide">{{ t('commercial.server.launcherGuide') }}</p>
-        </article>
-      </section>
-
       <DedicatedRegionMap
-        v-if="dedicatedRegionGroups.length"
+        v-if="dedicatedRentalEnabled && dedicatedRegionGroups.length"
         :regions="dedicatedRegionGroups"
         :selected-region-code="dedicatedSelectedRegion"
         :nearest-region-code="dedicatedNearestRegion"
@@ -235,40 +174,6 @@
       </ol>
     </section>
 
-    <dialog ref="confirmDialog" class="confirm-dialog" @close="clearConfirmation">
-      <form method="dialog">
-        <button class="dialog-close" value="cancel" :aria-label="t('commercial.plus.confirm.close')">×</button>
-        <p class="eyebrow">{{ confirmation?.kind === 'purchase' ? t('commercial.plus.confirm.purchaseEyebrow') : t('commercial.plus.confirm.cancelEyebrow') }}</p>
-        <h2>{{ confirmationTitle }}</h2>
-        <p>{{ confirmationDescription }}</p>
-        <div v-if="confirmation?.kind === 'purchase'" class="region-picker">
-          <div class="region-picker-heading">
-            <label for="purchase-region">{{ t('commercial.plus.confirm.regionLabel') }}</label>
-            <button type="button" class="text-button" :disabled="testingRegions" @click="testRegions">
-              {{ testingRegions ? t('commercial.plus.confirm.testingRegions') : t('commercial.plus.confirm.testRegions') }}
-            </button>
-          </div>
-          <select id="purchase-region" v-model="purchaseRegionId" :disabled="testingRegions">
-            <option v-for="region in purchaseRegions" :key="region.regionId" :value="region.regionId">
-              {{ regionLabel(region) }}
-            </option>
-          </select>
-          <p>{{ t('commercial.plus.confirm.regionDescription', { count: purchaseRegions.length }) }}</p>
-          <p v-if="regionTestMessage" class="region-test-result" role="status">{{ regionTestMessage }}</p>
-        </div>
-        <div v-if="confirmation?.kind === 'cancel'" class="retention-note">
-          <strong>{{ t('commercial.plus.confirm.retentionTitle') }}</strong>
-          <p>{{ t('commercial.plus.confirm.retentionDescription', { date: cancellationRetentionDate }) }}</p>
-        </div>
-        <div class="dialog-actions">
-          <button value="cancel" class="secondary">{{ t('commercial.plus.confirm.back') }}</button>
-          <button value="default" type="button" :disabled="mutating" @click="confirmAction">
-            {{ confirmation?.kind === 'purchase' ? t('commercial.plus.confirm.purchase') : t('commercial.plus.confirm.cancel') }}
-          </button>
-        </div>
-      </form>
-    </dialog>
-
     <footer class="service-legal">
       <span>{{ t('commercial.plus.serviceOperator') }}</span>
       <a :href="termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
@@ -281,7 +186,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
-import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type SharedHostingPlan, type SharedHostingRegion, type SharedHostingService, type SharedHostingSubscription, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
+import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
 import {
   DEFAULT_DEDICATED_FALLBACK_OFFERS,
   DEFAULT_EXAMPLE_WEEKLY_HOURS,
@@ -290,6 +195,7 @@ import {
   inferNearestDedicatedRegion,
   type DedicatedRentalOffer,
 } from '../../lib/commercialization/dedicatedRental'
+import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
 import DedicatedRegionMap from './DedicatedRegionMap.vue'
 import DedicatedRentalPanel from './DedicatedRentalPanel.vue'
 
@@ -303,18 +209,6 @@ const offer = ref<XmclPlusOffer>()
 const subscription = ref<XmclPlusSubscription | null>(null)
 const allowances = ref<XmclPlusAllowances>()
 const balance = ref<BillingBalance>()
-const hostingPlans = ref<SharedHostingPlan[]>([])
-const serverSubscriptions = ref<SharedHostingSubscription[]>([])
-const serverServices = ref<SharedHostingService[]>([])
-const selectedServiceId = ref('')
-const confirmDialog = ref<HTMLDialogElement>()
-const purchaseRegionId = ref('')
-const testingRegions = ref(false)
-const regionLatencies = ref<Record<string, number>>({})
-const regionTestMessage = ref('')
-const regionTestController = ref<AbortController>()
-const purchaseRegions = ref<SharedHostingRegion[]>([])
-const serverManagementEnabled = false
 const dedicatedRentalEnabled = import.meta.env.VITE_DEDICATED_RENTAL_ENABLED === 'true'
 const dedicatedPanelRef = ref<{ openCreateDialog: (offer: DedicatedRentalOffer) => void } | null>(null)
 const dedicatedLiveOffers = ref<DedicatedRentalOffer[]>([])
@@ -350,19 +244,17 @@ const dedicatedNearestRegion = computed(() => {
     availableRegionCodes,
   })
 })
-const confirmation = ref<
-  | { kind: 'purchase'; planId: SharedHostingPlan['planId'] }
-  | { kind: 'cancel'; subscription: SharedHostingSubscription }
->()
+
 const billingBaseUrl = (import.meta.env.VITE_BILLING_API_BASE || '').replace(/\/$/, '')
 const api = billingBaseUrl ? new BillingApiClient({
   baseUrl: billingBaseUrl,
-  sharedHostingServiceBaseUrl: (import.meta.env.VITE_SHARED_HOSTING_API_BASE || billingBaseUrl).replace(/\/$/, ''),
-  getSession: async () => {
-    await initializeAccountSession()
-    return accountSession.session
-  },
-  refreshSession: refreshAccountSession,
+  ...createAccountSessionAuth(
+    async () => {
+      await initializeAccountSession()
+      return accountSession.session
+    },
+    refreshAccountSession,
+  ),
 }) : undefined
 const accountUrl = './account/'
 const billingUrl = './billing'
@@ -399,39 +291,7 @@ const turnRemaining = computed(() => allowances.value?.turnEgressBytes.remaining
 const allowanceStatus = computed(() => allowances.value?.aiUnits.meteringStatus === 'not_configured'
   ? t('commercial.plus.meteringUnavailable')
   : '')
-const confirmationPlan = computed(() => confirmation.value?.kind === 'purchase'
-  ? hostingPlans.value.find(plan => plan.planId === confirmation.value?.planId)
-  : undefined)
-const confirmationTitle = computed(() => confirmation.value?.kind === 'purchase'
-  ? t('commercial.plus.confirm.purchaseTitle', { plan: confirmationPlan.value?.displayName ?? '' })
-  : t('commercial.plus.confirm.cancelTitle', {
-      plan: confirmation.value?.kind === 'cancel' ? confirmation.value.subscription.plan.displayName : '',
-    }))
-const confirmationDescription = computed(() => {
-  if (confirmation.value?.kind === 'purchase') {
-    const plan = confirmationPlan.value
-    if (!plan) return ''
-    return t('commercial.plus.confirm.purchaseDescription', {
-      monthly: money({ currency: plan.currency, amountMinor: plan.monthlyBaseMinor }),
-      hourly: money({ currency: plan.currency, amountMinor: plan.hourlyAmountMinor }),
-    })
-  }
-  if (confirmation.value?.kind === 'cancel') {
-    return t('commercial.plus.confirm.cancelDescription', {
-      date: date(confirmation.value.subscription.currentPeriodEndsAt),
-    })
-  }
-  return ''
-})
-const cancellationRetentionDate = computed(() => {
-  if (confirmation.value?.kind !== 'cancel') return ''
-  const retentionEndsAt = new Date(confirmation.value.subscription.currentPeriodEndsAt)
-  retentionEndsAt.setUTCDate(retentionEndsAt.getUTCDate() + 30)
-  return date(retentionEndsAt.toISOString())
-})
-const selectedService = computed(() =>
-  serverServices.value.find(service => service.serviceId === selectedServiceId.value)
-  ?? serverServices.value[0])
+
 const catalogPlans = computed(() => {
   const offers = effectiveDedicatedOffers.value
   const offerForTier = (tier: 'camp' | 'lodge' | 'village') =>
@@ -442,12 +302,17 @@ const catalogPlans = computed(() => {
   const lodgeOffer = offerForTier('lodge')
   const villageOffer = offerForTier('village')
 
+  const isMonthlyFlat = (o: DedicatedRentalOffer | undefined) =>
+    o?.billingMode === 'monthly_flat' || o?.hourlyMinor === 0
   const fmtOfferMonthly = (o: DedicatedRentalOffer | undefined, fallback: string) =>
     o ? money({ currency: o.currency, amountMinor: o.monthlyBaseMinor }) : fallback
-  const fmtOfferHourly = (o: DedicatedRentalOffer | undefined, fallbackRange: string) =>
-    o ? money({ currency: o.currency, amountMinor: o.hourlyMinor }) : fallbackRange
+  const fmtOfferRuntime = (o: DedicatedRentalOffer | undefined, fallbackRange: string) => {
+    if (isMonthlyFlat(o)) return ''
+    const price = o ? money({ currency: o.currency, amountMinor: o.hourlyMinor }) : fallbackRange
+    return t('commercial.plus.catalog.runtime', { price })
+  }
   const fmtWeeklyPitch = (o: DedicatedRentalOffer | undefined) => {
-    if (!o) return ''
+    if (!o || isMonthlyFlat(o)) return ''
     const totalMinor = estimateMonthlyTotalForWeeklyHours(o, DEFAULT_EXAMPLE_WEEKLY_HOURS)
     return t('commercial.plus.catalog.weeklyValuePitch', {
       hours: DEFAULT_EXAMPLE_WEEKLY_HOURS,
@@ -466,8 +331,6 @@ const catalogPlans = computed(() => {
       weeklyPitch: '',
       recommended: false,
       selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
-      planId: undefined,
-      subscriptions: [] as SharedHostingSubscription[],
       specs: [
         { label: t('commercial.plus.catalog.runsOn'), value: t('commercial.plus.catalog.home.runsOn') },
         { label: t('commercial.plus.catalog.bestFor'), value: t('commercial.plus.catalog.home.bestFor') },
@@ -480,12 +343,10 @@ const catalogPlans = computed(() => {
       location: campOffer?.regionName || t('commercial.plus.catalog.hosted'),
       description: t('commercial.plus.catalog.camp.description'),
       price: fmtOfferMonthly(campOffer, '$4.99'),
-      runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(campOffer, '$0.21–$0.40') }),
+      runtime: fmtOfferRuntime(campOffer, '$0.21–$0.40'),
       weeklyPitch: fmtWeeklyPitch(campOffer),
       recommended: false,
-      selected: activeSubscriptionsFor('shared-small').length > 0,
-      planId: 'shared-small' as const,
-      subscriptions: activeSubscriptionsFor('shared-small'),
+      selected: false,
       specs: [
         { label: t('commercial.plus.catalog.memory'), value: `${campOffer?.memoryGiB ?? 6} GiB` },
         { label: t('commercial.plus.catalog.cpu'), value: `${campOffer?.vcpu ?? 2} vCPU` },
@@ -498,12 +359,10 @@ const catalogPlans = computed(() => {
       location: lodgeOffer?.regionName || t('commercial.plus.catalog.hosted'),
       description: t('commercial.plus.catalog.lodge.description'),
       price: fmtOfferMonthly(lodgeOffer, '$6.99'),
-      runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(lodgeOffer, '$0.34–$0.64') }),
+      runtime: fmtOfferRuntime(lodgeOffer, '$0.34–$0.64'),
       weeklyPitch: fmtWeeklyPitch(lodgeOffer),
       recommended: true,
-      selected: activeSubscriptionsFor('shared-medium').length > 0,
-      planId: 'shared-medium' as const,
-      subscriptions: activeSubscriptionsFor('shared-medium'),
+      selected: false,
       specs: [
         { label: t('commercial.plus.catalog.memory'), value: `${lodgeOffer?.memoryGiB ?? 8} GiB` },
         { label: t('commercial.plus.catalog.cpu'), value: `${lodgeOffer?.vcpu ?? 3} vCPU` },
@@ -516,12 +375,10 @@ const catalogPlans = computed(() => {
       location: villageOffer?.regionName || t('commercial.plus.catalog.hosted'),
       description: t('commercial.plus.catalog.village.description'),
       price: fmtOfferMonthly(villageOffer, '$8.99'),
-      runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(villageOffer, '$0.51–$0.96') }),
+      runtime: fmtOfferRuntime(villageOffer, '$0.51–$0.96'),
       weeklyPitch: fmtWeeklyPitch(villageOffer),
       recommended: false,
-      selected: activeSubscriptionsFor('shared-large').length > 0,
-      planId: 'shared-large' as const,
-      subscriptions: activeSubscriptionsFor('shared-large'),
+      selected: false,
       specs: [
         { label: t('commercial.plus.catalog.memory'), value: `${villageOffer?.memoryGiB ?? 16} GiB` },
         { label: t('commercial.plus.catalog.cpu'), value: `${villageOffer?.vcpu ?? 4} vCPU` },
@@ -549,7 +406,7 @@ function onDedicatedCatalogLoaded(payload: {
 }
 
 function selectDedicatedTier(tier: 'camp' | 'lodge' | 'village') {
-  const offers = effectiveDedicatedOffers.value
+  const offers = dedicatedLiveOffers.value.length ? dedicatedLiveOffers.value : DEFAULT_DEDICATED_FALLBACK_OFFERS
   const target = offers.find(o => o.tier === tier && o.regionCode === dedicatedSelectedRegion.value)
     ?? offers.find(o => o.tier === tier)
   if (target) {
@@ -587,10 +444,6 @@ async function refresh() {
     subscription.value = nextSubscription
     allowances.value = nextAllowances
     balance.value = nextBalance
-    hostingPlans.value = []
-    serverSubscriptions.value = []
-    serverServices.value = []
-    purchaseRegions.value = []
     message.value = ''
   } catch (cause) {
     error.value = true
@@ -658,127 +511,6 @@ async function cancel() {
   }
 }
 
-async function subscribeServer(planId: SharedHostingPlan['planId'], regionId: string) {
-  if (!api) return
-  mutating.value = true
-  error.value = false
-  try {
-    await api.createSharedHostingSubscription(planId, regionId)
-    await refresh()
-  } catch (cause) {
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.server.subscribeError')
-  } finally {
-    mutating.value = false
-  }
-}
-
-async function cancelServer(subscriptionId: string) {
-  if (!api) return
-  mutating.value = true
-  error.value = false
-  try {
-    await api.cancelSharedHostingSubscription(subscriptionId)
-    await refresh()
-  } catch (cause) {
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.server.cancelError')
-  } finally {
-    mutating.value = false
-  }
-}
-
-async function operateServer(service: SharedHostingService, operation: 'start' | 'stop') {
-  if (!api) return
-  mutating.value = true
-  error.value = false
-  try {
-    await (operation === 'start'
-      ? api.startSharedHostingService(service.serviceId)
-      : api.stopSharedHostingService(service.serviceId))
-    await refresh()
-  } catch (cause) {
-    error.value = true
-    message.value = cause instanceof BillingApiError ? cause.message : t('commercial.server.operationError')
-  } finally {
-    mutating.value = false
-  }
-}
-
-function canStart(service: SharedHostingService) {
-  return ['ready', 'failed'].includes(service.status)
-}
-
-function canStop(service: SharedHostingService) {
-  return ['starting', 'running'].includes(service.status)
-}
-
-function serviceStatus(service: SharedHostingService) {
-  return t(`commercial.server.status.${service.status}`)
-}
-
-function serverName(service: SharedHostingService, index: number) {
-  const names: Record<SharedHostingPlan['planId'], string> = {
-    'shared-small': 'Camp',
-    'shared-medium': 'Lodge',
-    'shared-large': 'Village',
-  }
-  return t('commercial.server.serverNumber', { plan: names[service.planId], number: index + 1 })
-}
-
-function regionName(regionId?: string) {
-  const region = purchaseRegions.value.find(value => value.regionId === regionId)
-  return region ? regionLabel(region) : (regionId ?? '—')
-}
-
-function memoryUsage(service: SharedHostingService) {
-  if (!service.metrics) return '—'
-  return `${number(service.metrics.memoryUsageMiB)} / ${number(service.metrics.memoryLimitMiB)} MiB`
-}
-
-function serverPrice(planId: SharedHostingPlan['planId'], kind: 'monthly' | 'hourly', fallback: string) {
-  const plan = hostingPlans.value.find(item => item.planId === planId)
-  if (!plan) return fallback
-  return money({ currency: plan.currency, amountMinor: kind === 'monthly' ? plan.monthlyBaseMinor : plan.hourlyAmountMinor })
-}
-
-function activeSubscriptionsFor(planId: SharedHostingPlan['planId']) {
-  return serverSubscriptions.value.filter(item => item.planId === planId && item.status !== 'cancelled')
-}
-
-function subscriptionStatus(item: SharedHostingSubscription) {
-  if (item.status === 'payment_due') return t('commercial.server.paymentDue')
-  if (item.cancelAtPeriodEnd) return t('commercial.server.cancelsOn', { date: date(item.currentPeriodEndsAt) })
-  return t('commercial.server.renewsOn', { date: date(item.currentPeriodEndsAt) })
-}
-
-function openPurchaseDialog(planId: SharedHostingPlan['planId']) {
-  purchaseRegionId.value = 'sgp'
-  regionLatencies.value = {}
-  regionTestMessage.value = ''
-  confirmation.value = { kind: 'purchase', planId }
-  confirmDialog.value?.showModal()
-}
-
-function openCancelDialog(subscription: SharedHostingSubscription) {
-  confirmation.value = { kind: 'cancel', subscription }
-  confirmDialog.value?.showModal()
-}
-
-function clearConfirmation() {
-  regionTestController.value?.abort()
-  confirmation.value = undefined
-}
-
-async function confirmAction() {
-  const action = confirmation.value
-  if (!action) return
-  if (action.kind === 'purchase') await subscribeServer(action.planId, purchaseRegionId.value)
-  else await cancelServer(action.subscription.subscriptionId)
-  confirmDialog.value?.close()
-}
-
-
 function money(value: { currency: string; amountMinor: number }) {
   return formatIsoMoney(value, locale.value)
 }
@@ -791,73 +523,6 @@ function number(value: number) {
 function bytes(value: number) {
   if (value === 0) return '0 GB'
   return `${new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }).format(value / 1_000_000_000)} GB`
-}
-function regionLabel(region: SharedHostingRegion) {
-  const country = new Intl.DisplayNames([locale.value], { type: 'region' }).of(region.country)
-  const latency = regionLatencies.value[region.regionId]
-  return `${region.city} · ${country ?? region.country}${latency === undefined ? '' : ` · ${latency} ms`}`
-}
-async function testRegions() {
-  regionTestController.value?.abort()
-  const controller = new AbortController()
-  regionTestController.value = controller
-  testingRegions.value = true
-  regionLatencies.value = {}
-  regionTestMessage.value = ''
-  try {
-    await Promise.all(purchaseRegions.value.map(region => measureRegion(region, controller.signal)))
-    const samples = new Map<string, number[]>()
-    for (let round = 0; round < 3; round += 1) {
-      const results = await Promise.all(purchaseRegions.value.map(async (region) => ({
-        id: region.regionId,
-        latency: await measureRegion(region, controller.signal),
-      })))
-      for (const result of results) {
-        if (result.latency === undefined) continue
-        samples.set(result.id, [...(samples.get(result.id) ?? []), result.latency])
-      }
-    }
-    if (controller.signal.aborted) return
-    const latencies = Object.fromEntries([...samples].map(([id, values]) => {
-      const sorted = [...values].sort((left, right) => left - right)
-      return [id, Math.round(sorted[Math.floor(sorted.length / 2)])]
-    }))
-    regionLatencies.value = latencies
-    const fastest = purchaseRegions.value
-      .filter(region => latencies[region.regionId] !== undefined)
-      .sort((left, right) => latencies[left.regionId] - latencies[right.regionId])[0]
-    if (!fastest) {
-      regionTestMessage.value = t('commercial.plus.confirm.testUnavailable')
-      return
-    }
-    purchaseRegionId.value = fastest.regionId
-    regionTestMessage.value = t('commercial.plus.confirm.testComplete', {
-      location: regionLabel(fastest).replace(` · ${latencies[fastest.regionId]} ms`, ''),
-      latency: latencies[fastest.regionId],
-    })
-  } finally {
-    if (regionTestController.value === controller) {
-      testingRegions.value = false
-      regionTestController.value = undefined
-    }
-  }
-}
-async function measureRegion(region: SharedHostingRegion, signal: AbortSignal) {
-  const startedAt = performance.now()
-  try {
-    await Promise.race([
-      fetch(`${region.latencyTestUrl}?xmcl-latency=${Date.now()}-${Math.random()}`, {
-        method: 'HEAD',
-        mode: 'no-cors',
-        cache: 'no-store',
-        signal,
-      }),
-      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4_000)),
-    ])
-    return performance.now() - startedAt
-  } catch {
-    return undefined
-  }
 }
 </script>
 
@@ -886,31 +551,6 @@ h1, h2, h3, p { margin: 0; }
 .account-overview strong { font-size: 23px; letter-spacing: -.025em; }
 .account-overview a { color: var(--xmcl-lime); font-size: 11px; font-weight: 800; margin-top: 3px; width: fit-content; }
 .account-overview > p { border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); grid-column: 1 / -1; padding: 10px 22px; }
-.server-manager { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: grid; gap: 18px; padding: 24px; }
-.server-manager > header { align-items: end; display: flex; gap: 32px; justify-content: space-between; }
-.server-manager > header h2 { font-size: 26px; letter-spacing: -.035em; margin-top: 5px; }
-.server-manager > header > p { color: var(--xmcl-muted); font-size: 12px; line-height: 1.5; max-width: 520px; }
-.server-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
-.server-tabs button { background: transparent; border-color: var(--xmcl-line); color: var(--xmcl-ink); display: grid; flex: 0 0 auto; gap: 2px; min-width: 140px; text-align: left; }
-.server-tabs button.active { background: var(--xmcl-ink); color: var(--xmcl-panel); }
-.server-tabs small { color: var(--xmcl-muted); font-size: 9px; font-weight: 600; }
-.server-tabs button.active small { color: color-mix(in srgb, var(--xmcl-panel) 70%, transparent); }
-.server-panel { background: color-mix(in srgb, var(--xmcl-ink) 3%, transparent); border-radius: 12px; display: grid; gap: 18px; padding: 20px; }
-.server-panel-heading, .server-panel-heading > div { align-items: center; display: flex; gap: 10px; }
-.server-panel-heading { justify-content: space-between; }
-.server-panel-heading > div > div { display: grid; gap: 2px; }
-.server-panel-heading small { color: var(--xmcl-muted); font-size: 10px; }
-.server-panel-heading button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
-.status-dot { background: #9ba3a0; border-radius: 50%; display: block; height: 10px; width: 10px; }
-.status-dot.running, .status-dot.ready { background: #2e9b57; }
-.status-dot.starting, .status-dot.stopping, .status-dot.pending { background: var(--xmcl-orange); }
-.status-dot.failed, .status-dot.payment_due { background: #bd3f2b; }
-.server-metrics { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
-.server-metrics > div { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 10px; display: grid; gap: 7px; padding: 14px; }
-.server-metrics span { color: var(--xmcl-muted); font-size: 10px; }
-.server-metrics strong { font-size: 20px; }
-.server-metrics progress { accent-color: var(--xmcl-orange); height: 6px; width: 100%; }
-.launcher-guide { border-left: 3px solid var(--xmcl-lime); color: var(--xmcl-muted); font-size: 11px; line-height: 1.55; padding-left: 12px; }
 .plan-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .plan-card { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px; position: relative; }
 .plan-card.recommended { border-color: var(--xmcl-ink); box-shadow: inset 0 4px 0 var(--xmcl-lime); }
@@ -941,11 +581,6 @@ h1, h2, h3, p { margin: 0; }
 .plan-action button, .plan-action a { text-align: center; width: 100%; }
 .plan-action button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 .plan-state { color: var(--xmcl-muted); font-size: 11px; line-height: 1.45; }
-.server-subscriptions { display: grid; gap: 8px; margin-bottom: 12px; }
-.server-subscriptions > div { align-items: center; background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border-radius: 8px; display: flex; gap: 8px; justify-content: space-between; padding: 9px 10px; }
-.server-subscriptions span { color: var(--xmcl-muted); display: grid; font-size: 9px; gap: 2px; line-height: 1.3; }
-.server-subscriptions span strong { color: var(--xmcl-ink); font-size: 11px; }
-.server-subscriptions .text-button, .server-subscriptions a { background: transparent; border: 0; color: var(--xmcl-orange); font-size: 10px; padding: 3px; text-align: right; width: auto; }
 .shared-experience { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 64px; grid-template-columns: .8fr 1.2fr; margin: clamp(72px, 9vw, 120px) 0; padding: clamp(52px, 7vw, 84px) 0; }
 .shared-heading { display: grid; gap: 10px; }
 .shared-features { display: grid; grid-template-columns: 1fr 1fr; }
@@ -970,26 +605,9 @@ h1, h2, h3, p { margin: 0; }
 .error { border-color: #bd3f2b; color: #bd3f2b; }
 button.secondary { background: transparent; border-color: color-mix(in srgb, var(--xmcl-panel) 35%, transparent); color: var(--xmcl-panel); }
 button:disabled { cursor: not-allowed; opacity: .55; }
-.confirm-dialog { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 18px; color: var(--xmcl-ink); max-width: 520px; padding: 0; width: calc(100% - 32px); }
-.confirm-dialog::backdrop { background: color-mix(in srgb, var(--xmcl-ink) 68%, transparent); backdrop-filter: blur(3px); }
-.confirm-dialog form { display: grid; gap: 16px; padding: 30px; position: relative; }
-.confirm-dialog h2 { font-size: 28px; letter-spacing: -.035em; line-height: 1.1; }
-.confirm-dialog form > p:not(.eyebrow), .retention-note p { color: var(--xmcl-muted); font-size: 13px; line-height: 1.6; }
-.dialog-close { background: transparent; border: 0; color: var(--xmcl-muted); font-size: 24px; padding: 4px; position: absolute; right: 14px; top: 10px; }
-.region-picker { background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border: 1px solid var(--xmcl-line); border-radius: 10px; display: grid; gap: 8px; padding: 14px; }
-.region-picker-heading { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
-.region-picker label { font-size: 13px; font-weight: 800; }
-.region-picker .text-button { background: transparent; border: 0; color: var(--xmcl-orange); font-size: 11px; padding: 2px; }
-.region-picker select { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 8px; color: var(--xmcl-ink); font: inherit; font-size: 13px; padding: 10px 12px; width: 100%; }
-.region-picker p { color: var(--xmcl-muted); font-size: 11px; line-height: 1.5; }
-.region-picker .region-test-result { color: var(--xmcl-ink); font-weight: 750; }
-.retention-note { background: color-mix(in srgb, var(--xmcl-orange) 9%, transparent); border-left: 3px solid var(--xmcl-orange); display: grid; gap: 5px; padding: 14px 16px; }
-.retention-note strong { font-size: 13px; }
-.dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
-.dialog-actions button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 .service-legal { border-top: 1px solid var(--xmcl-line); color: var(--xmcl-muted); display: flex; flex-wrap: wrap; font-size: 11px; gap: 14px; margin-top: 64px; padding-top: 18px; }
 .service-legal a { color: var(--xmcl-ink); font-weight: 750; }
 @media (max-width: 1100px) { .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plan-description { min-height: 0; } }
 @media (max-width: 860px) { .plus-hero, .shared-experience, .runtime-story { grid-template-columns: 1fr; } .plus-hero { align-items: start; gap: 28px; } .hero-note { max-width: 420px; } .shared-experience, .runtime-story { gap: 36px; } }
-@media (max-width: 600px) { .plus-portal { padding-inline: 16px; } .sign-in, .server-manager > header { align-items: stretch; flex-direction: column; } .account-overview, .plan-grid, .shared-features, .server-metrics { grid-template-columns: 1fr; } .account-overview article + article { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); } .shared-features article { padding: 18px 0; } .shared-features article + article { border-left: 0; border-top: 1px solid var(--xmcl-line); } .plan-card { padding: 22px; } .server-manager { padding: 18px; } }
+@media (max-width: 600px) { .plus-portal { padding-inline: 16px; } .sign-in { align-items: stretch; flex-direction: column; } .account-overview, .plan-grid, .shared-features { grid-template-columns: 1fr; } .account-overview article + article { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); } .shared-features article { padding: 18px 0; } .shared-features article + article { border-left: 0; border-top: 1px solid var(--xmcl-line); } .plan-card { padding: 22px; } }
 </style>

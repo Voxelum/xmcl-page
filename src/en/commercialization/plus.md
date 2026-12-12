@@ -1,13 +1,10 @@
 ---
-title: XMCL Together
-description: Solve modpack problems and keep multiplayer reliable with XMCL Together.
-layout: page
-aside: false
-editLink: false
+title: XMCL Together has moved
+noindex: true
+head:
+  - - meta
+    - http-equiv: refresh
+      content: "0; url=/en/together/"
 ---
 
-<script setup>
-import PlusPortal from '../../../.vitepress/theme/components/commercialization/PlusPortal.vue'
-</script>
-
-<PlusPortal />
+[Continue to XMCL Together](../together/).

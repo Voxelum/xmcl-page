@@ -1,8 +1,9 @@
 import {
-  createDpopProof,
-  isDpopSession,
-  type DpopSession,
-} from '../dpop'
+  createBrowserId,
+  dpopJsonRequest,
+  type DpopErrorFactory,
+  type DpopRequestAuthOptions,
+} from './dpopFetch'
 
 export interface DedicatedRentalOffer {
   offerId: string
@@ -11,7 +12,8 @@ export interface DedicatedRentalOffer {
   tier?: 'camp' | 'lodge' | 'village'
   description?: string
   recommendedPlayers?: string
-  provider: 'lightnode' | 'azure-aci'
+  provider: 'azure-aci' | 'lightnode' | (string & {})
+  billingMode?: 'hourly' | 'monthly_flat'
   regionCode: string
   zoneCode: string
   packageCode: string
@@ -115,7 +117,7 @@ export interface DedicatedRentalAllocation {
   deleteTaskUUID?: string
   ip?: string
   mcPort: number
-  sshPort: number
+  sshPort?: number
   sshHostFingerprint?: string
   sshPinnedAt?: string
   enrollmentConsumed?: boolean
@@ -201,14 +203,9 @@ export class DedicatedRentalApiError extends Error {
   }
 }
 
-export interface DedicatedRentalApiOptions {
+export interface DedicatedRentalApiOptions extends DpopRequestAuthOptions {
   baseUrl: string
-  getSession?: () => DpopSession | undefined | Promise<DpopSession | undefined>
-  refreshSession?: () => DpopSession | undefined | Promise<DpopSession | undefined>
-  fetch?: typeof globalThis.fetch
-  createRequestId?: () => string
   createIdempotencyKey?: () => string
-  createDpopProof?: typeof createDpopProof
 }
 
 export interface DedicatedRentalApi {
@@ -236,13 +233,19 @@ export interface DedicatedRentalApi {
 }
 
 const RESERVED_SUBDOMAINS = new Set([
-  'www', 'api', 'app', 'play', 'staging', 'admin', 'root', 'mail', 'smtp',
+  'www', 'api', 'api-staging', 'app', 'play', 'play-staging', 'staging', 'admin', 'root', 'mail', 'smtp',
   'imap', 'pop', 'ns', 'ns1', 'ns2', 'dns', 'ftp', 'ssh', 'vpn', 'cdn',
   'static', 'assets', 'media', 'blog', 'docs', 'help', 'support', 'status',
   'auth', 'login', 'oauth', 'account', 'accounts', 'billing', 'pay', 'shop',
   'store', 'xmcl', 'minecraft', 'mojang', 'microsoft', 'server', 'servers',
   'localhost', 'test', 'dev', 'prod', 'beta', 'alpha', 'preview', 'demo',
 ])
+
+export function getDedicatedTierLimits(tier?: string): { maxViewDistance: number; maxPlayers: number } {
+  if (tier === 'village') return { maxViewDistance: 16, maxPlayers: 40 }
+  if (tier === 'lodge') return { maxViewDistance: 12, maxPlayers: 20 }
+  return { maxViewDistance: 10, maxPlayers: 10 }
+}
 
 export function sanitizeSubdomainSuggestion(raw?: string): string {
   if (!raw) return ''
@@ -571,15 +574,16 @@ export function estimateMonthlyTotalForWeeklyHours(
 export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   // East Asia — Taipei II
   {
-    offerId: 'together-camp-taipei',
+    offerId: 'together-camp-tpe',
     version: 1,
     displayName: 'Together Camp (Taipei II)',
     tier: 'camp',
     recommendedPlayers: '2–6 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'cn-taiwan-2',
-    zoneCode: 'eastasia',
-    packageCode: 'aci-c2m6',
+    zoneCode: 'taiwannorth',
+    packageCode: 'aci-2c6g-taiwannorth',
     vcpu: 2,
     memoryGiB: 6,
     maxStorageGiB: 10,
@@ -593,15 +597,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-lodge-taipei',
+    offerId: 'together-lodge-tpe',
     version: 1,
     displayName: 'Together Lodge (Taipei II)',
     tier: 'lodge',
     recommendedPlayers: '4–12 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'cn-taiwan-2',
-    zoneCode: 'eastasia',
-    packageCode: 'aci-c3m8',
+    zoneCode: 'taiwannorth',
+    packageCode: 'aci-3c8g-taiwannorth',
     vcpu: 3,
     memoryGiB: 8,
     maxStorageGiB: 25,
@@ -615,15 +620,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-village-taipei',
+    offerId: 'together-village-tpe',
     version: 1,
     displayName: 'Together Village (Taipei II)',
     tier: 'village',
     recommendedPlayers: '8–25 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'cn-taiwan-2',
-    zoneCode: 'eastasia',
-    packageCode: 'aci-c4m16',
+    zoneCode: 'taiwannorth',
+    packageCode: 'aci-4c16g-taiwannorth',
     vcpu: 4,
     memoryGiB: 16,
     maxStorageGiB: 50,
@@ -638,15 +644,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   },
   // Europe — Frankfurt
   {
-    offerId: 'together-camp-frankfurt',
+    offerId: 'together-camp-fra',
     version: 1,
     displayName: 'Together Camp (Frankfurt)',
     tier: 'camp',
     recommendedPlayers: '2–6 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'ger-frankfurt-1',
     zoneCode: 'germanywestcentral',
-    packageCode: 'aci-c2m6',
+    packageCode: 'aci-2c6g-germanywestcentral',
     vcpu: 2,
     memoryGiB: 6,
     maxStorageGiB: 10,
@@ -660,15 +667,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-lodge-frankfurt',
+    offerId: 'together-lodge-fra',
     version: 1,
     displayName: 'Together Lodge (Frankfurt)',
     tier: 'lodge',
     recommendedPlayers: '4–12 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'ger-frankfurt-1',
     zoneCode: 'germanywestcentral',
-    packageCode: 'aci-c3m8',
+    packageCode: 'aci-3c8g-germanywestcentral',
     vcpu: 3,
     memoryGiB: 8,
     maxStorageGiB: 25,
@@ -682,15 +690,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-village-frankfurt',
+    offerId: 'together-village-fra',
     version: 1,
     displayName: 'Together Village (Frankfurt)',
     tier: 'village',
     recommendedPlayers: '8–25 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'ger-frankfurt-1',
     zoneCode: 'germanywestcentral',
-    packageCode: 'aci-c4m16',
+    packageCode: 'aci-4c16g-germanywestcentral',
     vcpu: 4,
     memoryGiB: 16,
     maxStorageGiB: 50,
@@ -705,15 +714,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   },
   // North America — Silicon Valley II
   {
-    offerId: 'together-camp-siliconvalley',
+    offerId: 'together-camp-sjc',
     version: 1,
     displayName: 'Together Camp (Silicon Valley II)',
     tier: 'camp',
     recommendedPlayers: '2–6 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'us-siliconvalley-2',
     zoneCode: 'westus2',
-    packageCode: 'aci-c2m6',
+    packageCode: 'aci-2c6g-westus2',
     vcpu: 2,
     memoryGiB: 6,
     maxStorageGiB: 10,
@@ -727,15 +737,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-lodge-siliconvalley',
+    offerId: 'together-lodge-sjc',
     version: 1,
     displayName: 'Together Lodge (Silicon Valley II)',
     tier: 'lodge',
     recommendedPlayers: '4–12 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'us-siliconvalley-2',
     zoneCode: 'westus2',
-    packageCode: 'aci-c3m8',
+    packageCode: 'aci-3c8g-westus2',
     vcpu: 3,
     memoryGiB: 8,
     maxStorageGiB: 25,
@@ -749,15 +760,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-village-siliconvalley',
+    offerId: 'together-village-sjc',
     version: 1,
     displayName: 'Together Village (Silicon Valley II)',
     tier: 'village',
     recommendedPlayers: '8–25 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'us-siliconvalley-2',
     zoneCode: 'westus2',
-    packageCode: 'aci-c4m16',
+    packageCode: 'aci-4c16g-westus2',
     vcpu: 4,
     memoryGiB: 16,
     maxStorageGiB: 50,
@@ -772,15 +784,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   },
   // Southeast Asia — Singapore
   {
-    offerId: 'together-camp-singapore',
+    offerId: 'together-camp-sin',
     version: 1,
     displayName: 'Together Camp (Singapore)',
     tier: 'camp',
     recommendedPlayers: '2–6 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'sgp-singapore-1',
     zoneCode: 'southeastasia',
-    packageCode: 'aci-c2m6',
+    packageCode: 'aci-2c6g-southeastasia',
     vcpu: 2,
     memoryGiB: 6,
     maxStorageGiB: 10,
@@ -794,15 +807,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-lodge-singapore',
+    offerId: 'together-lodge-sin',
     version: 1,
     displayName: 'Together Lodge (Singapore)',
     tier: 'lodge',
     recommendedPlayers: '4–12 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'sgp-singapore-1',
     zoneCode: 'southeastasia',
-    packageCode: 'aci-c3m8',
+    packageCode: 'aci-3c8g-southeastasia',
     vcpu: 3,
     memoryGiB: 8,
     maxStorageGiB: 25,
@@ -816,15 +830,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-village-singapore',
+    offerId: 'together-village-sin',
     version: 1,
     displayName: 'Together Village (Singapore)',
     tier: 'village',
     recommendedPlayers: '8–25 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'sgp-singapore-1',
     zoneCode: 'southeastasia',
-    packageCode: 'aci-c4m16',
+    packageCode: 'aci-4c16g-southeastasia',
     vcpu: 4,
     memoryGiB: 16,
     maxStorageGiB: 50,
@@ -839,15 +854,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   },
   // South America — São Paulo
   {
-    offerId: 'together-camp-saopaulo',
+    offerId: 'together-camp-gru',
     version: 1,
     displayName: 'Together Camp (São Paulo)',
     tier: 'camp',
     recommendedPlayers: '2–6 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'br-saopaulo-1',
     zoneCode: 'brazilsouth',
-    packageCode: 'aci-c2m6',
+    packageCode: 'aci-2c6g-brazilsouth',
     vcpu: 2,
     memoryGiB: 6,
     maxStorageGiB: 10,
@@ -861,15 +877,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-lodge-saopaulo',
+    offerId: 'together-lodge-gru',
     version: 1,
     displayName: 'Together Lodge (São Paulo)',
     tier: 'lodge',
     recommendedPlayers: '4–12 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'br-saopaulo-1',
     zoneCode: 'brazilsouth',
-    packageCode: 'aci-c3m8',
+    packageCode: 'aci-3c8g-brazilsouth',
     vcpu: 3,
     memoryGiB: 8,
     maxStorageGiB: 25,
@@ -883,15 +900,16 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
     availabilityStatus: 'available',
   },
   {
-    offerId: 'together-village-saopaulo',
+    offerId: 'together-village-gru',
     version: 1,
     displayName: 'Together Village (São Paulo)',
     tier: 'village',
     recommendedPlayers: '8–25 players',
     provider: 'azure-aci',
+    billingMode: 'hourly',
     regionCode: 'br-saopaulo-1',
     zoneCode: 'brazilsouth',
-    packageCode: 'aci-c4m16',
+    packageCode: 'aci-4c16g-brazilsouth',
     vcpu: 4,
     memoryGiB: 16,
     maxStorageGiB: 50,
@@ -906,17 +924,20 @@ export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   },
 ]
 
+const DEDICATED_ERROR_FACTORY: DpopErrorFactory<DedicatedRentalApiError> = {
+  authRequired: () => new DedicatedRentalApiError('Sign in to manage dedicated servers.', 401, 'authentication_required'),
+  networkError: () => new DedicatedRentalApiError('The dedicated rental service could not be reached.', 0, 'network_error'),
+  httpError: (status, message, code, requestId) => new DedicatedRentalApiError(message, status, code, requestId),
+  isInstance: (error): error is DedicatedRentalApiError => error instanceof DedicatedRentalApiError,
+  getStatus: (error) => error.status,
+  getCode: (error) => error.code,
+}
+
 export class DedicatedRentalApiClient implements DedicatedRentalApi {
-  private readonly fetchImpl: typeof globalThis.fetch
-  private readonly createRequestId: () => string
   private readonly createIdempotencyKey: () => string
-  private readonly createProof: typeof createDpopProof
 
   constructor(private readonly options: DedicatedRentalApiOptions) {
-    this.fetchImpl = options.fetch ?? ((input, init) => globalThis.fetch(input, init))
-    this.createRequestId = options.createRequestId ?? createBrowserId
-    this.createIdempotencyKey = options.createIdempotencyKey ?? createBrowserId
-    this.createProof = options.createDpopProof ?? createDpopProof
+    this.createIdempotencyKey = options.createIdempotencyKey ?? (() => createBrowserId('dedicated'))
   }
 
   async listOffersCatalog(): Promise<DedicatedRentalOffersCatalog> {
@@ -1070,68 +1091,31 @@ export class DedicatedRentalApiClient implements DedicatedRentalApi {
     )
   }
 
-  private async request<T>(
+  private request<T>(
     path: string,
     init: { method: 'GET' | 'POST' | 'PUT' | 'PATCH'; body?: string; idempotencyKey?: string },
   ): Promise<T> {
-    let session = await this.options.getSession?.()
-    if (!session?.accessToken) {
-      throw new DedicatedRentalApiError('Sign in to manage dedicated servers.', 401, 'authentication_required')
-    }
-    const targetUrl = new URL(path.replace(/^\/+/, ''), `${this.options.baseUrl.replace(/\/+$/, '')}/`).toString()
-
-    let refreshed = false
-    for (let attempt = 0; attempt < 2; attempt += 1) {
-      const headers: Record<string, string> = {
-        Accept: 'application/json',
-        'X-Request-Id': this.createRequestId(),
-      }
-      if (isDpopSession(session)) {
-        headers.Authorization = `DPoP ${session.accessToken}`
-        headers.DPoP = await this.createProof({
-          method: init.method,
-          url: targetUrl,
-          accessToken: session.accessToken,
-        })
-      } else {
-        headers.Authorization = `${['Bear', 'er'].join('')} ${session.accessToken}`
-      }
-      if (init.body) headers['Content-Type'] = 'application/json'
-      if (init.idempotencyKey) headers['Idempotency-Key'] = init.idempotencyKey
-
-      const response = await this.fetchImpl(targetUrl, {
-        method: init.method,
-        headers,
-        body: init.body,
-      })
-      if (response.ok) return await response.json() as T
-
-      const error = await parseError(response)
-      if (
-        !refreshed &&
-        this.options.refreshSession &&
-        error.status === 401 &&
-        (error.code === 'invalid_access_token' || error.code === 'access_token_expired')
-      ) {
-        refreshed = true
-        const nextSession = await this.options.refreshSession()
-        if (nextSession?.accessToken) {
-          session = nextSession
-          continue
-        }
-      }
-      throw error
-    }
-    throw new DedicatedRentalApiError('The dedicated rental service could not be reached.', 0, 'network_error')
+    return dpopJsonRequest(
+      this.options.baseUrl,
+      path,
+      init,
+      {
+        ...this.options,
+        retryAttempts: this.options.retryAttempts ?? 0,
+        createRequestId: this.options.createRequestId ?? (() => createBrowserId('dedicated')),
+      },
+      DEDICATED_ERROR_FACTORY,
+      'Dedicated server request',
+    )
   }
 }
 
 /**
  * Advances a single transitional Dedicated Rental v1 allocation one safe step:
- * - `creating` -> calls `/reconcile` until VM IP is assigned and stage moves to `bootstrapping`
- * - `bootstrapping` (with IP) -> calls one-shot `/bootstrap`
- * - `saved` -> calls `/release` to free LightNode VM and settle billing
- * - `releasing` -> calls `/reconcile` until LightNode confirms absent and billing finalizes
+ * - `creating` -> calls `/reconcile` until compute IP is assigned and stage moves to `bootstrapping`
+ * - `bootstrapping` (with IP) -> calls one-shot `/bootstrap` (for VM providers that need SSH bootstrap)
+ * - `saved` -> calls `/release` to free compute resources and settle billing
+ * - `releasing` -> calls `/reconcile` until provider confirms absent and billing finalizes
  * - `enrolled` / `stopping` -> polls `getService` while the outbound Agent finishes startup or save
  */
 export async function advanceDedicatedRentalStep(
@@ -1156,7 +1140,7 @@ export async function advanceDedicatedRentalStep(
       try {
         await api.bootstrapService(service.serviceId)
       } catch (err) {
-        // Allow retry when sshd is still booting on a fresh VM
+        // Allow retry while bootstrap transport is still coming up
         bootstrappedAllocationIds.delete(alloc.allocationId)
         throw err
       }
@@ -1170,23 +1154,4 @@ export async function advanceDedicatedRentalStep(
   if (alloc.stage === 'releasing') {
     await api.reconcileService(service.serviceId)
   }
-}
-
-function createBrowserId() {
-  return globalThis.crypto?.randomUUID?.() ?? `dedicated-${Date.now()}-${Math.random().toString(36).slice(2)}`
-}
-
-async function parseError(response: Response) {
-  let payload: { error?: string; message?: string; requestId?: string } | undefined
-  try {
-    payload = await response.json() as typeof payload
-  } catch {
-    // Non-JSON response body
-  }
-  return new DedicatedRentalApiError(
-    payload?.message ?? payload?.error ?? `Dedicated server request failed with HTTP ${response.status}.`,
-    response.status,
-    payload?.error,
-    payload?.requestId,
-  )
 }
