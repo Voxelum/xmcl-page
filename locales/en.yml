@@ -728,6 +728,8 @@ commercial:
       techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB storage'
       aiIncluded: Complimentary AI service
       aiIncludedDescription: Help building modpacks, troubleshooting, and maintaining servers
+      dedicatedAiIncluded: '{count} free AI troubleshooting issues / mo'
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks; extra issues billed pay-as-you-go from balance
       home:
         location: Friend-hosted
         players: 2–4 friends · occasional play
@@ -753,9 +755,8 @@ commercial:
       title: More than keeping a server online.
       description: Together helps with the whole journey from modpack to shared world
         instead of leaving one friend with every technical problem.
-      aiTitle: AI-assisted creation and maintenance
-      aiDescription: Get help choosing and tuning mods, resolving dependencies and
-        crashes, and handling server setup and routine maintenance.
+      aiTitle: AI-assisted troubleshooting & maintenance
+      aiDescription: Every plan includes monthly free AI troubleshooting issues for modpacks, P2P, and servers—with unlimited follow-up turns per issue and pay-as-you-go overage from balance.
       worldTitle: The world stays with the group
       worldDescription: Home makes friend hosting easier to reach; hosted plans
         preserve the world and configuration until the group returns.
@@ -816,6 +817,9 @@ commercial:
     aiAllowance: Remaining AI assistance
     aiUnits: weighted token units remaining
     aiUsage: '{consumed} used of {included}'
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: '{consumed} / {included} issues used'
     turnAllowance: Multiplayer relay
     turnEgress: authenticated relay traffic
     turnUsage: '{consumed} used of {included}'

@@ -22,6 +22,12 @@
           <a :href="billingUrl">{{ t('commercial.server.addFunds') }}</a>
         </article>
         <article>
+          <small>{{ t('commercial.plus.aiEscalationAllowance') }}</small>
+          <strong>{{ number(aiEscalationsRemaining) }}</strong>
+          <span>{{ t('commercial.plus.aiEscalationUnit') }}</span>
+          <span>{{ t('commercial.plus.aiEscalationUsage', { consumed: number(aiEscalationsConsumed), included: number(aiEscalationsIncluded) }) }}</span>
+        </article>
+        <article v-if="aiIncluded > 0">
           <small>{{ t('commercial.plus.aiAllowance') }}</small>
           <strong>{{ number(aiRemaining) }}</strong>
           <span>{{ t('commercial.plus.aiUnits') }}</span>
@@ -109,7 +115,7 @@
           </div>
           <div class="ai-included">
             <span aria-hidden="true">✦</span>
-            <p><strong>{{ t('commercial.plus.catalog.aiIncluded') }}</strong>{{ t('commercial.plus.catalog.aiIncludedDescription') }}</p>
+            <p><strong>{{ t('commercial.plus.catalog.dedicatedAiIncluded', { count: plan.id === 'home' ? homeAiEscalationsCount : dedicatedAiEscalationsCount }) }}</strong>{{ t('commercial.plus.catalog.dedicatedAiIncludedDescription') }}</p>
           </div>
           <p class="tech-summary">{{ plan.techSummary }}</p>
           <div v-if="plan.id !== 'home'" class="plan-action">
@@ -279,6 +285,16 @@ const comingSoon = computed(() => locale.value === 'zh'
   : 'Coming soon')
 const termsUrl = computed(() => `https://www.xmcl.app/${legalLocale.value}/together/terms`)
 const privacyUrl = computed(() => `https://www.xmcl.app/${legalLocale.value}/together/privacy`)
+const DEFAULT_AI_ESCALATIONS = 10
+const homeAiEscalationsCount = computed(() =>
+  allowances.value?.aiEscalations?.perPlusPerPeriod
+  ?? offer.value?.aiEscalationsPerPeriod
+  ?? DEFAULT_AI_ESCALATIONS)
+const dedicatedAiEscalationsCount = computed(() =>
+  allowances.value?.aiEscalations?.perServicePerPeriod ?? DEFAULT_AI_ESCALATIONS)
+const aiEscalationsIncluded = computed(() => allowances.value?.aiEscalations?.included ?? 0)
+const aiEscalationsConsumed = computed(() => allowances.value?.aiEscalations?.consumed ?? 0)
+const aiEscalationsRemaining = computed(() => allowances.value?.aiEscalations?.remaining ?? 0)
 const aiIncluded = computed(() => accountSession.session
   ? allowances.value?.aiUnits.included ?? 0
   : offer.value?.aiUnitsPerPeriod ?? 2_000_000)
@@ -358,7 +374,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.camp.description'),
       highlightTitle: fmtWeeklyPitch(campOffer),
       highlightSub: fmtWeeklySavings(campOffer),
-      price: fmtOfferMonthly(campOffer, '$4.99'),
+      price: fmtOfferMonthly(campOffer, '$3.99'),
       runtime: fmtOfferRuntime(campOffer, '$0.21–$0.40'),
       techSummary: fmtTechSummary(campOffer, { cpu: 2, memory: 6, storage: 10 }),
       recommended: false,
@@ -372,7 +388,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.lodge.description'),
       highlightTitle: fmtWeeklyPitch(lodgeOffer),
       highlightSub: fmtWeeklySavings(lodgeOffer),
-      price: fmtOfferMonthly(lodgeOffer, '$6.99'),
+      price: fmtOfferMonthly(lodgeOffer, '$3.99'),
       runtime: fmtOfferRuntime(lodgeOffer, '$0.34–$0.64'),
       techSummary: fmtTechSummary(lodgeOffer, { cpu: 3, memory: 8, storage: 25 }),
       recommended: true,
@@ -386,7 +402,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.village.description'),
       highlightTitle: fmtWeeklyPitch(villageOffer),
       highlightSub: fmtWeeklySavings(villageOffer),
-      price: fmtOfferMonthly(villageOffer, '$8.99'),
+      price: fmtOfferMonthly(villageOffer, '$3.99'),
       runtime: fmtOfferRuntime(villageOffer, '$0.51–$0.96'),
       techSummary: fmtTechSummary(villageOffer, { cpu: 4, memory: 16, storage: 50 }),
       recommended: false,

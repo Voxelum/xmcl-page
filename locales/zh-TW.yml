@@ -537,6 +537,8 @@ commercial:
       techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB 儲存'
       aiIncluded: 贈送 AI 服務
       aiIncludedDescription: 協助製作整合包、排查問題和維護伺服器
+      dedicatedAiIncluded: 每月贈送 {count} 次免費 AI 排障
+      dedicatedAiIncludedDescription: 涵蓋連線、伺服器與整合包問題，單次不限對話輪數，超出後按量從餘額計費
       home:
         location: 好友主機
         players: 適合 2–4 位好友 · 偶爾連線
@@ -557,8 +559,8 @@ commercial:
       eyebrow: 每個方案都包含
       title: 不只是把伺服器開起來。
       description: Together 幫助你們處理從整合包到共同世界的整個過程，而不是把技術問題留給某一個朋友。
-      aiTitle: AI 輔助製作與維護
-      aiDescription: 幫助選擇與調整 Mod、處理相依與崩潰，並協助完成伺服器設定與日常維護。
+      aiTitle: AI 排障與日常維護
+      aiDescription: 所有方案均含每月免費 AI 排障次數，涵蓋整合包、連線與伺服器問題；單次問題不限對話輪數，超出後按量從餘額計費。
       worldTitle: 世界始終屬於這群朋友
       worldDescription: Home 讓好友主機更容易連接；託管方案則保存世界和設定，需要時隨時繼續。
     runtime:
@@ -607,6 +609,9 @@ commercial:
     aiAllowance: 剩餘 AI 協助額度
     aiUnits: 剩餘加權 token units
     aiUsage: 已使用 {consumed} / 共 {included}
+    aiEscalationAllowance: AI 排障額度
+    aiEscalationUnit: 剩餘免費次數
+    aiEscalationUsage: 已使用 {consumed} / {included} 次
     turnAllowance: 連線中繼
     turnEgress: 驗證中繼流量
     turnUsage: 已使用 {consumed} / 共 {included}

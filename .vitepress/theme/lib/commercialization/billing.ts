@@ -88,6 +88,7 @@ export interface XmclPlusOffer {
   displayName: string
   monthlyPriceMinor: number
   aiUnitsPerPeriod: number
+  aiEscalationsPerPeriod?: number
   turnEgressBytesPerPeriod: number
   serverAiUnitsPerPeriod: number
   currency: string
@@ -110,6 +111,7 @@ export interface XmclPlusAllowanceSource {
   referenceId: string
   aiUnits: number
   turnEgressBytes: number
+  aiEscalations?: number
   periodStartedAt: string
   periodEndsAt: string
 }
@@ -118,6 +120,7 @@ export interface XmclPlusAllowances {
   sources: XmclPlusAllowanceSource[]
   aiUnits: XmclPlusAllowance
   turnEgressBytes: XmclPlusAllowance
+  aiEscalations?: XmclPlusAllowance & { perServicePerPeriod?: number; perPlusPerPeriod?: number }
 }
 
 export interface XmclPlusAllowance {

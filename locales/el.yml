@@ -843,6 +843,9 @@ commercial:
       village:
         description: Χώρος για 6–10 φίλους, μεγαλύτερα modpacks, περισσότερο περιεχόμενο
           και περισσότερους ταυτόχρονους παίκτες.
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Περιλαμβάνεται σε κάθε πακέτο
       title: Κάτι περισσότερο από το να μένει ένας server online.
@@ -961,6 +964,9 @@ commercial:
     serverDescription: Ενοικιάστε έναν αποκλειστικό server XMCL όταν η φιλοξενία
       peer δεν αρκεί πλέον, με μόνιμο αποθηκευτικό χώρο και επιλέξιμη απόδοση.
     serverAction: Προβολή πακέτων server
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   accountLinks:
     title: Υπηρεσίες XMCL
     plusTitle: Εξερευνήστε το Together

@@ -27,6 +27,11 @@
         <small>{{ plusPeriod }}</small>
       </article>
       <article>
+        <span>{{ t('commercial.plus.aiEscalationAllowance') }}</span>
+        <strong>{{ number(allowances.aiEscalations?.remaining ?? 0) }}</strong>
+        <small>{{ usage(allowances.aiEscalations?.consumed ?? 0, allowances.aiEscalations?.included ?? 0) }}</small>
+      </article>
+      <article v-if="allowances.aiUnits.included > 0">
         <span>{{ t('commercial.plus.aiAllowance') }}</span>
         <strong>{{ number(allowances.aiUnits.remaining) }}</strong>
         <small>{{ usage(allowances.aiUnits.consumed, allowances.aiUnits.included) }}</small>

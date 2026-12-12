@@ -610,6 +610,9 @@ commercial:
       village:
         description: Больш месца для 6–10 сяброў
         вялікіх модпакаў і большай колькасці гульцоў адначасова.: null
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: У кожным плане
       title: Больш, чым проста запусціць сервер.
@@ -726,6 +729,9 @@ commercial:
       патрэбнай прадукцыйнасцю, калі звычайнага хостынгу ў сябра ўжо
       недастаткова.
     serverAction: Паглядзець серверныя планы
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   common:
     loading: Загрузка…
     refresh: Абнавіць

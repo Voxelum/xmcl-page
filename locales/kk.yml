@@ -606,6 +606,9 @@ commercial:
       village:
         description: 6–10 досқа
         үлкен модпактарға және көбірек қатар ойыншыға арналған кең жоспар.: null
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Әр жоспарда бар
       title: Серверді іске қосудан да артық.
@@ -722,6 +725,9 @@ commercial:
     serverDescription: Тікелей хостинг жеткіліксіз болғанда, тұрақты сақтау орны
       және таңдамалы өнімділігі бар бөлек XMCL серверін жалға алыңыз.
     serverAction: Сервер жоспарларын көру
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   common:
     loading: Жүктелуде…
     refresh: Жаңарту

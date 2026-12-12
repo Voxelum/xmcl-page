@@ -845,6 +845,9 @@ commercial:
       village:
         description: Bőven van hely 6–10 barátnak, nagyobb modcsomagoknak, több
           tartalomnak és több egyidejű játékosnak.
+      dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
+        extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Minden csomagban benne van
       title: Több, mint egy online tartott szerver.
@@ -961,6 +964,9 @@ commercial:
     serverDescription: Bérelj dedikált XMCL-szervert, ha a barát általi hosztolás
       már nem elég – állandó tárhellyel és választható teljesítménnyel.
     serverAction: Szervercsomagok megtekintése
+    aiEscalationAllowance: AI troubleshooting quota
+    aiEscalationUnit: free issues remaining
+    aiEscalationUsage: "{consumed} / {included} issues used"
   accountLinks:
     title: XMCL szolgáltatások
     plusTitle: Together felfedezése
