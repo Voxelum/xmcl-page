@@ -4,14 +4,17 @@ import {
   advanceDedicatedRentalStep,
   DedicatedRentalApiClient,
   DEFAULT_DEDICATED_FALLBACK_OFFERS,
+  DEFAULT_DEDICATED_PLAYER_TIER,
   DEFAULT_EXAMPLE_WEEKLY_HOURS,
   estimateMonthlySavingsForWeeklyHours,
   estimateMonthlyTotalForWeeklyHours,
   formatDedicatedAddress,
+  getDedicatedPlayerTierOptionsForRegion,
   getDedicatedTierLimits,
   groupDedicatedOffersByRegion,
   inferNearestDedicatedRegion,
   isDedicatedTransitionalStage,
+  resolveDedicatedOfferForTier,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalApi,
   type DedicatedRentalOffer,
@@ -310,3 +313,36 @@ test('inferNearestDedicatedRegion prioritizes backend recommendation, then timez
     'cn-taiwan-2',
   )
 })
+
+test('getDedicatedPlayerTierOptionsForRegion returns ordered player-count tiers with lodge recommended', () => {
+  const options = getDedicatedPlayerTierOptionsForRegion(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'us-siliconvalley-2')
+  assert.deepEqual(options.map((o) => o.tier), ['camp', 'lodge', 'village'])
+  assert.equal(DEFAULT_DEDICATED_PLAYER_TIER, 'lodge')
+  assert.deepEqual(options.map((o) => o.recommended), [false, true, false])
+  assert.deepEqual(options.map((o) => o.offer.offerId), [
+    'together-camp-sjc',
+    'together-lodge-sjc',
+    'together-village-sjc',
+  ])
+})
+
+test('resolveDedicatedOfferForTier resolves exact offerId per region and handles partial tier subsets', () => {
+  const lodgeTpe = resolveDedicatedOfferForTier(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'cn-taiwan-2')
+  assert.equal(lodgeTpe?.offerId, 'together-lodge-tpe')
+
+  const campFra = resolveDedicatedOfferForTier(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'ger-frankfurt-1', 'camp')
+  assert.equal(campFra?.offerId, 'together-camp-fra')
+
+  const villageSgp = resolveDedicatedOfferForTier(DEFAULT_DEDICATED_FALLBACK_OFFERS, 'sgp-singapore-1', 'village')
+  assert.equal(villageSgp?.offerId, 'together-village-sin')
+
+  // Partial subset: region only has camp & village, requesting lodge falls back to first available in that region
+  const subsetOffers = DEFAULT_DEDICATED_FALLBACK_OFFERS.filter(
+    (o) => !(o.regionCode === 'us-siliconvalley-2' && o.tier === 'lodge'),
+  )
+  const subsetOptions = getDedicatedPlayerTierOptionsForRegion(subsetOffers, 'us-siliconvalley-2')
+  assert.deepEqual(subsetOptions.map((o) => o.tier), ['camp', 'village'])
+  const fallbackInRegion = resolveDedicatedOfferForTier(subsetOffers, 'us-siliconvalley-2', 'lodge')
+  assert.equal(fallbackInRegion?.offerId, 'together-camp-sjc')
+})
+

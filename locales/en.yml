@@ -727,11 +727,11 @@ commercial:
       fulfillmentFailed: Payment succeeded and was credited to your wallet, but activation needs a retry.
       paymentNotCompleted: Payment was not completed. You can try again anytime.
     catalog:
-      heroNote: Four plans. One will fit your group.
+      heroNote: Two ways to play together. Pick what fits your group.
       eyebrow: Choose a plan
       title: Decide where the world runs.
-      description: All four plans serve the same goal—helping your group maintain and
-        play in one shared modpack world.
+      description: Two simple choices serving the same goal—helping your group maintain
+        and play in one shared modpack world.
       recommended: Recommended
       perMonth: / month
       flatMonthly: 20 GB relay included · $0.08 / GB after
@@ -741,6 +741,18 @@ commercial:
       runtime: '+ {price} / hr while running · pause anytime'
       hosted: Hosted by XMCL
       techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB storage'
+      playerTierLabel: Expected players
+      viewDistanceHighlight: 'Up to {distance} chunks view distance'
+      tierOptions:
+        camp:
+          range: 2–6 players
+          shortNote: Vanilla & light modpacks
+        lodge:
+          range: 4–12 players
+          shortNote: Standard & modded groups
+        village:
+          range: 8–25 players
+          shortNote: Heavy modpacks & large builds
       aiIncluded: Complimentary AI service
       aiIncludedDescription: Help building modpacks, troubleshooting, and maintaining servers
       dedicatedAiIncluded: '{count} free AI troubleshooting issues / mo'
@@ -761,6 +773,7 @@ commercial:
         players: 4–12 players
         description: Balanced choice for mainstream modpacks and active friend groups
           exploring together.
+        subtitle: Dedicated cloud server · pay only while playing
       village:
         players: 8–25 players
         description: Room for heavy modpacks, big builds, and larger communities playing

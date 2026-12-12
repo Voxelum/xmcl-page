@@ -415,6 +415,66 @@ const TIER_SORT_ORDER: Record<'camp' | 'lodge' | 'village' | 'custom', number> =
   custom: 3,
 }
 
+export type DedicatedPlayerTier = 'camp' | 'lodge' | 'village'
+
+export const DEFAULT_DEDICATED_PLAYER_TIER: DedicatedPlayerTier = 'lodge'
+
+export const DEDICATED_PLAYER_TIER_ORDER: readonly DedicatedPlayerTier[] = ['camp', 'lodge', 'village']
+
+export interface DedicatedPlayerTierOption {
+  tier: DedicatedPlayerTier
+  offer: DedicatedRentalOffer
+  recommended: boolean
+}
+
+export function getDedicatedPlayerTierOptionsForRegion(
+  offers: DedicatedRentalOffer[],
+  regionCode: string,
+): DedicatedPlayerTierOption[] {
+  const byTier = new Map<DedicatedPlayerTier, DedicatedRentalOffer>()
+  for (const offer of offers) {
+    if (offer.regionCode !== regionCode) continue
+    const tier = inferDedicatedOfferTier(offer)
+    if (tier !== 'custom' && !byTier.has(tier)) {
+      byTier.set(tier, offer)
+    }
+  }
+  if (byTier.size === 0) {
+    for (const offer of offers) {
+      const tier = inferDedicatedOfferTier(offer)
+      if (tier !== 'custom' && !byTier.has(tier)) {
+        byTier.set(tier, offer)
+      }
+    }
+  }
+  return DEDICATED_PLAYER_TIER_ORDER
+    .filter((tier) => byTier.has(tier))
+    .map((tier) => ({
+      tier,
+      offer: byTier.get(tier)!,
+      recommended: tier === DEFAULT_DEDICATED_PLAYER_TIER,
+    }))
+}
+
+export function resolveDedicatedOfferForTier(
+  offers: DedicatedRentalOffer[],
+  regionCode: string,
+  preferredTier: DedicatedPlayerTier = DEFAULT_DEDICATED_PLAYER_TIER,
+): DedicatedRentalOffer | undefined {
+  const regionOptions = getDedicatedPlayerTierOptionsForRegion(offers, regionCode)
+  const exactInRegion = regionOptions.find((opt) => opt.tier === preferredTier && opt.offer.regionCode === regionCode)
+  if (exactInRegion) return exactInRegion.offer
+
+  const defaultInRegion = regionOptions.find((opt) => opt.tier === DEFAULT_DEDICATED_PLAYER_TIER && opt.offer.regionCode === regionCode)
+  if (defaultInRegion) return defaultInRegion.offer
+
+  const firstInRegion = regionOptions.find((opt) => opt.offer.regionCode === regionCode)
+  if (firstInRegion) return firstInRegion.offer
+
+  const fallbackTier = regionOptions.find((opt) => opt.tier === preferredTier)
+  return fallbackTier?.offer ?? regionOptions[0]?.offer ?? offers[0]
+}
+
 export function inferDedicatedOfferTier(
   offer: Pick<DedicatedRentalOffer, 'offerId' | 'tier' | 'displayName'>,
 ): 'camp' | 'lodge' | 'village' | 'custom' {

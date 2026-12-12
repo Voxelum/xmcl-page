@@ -609,10 +609,10 @@ commercial:
       fulfillmentFailed: 支付已成功并记入您的钱包余额，但激活需要重试。
       paymentNotCompleted: 支付未完成，您可随时重试。
     catalog:
-      heroNote: 四种方案，总有一个适合你们。
+      heroNote: 两种联机方式，总有一种适合你们。
       eyebrow: 选择方案
       title: 决定世界运行在哪里。
-      description: 四种方案服务于同一件事：让你和朋友顺利维护并游玩同一个 Modpack 世界。
+      description: 两种清晰选择，服务于同一件事：让你和朋友顺利维护并游玩同一个 Modpack 世界。
       recommended: 推荐方案
       perMonth: / 月
       flatMonthly: 含 20 GB 中继流量 · 超出后 $0.08 / GB
@@ -622,6 +622,18 @@ commercial:
       runtime: '+ {price} / 小时（仅开机计费 · 随时暂停）'
       hosted: XMCL 托管
       techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB 存储'
+      playerTierLabel: 预计游玩人数
+      viewDistanceHighlight: '最高 {distance} 区块视距'
+      tierOptions:
+        camp:
+          range: 2–6 人
+          shortNote: 原版与轻量整合包
+        lodge:
+          range: 4–12 人
+          shortNote: 主流整合包推荐
+        village:
+          range: 8–25 人
+          shortNote: 重度整合包与大工程
       aiIncluded: 赠送 AI 服务
       aiIncludedDescription: 协助制作整合包、排查问题和维护服务器
       dedicatedAiIncluded: 每月赠送 {count} 次免费 AI 排障
@@ -639,6 +651,7 @@ commercial:
       lodge:
         players: 适合 4–12 人联机
         description: 适合主流整合包与活跃好友小队，联机体验与性价比最均衡。
+        subtitle: 专属云服务器 · 仅游玩时按小时计费
       village:
         players: 适合 8–25 人联机
         description: 适合大型重度整合包、大工程建筑与更多好友同时在线探索。
