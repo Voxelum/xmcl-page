@@ -112,6 +112,14 @@
         </article>
       </section>
 
+      <DedicatedRegionMap
+        v-if="dedicatedRegionGroups.length"
+        :regions="dedicatedRegionGroups"
+        :selected-region-code="dedicatedSelectedRegion"
+        :nearest-region-code="dedicatedNearestRegion"
+        @select="onSelectDedicatedRegion"
+      />
+
       <div class="plan-grid">
         <article v-for="plan in catalogPlans" :key="plan.id" :class="['plan-card', { recommended: plan.recommended, selected: plan.selected }]">
           <div class="plan-topline">
@@ -132,6 +140,10 @@
           </p>
           <p :class="['billing-model', { metered: plan.runtime }]">
             {{ plan.runtime || t('commercial.plus.catalog.flatMonthly') }}
+          </p>
+          <p v-if="plan.weeklyPitch" class="weekly-pitch">
+            <span aria-hidden="true">✦</span>
+            <span>{{ plan.weeklyPitch }}</span>
           </p>
           <dl>
             <div v-for="spec in plan.specs" :key="spec.label" class="plan-spec">
@@ -270,7 +282,15 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { accountSession, initializeAccountSession, refreshAccountSession } from '../../lib/accountSession'
 import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance, type SharedHostingPlan, type SharedHostingRegion, type SharedHostingService, type SharedHostingSubscription, type XmclPlusAllowances, type XmclPlusOffer, type XmclPlusSubscription } from '../../lib/commercialization/billing'
-import type { DedicatedRentalOffer } from '../../lib/commercialization/dedicatedRental'
+import {
+  DEFAULT_DEDICATED_FALLBACK_OFFERS,
+  DEFAULT_EXAMPLE_WEEKLY_HOURS,
+  estimateMonthlyTotalForWeeklyHours,
+  groupDedicatedOffersByRegion,
+  inferNearestDedicatedRegion,
+  type DedicatedRentalOffer,
+} from '../../lib/commercialization/dedicatedRental'
+import DedicatedRegionMap from './DedicatedRegionMap.vue'
 import DedicatedRentalPanel from './DedicatedRentalPanel.vue'
 
 const { locale, t } = useI18n()
@@ -296,9 +316,40 @@ const regionTestController = ref<AbortController>()
 const purchaseRegions = ref<SharedHostingRegion[]>([])
 const serverManagementEnabled = false
 const dedicatedRentalEnabled = import.meta.env.VITE_DEDICATED_RENTAL_ENABLED === 'true'
-const dedicatedPanelRef = ref<{ focusTier: (tier: 'camp' | 'lodge' | 'village') => void } | null>(null)
-const dedicatedOffers = ref<DedicatedRentalOffer[]>([])
+const dedicatedPanelRef = ref<{ openCreateDialog: (offer: DedicatedRentalOffer) => void } | null>(null)
+const dedicatedLiveOffers = ref<DedicatedRentalOffer[]>([])
+const dedicatedRecommendedRegion = ref<string>()
+const dedicatedUserPickedRegion = ref(false)
 const dedicatedSelectedRegion = ref<string>('cn-taiwan-2')
+
+const effectiveDedicatedOffers = computed(() =>
+  dedicatedLiveOffers.value.length ? dedicatedLiveOffers.value : DEFAULT_DEDICATED_FALLBACK_OFFERS,
+)
+
+const dedicatedRegionGroups = computed(() =>
+  groupDedicatedOffersByRegion(effectiveDedicatedOffers.value),
+)
+
+const dedicatedNearestRegion = computed(() => {
+  const availableRegionCodes = dedicatedRegionGroups.value.map((r) => r.regionCode)
+  let timeZone: string | undefined
+  let languages: readonly string[] | undefined
+  if (typeof window !== 'undefined') {
+    try {
+      timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    } catch {
+      // ignore
+    }
+    languages = navigator.languages
+  }
+  return inferNearestDedicatedRegion({
+    recommendedRegionCode: dedicatedRecommendedRegion.value,
+    timeZone,
+    locale: locale.value,
+    languages,
+    availableRegionCodes,
+  })
+})
 const confirmation = ref<
   | { kind: 'purchase'; planId: SharedHostingPlan['planId'] }
   | { kind: 'cancel'; subscription: SharedHostingSubscription }
@@ -382,9 +433,10 @@ const selectedService = computed(() =>
   serverServices.value.find(service => service.serviceId === selectedServiceId.value)
   ?? serverServices.value[0])
 const catalogPlans = computed(() => {
+  const offers = effectiveDedicatedOffers.value
   const offerForTier = (tier: 'camp' | 'lodge' | 'village') =>
-    dedicatedOffers.value.find(o => o.tier === tier && o.regionCode === dedicatedSelectedRegion.value)
-    ?? dedicatedOffers.value.find(o => o.tier === tier)
+    offers.find(o => o.tier === tier && o.regionCode === dedicatedSelectedRegion.value)
+    ?? offers.find(o => o.tier === tier)
 
   const campOffer = offerForTier('camp')
   const lodgeOffer = offerForTier('lodge')
@@ -394,6 +446,14 @@ const catalogPlans = computed(() => {
     o ? money({ currency: o.currency, amountMinor: o.monthlyBaseMinor }) : fallback
   const fmtOfferHourly = (o: DedicatedRentalOffer | undefined, fallbackRange: string) =>
     o ? money({ currency: o.currency, amountMinor: o.hourlyMinor }) : fallbackRange
+  const fmtWeeklyPitch = (o: DedicatedRentalOffer | undefined) => {
+    if (!o) return ''
+    const totalMinor = estimateMonthlyTotalForWeeklyHours(o, DEFAULT_EXAMPLE_WEEKLY_HOURS)
+    return t('commercial.plus.catalog.weeklyValuePitch', {
+      hours: DEFAULT_EXAMPLE_WEEKLY_HOURS,
+      price: money({ currency: o.currency, amountMinor: totalMinor }),
+    })
+  }
 
   return [
     {
@@ -403,6 +463,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.home.description'),
       price: offer.value ? money(offer.value.monthlyPrice) : '$2.99',
       runtime: '',
+      weeklyPitch: '',
       recommended: false,
       selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
       planId: undefined,
@@ -420,6 +481,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.camp.description'),
       price: fmtOfferMonthly(campOffer, '$4.99'),
       runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(campOffer, '$0.21–$0.40') }),
+      weeklyPitch: fmtWeeklyPitch(campOffer),
       recommended: false,
       selected: activeSubscriptionsFor('shared-small').length > 0,
       planId: 'shared-small' as const,
@@ -437,6 +499,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.lodge.description'),
       price: fmtOfferMonthly(lodgeOffer, '$6.99'),
       runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(lodgeOffer, '$0.34–$0.64') }),
+      weeklyPitch: fmtWeeklyPitch(lodgeOffer),
       recommended: true,
       selected: activeSubscriptionsFor('shared-medium').length > 0,
       planId: 'shared-medium' as const,
@@ -454,6 +517,7 @@ const catalogPlans = computed(() => {
       description: t('commercial.plus.catalog.village.description'),
       price: fmtOfferMonthly(villageOffer, '$8.99'),
       runtime: t('commercial.plus.catalog.runtime', { price: fmtOfferHourly(villageOffer, '$0.51–$0.96') }),
+      weeklyPitch: fmtWeeklyPitch(villageOffer),
       recommended: false,
       selected: activeSubscriptionsFor('shared-large').length > 0,
       planId: 'shared-large' as const,
@@ -467,16 +531,34 @@ const catalogPlans = computed(() => {
   ]
 })
 
-function onDedicatedCatalogLoaded(payload: { offers: DedicatedRentalOffer[]; selectedRegion: string }) {
-  dedicatedOffers.value = payload.offers
-  dedicatedSelectedRegion.value = payload.selectedRegion
+function onSelectDedicatedRegion(regionCode: string) {
+  dedicatedSelectedRegion.value = regionCode
+  dedicatedUserPickedRegion.value = true
+}
+
+function onDedicatedCatalogLoaded(payload: {
+  offers: DedicatedRentalOffer[]
+  recommendedRegionCode?: string
+  dnsBaseDomain?: string
+}) {
+  dedicatedLiveOffers.value = payload.offers
+  dedicatedRecommendedRegion.value = payload.recommendedRegionCode
+  if (!dedicatedUserPickedRegion.value) {
+    dedicatedSelectedRegion.value = dedicatedNearestRegion.value
+  }
 }
 
 function selectDedicatedTier(tier: 'camp' | 'lodge' | 'village') {
-  dedicatedPanelRef.value?.focusTier(tier)
+  const offers = effectiveDedicatedOffers.value
+  const target = offers.find(o => o.tier === tier && o.regionCode === dedicatedSelectedRegion.value)
+    ?? offers.find(o => o.tier === tier)
+  if (target) {
+    dedicatedPanelRef.value?.openCreateDialog(target)
+  }
 }
 
 onMounted(() => {
+  dedicatedSelectedRegion.value = dedicatedNearestRegion.value
   window.setTimeout(() => void initializePortal(), 0)
 })
 
@@ -845,6 +927,8 @@ h1, h2, h3, p { margin: 0; }
 .plan-price span { color: var(--xmcl-muted); font-size: 12px; }
 .billing-model { background: color-mix(in srgb, var(--xmcl-lime) 18%, transparent); border-radius: 8px; font-size: 12px; font-weight: 750; padding: 10px 12px; }
 .billing-model.metered { background: color-mix(in srgb, var(--xmcl-orange) 10%, transparent); color: var(--xmcl-orange); }
+.weekly-pitch { align-items: center; background: color-mix(in srgb, var(--xmcl-lime) 26%, transparent); border: 1px solid color-mix(in srgb, var(--xmcl-ink) 12%, transparent); border-radius: 8px; color: var(--xmcl-ink); display: flex; font-size: 11px; font-weight: 750; gap: 7px; line-height: 1.4; margin-top: -10px; padding: 8px 10px; }
+.weekly-pitch > span:first-child { color: #2e9b57; flex: 0 0 auto; font-size: 12px; }
 .plan-card dl { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 10px; margin: 0; padding: 14px 0; }
 .plan-spec { display: grid; grid-template-columns: 1fr auto; }
 .plan-card dt { color: var(--xmcl-muted); font-size: 11px; }

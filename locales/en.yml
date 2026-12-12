@@ -804,6 +804,7 @@ commercial:
       recommended: Most modpacks
       perMonth: / month
       flatMonthly: 20 GB relay included · $0.08 / GB after
+      weeklyValuePitch: "Play {hours} hrs/week — only ~{price}/mo"
       runtime: '{price} per running hour · pause anytime'
       hosted: Hosted by XMCL
       runsOn: Runs on
@@ -987,6 +988,13 @@ commercial:
     startError: Server could not be started.
     stopError: Server could not be stopped.
     regionLabel: Server region
+    mapHint: Click a node on the map to compare regional rates
+    nearestBadge: Nearest
+    autoSelectedNearest: Auto-selected nearest
+    switchToNearest: "Switch to nearest: {region}"
+    fromPerHour: "from {price}/hr"
+    createDialogEyebrow: New Dedicated Server
+    createDialogTitle: "Create {plan}"
     recommended: Recommended
     regionComingSoon: Coming soon
     console: Console

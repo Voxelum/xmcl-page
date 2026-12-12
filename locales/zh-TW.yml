@@ -605,6 +605,7 @@ commercial:
       recommended: 常規整合包
       perMonth: / 月
       flatMonthly: 含 20 GB 中繼流量 · 超出後 $0.08 / GB
+      weeklyValuePitch: "每週玩 {hours} 小時，每月僅需約 {price}"
       runtime: 運行時 {price} / 小時 · 可隨時暫停
       hosted: XMCL 託管
       runsOn: 運行位置
@@ -765,6 +766,13 @@ commercial:
     startError: 無法啟動伺服器。
     stopError: 無法停止伺服器。
     regionLabel: 伺服器區域
+    mapHint: 點擊地圖上的節點即可比較各區域費率
+    nearestBadge: 最近
+    autoSelectedNearest: 已自動就近選擇
+    switchToNearest: "切回最近節點：{region}"
+    fromPerHour: "{price}/小時起"
+    createDialogEyebrow: 新增雲端伺服器
+    createDialogTitle: "建立 {plan}"
     recommended: 推薦
     regionComingSoon: 即將開放
     console: 主控台

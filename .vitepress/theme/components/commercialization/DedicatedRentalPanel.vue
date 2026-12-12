@@ -1,118 +1,28 @@
 <template>
-  <section v-if="enabled" ref="panelRootRef" class="dedicated-panel">
-    <header class="dedicated-header">
-      <div>
-        <p class="eyebrow">{{ t('commercial.dedicated.eyebrow') }}</p>
-        <h2>{{ t('commercial.dedicated.title') }}</h2>
-        <p class="dedicated-subtitle">{{ t('commercial.dedicated.description') }}</p>
-      </div>
-      <div v-if="accountSession.session" class="dedicated-header-actions">
-        <button
-          type="button"
-          class="secondary"
-          :disabled="loading || busy"
-          @click="refresh"
-        >
-          {{ loading ? t('commercial.common.loading') : t('commercial.dedicated.refresh') }}
-        </button>
-      </div>
-    </header>
-
-    <p v-if="notice" :class="['dedicated-notice', { error: noticeError }]" role="status">{{ notice }}</p>
-
-    <!-- 5-Region selector bar -->
-    <div v-if="regionOptions.length" class="region-bar" role="tablist" :aria-label="t('commercial.dedicated.regionLabel')">
-      <button
-        v-for="region in regionOptions"
-        :key="region.regionCode"
-        type="button"
-        role="tab"
-        :aria-selected="selectedRegion === region.regionCode"
-        :class="['region-pill', { active: selectedRegion === region.regionCode, disabled: region.comingSoon }]"
-        @click="selectRegion(region.regionCode)"
-      >
-        <span class="region-pill-name">{{ region.regionName }}</span>
-        <span class="region-pill-meta">{{ region.regionGroup }}</span>
-        <span v-if="region.regionCode === recommendedRegionCode" class="region-pill-badge">
-          {{ t('commercial.dedicated.recommended') }}
-        </span>
-      </button>
-    </div>
-
-    <!-- Filtered 3-tier offer cards for selected region -->
-    <section v-if="visibleOffers.length" class="dedicated-offers">
-      <article
-        v-for="offer in visibleOffers"
-        :key="`${offer.offerId}@${offer.version}`"
-        :class="['dedicated-offer-card', { highlighted: highlightedTier === offer.tier }]"
-      >
-        <div class="offer-top">
-          <span class="offer-region">{{ offer.regionName || offer.regionCode }}</span>
-          <span class="offer-badge">
-            {{ offer.recommendedPlayers || t('commercial.dedicated.stagingBadge') }}
-          </span>
+  <div v-if="enabled" class="dedicated-panel-host">
+    <section v-if="services.length || notice" ref="panelRootRef" class="dedicated-panel">
+      <header class="dedicated-header">
+        <div>
+          <p class="eyebrow">{{ t('commercial.dedicated.eyebrow') }}</p>
+          <h2>{{ t('commercial.dedicated.title') }}</h2>
+          <p class="dedicated-subtitle">{{ t('commercial.dedicated.description') }}</p>
         </div>
-        <h3>{{ tierTitle(offer) }}</h3>
-        <p v-if="offer.description" class="offer-desc">{{ offer.description }}</p>
-        <div class="offer-pricing">
-          <strong>{{ money({ currency: offer.currency, amountMinor: offer.monthlyBaseMinor }) }}</strong>
-          <span>{{ t('commercial.dedicated.perMonth') }}</span>
-          <span class="offer-hourly">
-            {{ t('commercial.dedicated.hourlyRate', {
-              hourly: money({ currency: offer.currency, amountMinor: offer.hourlyMinor }),
-              hours: Math.max(1, Math.round(offer.minimumSeconds / 3600)),
-            }) }}
-          </span>
-        </div>
-        <dl class="offer-specs">
-          <div>
-            <dt>{{ t('commercial.plus.catalog.cpu') }}</dt>
-            <dd>{{ offer.vcpu }} vCPU</dd>
-          </div>
-          <div>
-            <dt>{{ t('commercial.plus.catalog.memory') }}</dt>
-            <dd>{{ offer.memoryGiB }} GiB</dd>
-          </div>
-          <div>
-            <dt>{{ t('commercial.plus.catalog.storage') }}</dt>
-            <dd>{{ offer.maxStorageGiB }} GiB</dd>
-          </div>
-        </dl>
-        <div class="offer-create">
-          <input
-            v-model="newServiceNames[offer.offerId]"
-            type="text"
-            maxlength="48"
-            :placeholder="t('commercial.dedicated.namePlaceholder')"
-            :disabled="busy || offer.availabilityStatus === 'coming_soon'"
-          />
-          <div class="subdomain-input-group">
-            <input
-              v-model="newServiceSubdomains[offer.offerId]"
-              type="text"
-              maxlength="32"
-              :placeholder="t('commercial.dedicated.subdomainPlaceholder')"
-              :disabled="busy || offer.availabilityStatus === 'coming_soon'"
-            />
-            <span class="subdomain-suffix">.{{ effectiveDnsBaseDomain }}</span>
-          </div>
+        <div v-if="accountSession.session" class="dedicated-header-actions">
           <button
             type="button"
-            :disabled="busy || !accountSession.session || offer.availabilityStatus === 'coming_soon'"
-            @click="createService(offer)"
+            class="secondary"
+            :disabled="loading || busy"
+            @click="refresh"
           >
-            {{ offer.availabilityStatus === 'coming_soon'
-              ? t('commercial.dedicated.regionComingSoon')
-              : busy
-                ? t('commercial.dedicated.working')
-                : t('commercial.dedicated.subscribe') }}
+            {{ loading ? t('commercial.common.loading') : t('commercial.dedicated.refresh') }}
           </button>
         </div>
-      </article>
-    </section>
+      </header>
 
-    <!-- Active servers list -->
-    <section v-if="services.length" class="dedicated-services">
+      <p v-if="notice" :class="['dedicated-notice', { error: noticeError }]" role="status">{{ notice }}</p>
+
+      <!-- Active servers list -->
+      <section v-if="services.length" class="dedicated-services">
       <article
         v-for="service in services"
         :key="service.serviceId"
@@ -287,11 +197,11 @@
             </label>
             <label>
               <span>{{ t('commercial.dedicated.maxPlayers') }}</span>
-              <input v-model.number="settingsDraft.maxPlayers" type="number" min="1" max="100" />
+              <input v-model.number="settingsDraft.maxPlayers" type="number" min="1" :max="tierLimits(service.offer).maxPlayers" />
             </label>
             <label>
               <span>{{ t('commercial.dedicated.viewDistance') }}</span>
-              <input v-model.number="settingsDraft.viewDistance" type="number" min="4" max="32" />
+              <input v-model.number="settingsDraft.viewDistance" type="number" min="4" :max="tierLimits(service.offer).viewDistance" />
             </label>
             <label>
               <span>{{ t('commercial.dedicated.gamemode') }}</span>
@@ -398,12 +308,69 @@
           </span>
         </div>
       </article>
+      </section>
     </section>
 
-    <p v-else-if="accountSession.session && !loading && loaded" class="dedicated-empty">
-      {{ t('commercial.dedicated.empty') }}
-    </p>
-  </section>
+    <!-- Create Server Modal Dialog -->
+    <dialog ref="createDialogRef" class="create-dialog" @close="onCreateDialogClose">
+      <form v-if="createTargetOffer" method="dialog" @submit.prevent="submitCreateDialog">
+        <button type="button" class="dialog-close" :aria-label="t('commercial.plus.confirm.close')" @click="closeCreateDialog">×</button>
+        <p class="eyebrow">{{ t('commercial.dedicated.createDialogEyebrow') }}</p>
+        <h2>{{ t('commercial.dedicated.createDialogTitle', { plan: tierTitle(createTargetOffer) }) }}</h2>
+        <div class="create-summary">
+          <div class="create-summary-top">
+            <span class="create-summary-region">{{ createTargetOffer.regionName || createTargetOffer.regionCode }}</span>
+            <span class="create-summary-specs">
+              {{ createTargetOffer.vcpu }} vCPU · {{ createTargetOffer.memoryGiB }} GiB · {{ createTargetOffer.maxStorageGiB }} GiB
+            </span>
+          </div>
+          <div class="create-summary-price">
+            <strong>{{ money({ currency: createTargetOffer.currency, amountMinor: createTargetOffer.monthlyBaseMinor }) }}</strong>
+            <span>{{ t('commercial.dedicated.perMonth') }}</span>
+            <span class="create-summary-hourly">
+              + {{ money({ currency: createTargetOffer.currency, amountMinor: createTargetOffer.hourlyMinor }) }}{{ t('commercial.dedicated.perHourShort') }}
+            </span>
+          </div>
+        </div>
+
+        <p v-if="createDialogError" class="dedicated-notice error" role="alert">{{ createDialogError }}</p>
+
+        <label class="create-field">
+          <span>{{ t('commercial.dedicated.namePlaceholder') }}</span>
+          <input
+            v-model="createDraftName"
+            type="text"
+            maxlength="48"
+            :placeholder="t('commercial.dedicated.namePlaceholder')"
+            :disabled="busy"
+          />
+        </label>
+
+        <label class="create-field">
+          <span>{{ t('commercial.dedicated.subdomainLabel') }}</span>
+          <div class="subdomain-input-group">
+            <input
+              v-model="createDraftSubdomain"
+              type="text"
+              maxlength="32"
+              :placeholder="t('commercial.dedicated.subdomainPlaceholder')"
+              :disabled="busy"
+            />
+            <span class="subdomain-suffix">.{{ effectiveDnsBaseDomain }}</span>
+          </div>
+        </label>
+
+        <div class="create-dialog-actions">
+          <button type="button" class="secondary" :disabled="busy" @click="closeCreateDialog">
+            {{ t('commercial.dedicated.subdomainCancel') }}
+          </button>
+          <button type="submit" :disabled="busy || !accountSession.session">
+            {{ busy ? t('commercial.dedicated.working') : t('commercial.dedicated.subscribe') }}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -431,11 +398,20 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   balanceChanged: []
-  catalogLoaded: [payload: { offers: DedicatedRentalOffer[]; selectedRegion: string }]
+  catalogLoaded: [payload: {
+    offers: DedicatedRentalOffer[]
+    recommendedRegionCode?: string
+    dnsBaseDomain?: string
+  }]
 }>()
 
 const { locale, t } = useI18n()
 const panelRootRef = ref<HTMLElement | null>(null)
+const createDialogRef = ref<HTMLDialogElement | null>(null)
+const createTargetOffer = ref<DedicatedRentalOffer>()
+const createDraftName = ref('')
+const createDraftSubdomain = ref('')
+const createDialogError = ref('')
 const loading = ref(false)
 const loaded = ref(false)
 const busy = ref(false)
@@ -446,11 +422,7 @@ const noticeError = ref(false)
 const offers = ref<DedicatedRentalOffer[]>([])
 const dnsBaseDomain = ref<string>()
 const recommendedRegionCode = ref<string>()
-const selectedRegion = ref<string>('')
-const highlightedTier = ref<'camp' | 'lodge' | 'village'>()
 const services = ref<DedicatedRentalServiceRecord[]>([])
-const newServiceNames = reactive<Record<string, string>>({})
-const newServiceSubdomains = reactive<Record<string, string>>({})
 const editingSubdomainServiceId = ref<string>()
 const editingSubdomainValue = ref('')
 const savingSubdomainServiceId = ref<string>()
@@ -491,32 +463,6 @@ let polling = false
 const effectiveDnsBaseDomain = computed(() => {
   if (dnsBaseDomain.value?.trim()) return dnsBaseDomain.value.trim()
   return props.apiBaseUrl.includes('staging') ? 'play-staging.xmcl.app' : 'play.xmcl.app'
-})
-
-const regionOptions = computed(() => {
-  const seen = new Map<string, { regionCode: string; regionName: string; regionGroup: string; comingSoon: boolean }>()
-  for (const offer of offers.value) {
-    if (!seen.has(offer.regionCode)) {
-      seen.set(offer.regionCode, {
-        regionCode: offer.regionCode,
-        regionName: offer.regionName || offer.regionCode,
-        regionGroup: offer.regionGroup || '',
-        comingSoon: offer.availabilityStatus === 'coming_soon',
-      })
-    } else if (offer.availabilityStatus !== 'coming_soon') {
-      seen.get(offer.regionCode)!.comingSoon = false
-    }
-  }
-  return [...seen.values()]
-})
-
-const tierOrder: Record<string, number> = { camp: 0, lodge: 1, village: 2 }
-
-const visibleOffers = computed(() => {
-  const filtered = selectedRegion.value
-    ? offers.value.filter((o) => o.regionCode === selectedRegion.value)
-    : offers.value
-  return [...filtered].sort((a, b) => (tierOrder[a.tier ?? ''] ?? 9) - (tierOrder[b.tier ?? ''] ?? 9))
 })
 
 const suggestedSubdomain = computed(() => {
@@ -577,20 +523,31 @@ onBeforeUnmount(() => {
   stopConsolePolling()
 })
 
-function selectRegion(regionCode: string) {
-  selectedRegion.value = regionCode
-  emit('catalogLoaded', { offers: offers.value, selectedRegion: regionCode })
+function openCreateDialog(offer: DedicatedRentalOffer) {
+  createTargetOffer.value = offer
+  createDraftName.value = ''
+  createDraftSubdomain.value = suggestedSubdomain.value
+  createDialogError.value = ''
+  createDialogRef.value?.showModal()
 }
 
-function focusTier(tier: 'camp' | 'lodge' | 'village') {
-  highlightedTier.value = tier
-  panelRootRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  window.setTimeout(() => {
-    if (highlightedTier.value === tier) highlightedTier.value = undefined
-  }, 2400)
+function closeCreateDialog() {
+  createDialogRef.value?.close()
 }
 
-defineExpose({ focusTier })
+function onCreateDialogClose() {
+  createTargetOffer.value = undefined
+  createDialogError.value = ''
+}
+
+defineExpose({ openCreateDialog })
+
+function tierLimits(offer: Pick<DedicatedRentalOffer, 'tier' | 'offerId'>): { viewDistance: number; maxPlayers: number } {
+  const tier = offer.tier
+  if (tier === 'village' || offer.offerId.includes('village')) return { viewDistance: 16, maxPlayers: 40 }
+  if (tier === 'lodge' || offer.offerId.includes('lodge')) return { viewDistance: 12, maxPlayers: 20 }
+  return { viewDistance: 10, maxPlayers: 10 }
+}
 
 function tierTitle(offer: DedicatedRentalOffer) {
   if (offer.tier === 'camp') return 'Together Camp'
@@ -670,18 +627,11 @@ async function refresh() {
     offers.value = catalog.offers
     dnsBaseDomain.value = catalog.dnsBaseDomain
     recommendedRegionCode.value = catalog.recommendedRegionCode
-    if (!selectedRegion.value || !catalog.offers.some((o) => o.regionCode === selectedRegion.value)) {
-      selectedRegion.value = catalog.recommendedRegionCode
-        || catalog.offers.find((o) => o.availabilityStatus !== 'coming_soon')?.regionCode
-        || catalog.offers[0]?.regionCode
-        || ''
-    }
-    emit('catalogLoaded', { offers: catalog.offers, selectedRegion: selectedRegion.value })
-    for (const offer of catalog.offers) {
-      if (newServiceSubdomains[offer.offerId] === undefined && suggestedSubdomain.value) {
-        newServiceSubdomains[offer.offerId] = suggestedSubdomain.value
-      }
-    }
+    emit('catalogLoaded', {
+      offers: catalog.offers,
+      recommendedRegionCode: catalog.recommendedRegionCode,
+      dnsBaseDomain: catalog.dnsBaseDomain,
+    })
     services.value = nextServices
     // Auto-open console when a server is actively running or starting
     if (!openConsoleServiceId.value) {
@@ -726,25 +676,26 @@ function formatDedicatedError(err: unknown, fallbackKey: string): string {
   return err instanceof Error ? err.message : t(fallbackKey)
 }
 
-async function createService(offer: DedicatedRentalOffer) {
-  if (!api.value) return
+async function submitCreateDialog() {
+  const offer = createTargetOffer.value
+  if (!api.value || !offer) return
   busy.value = true
+  createDialogError.value = ''
   noticeError.value = false
   notice.value = ''
   try {
     await api.value.createService({
       offerId: offer.offerId,
       offerVersion: offer.version,
-      name: newServiceNames[offer.offerId],
-      subdomain: newServiceSubdomains[offer.offerId],
+      name: createDraftName.value,
+      subdomain: createDraftSubdomain.value,
     })
-    newServiceNames[offer.offerId] = ''
-    newServiceSubdomains[offer.offerId] = ''
+    closeCreateDialog()
     await refresh()
     emit('balanceChanged')
+    panelRootRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err) {
-    noticeError.value = true
-    notice.value = formatDedicatedError(err, 'commercial.dedicated.createError')
+    createDialogError.value = formatDedicatedError(err, 'commercial.dedicated.createError')
   } finally {
     busy.value = false
   }
@@ -848,14 +799,19 @@ async function saveSettings(service: DedicatedRentalServiceRecord) {
   if (!api.value) return
   savingSettings.value = true
   noticeError.value = false
+  const limits = tierLimits(service.offer)
+  const clampedMaxPlayers = Math.max(1, Math.min(limits.maxPlayers, Math.round(settingsDraft.maxPlayers || limits.maxPlayers)))
+  const clampedViewDistance = Math.max(4, Math.min(limits.viewDistance, Math.round(settingsDraft.viewDistance || limits.viewDistance)))
+  settingsDraft.maxPlayers = clampedMaxPlayers
+  settingsDraft.viewDistance = clampedViewDistance
   try {
     const updated = await api.value.updateSettings(service.serviceId, {
       name: settingsDraft.name.trim() || service.name,
       idleAutoStopMinutes: settingsDraft.idleAutoStopMinutes,
       serverSettings: {
         motd: settingsDraft.motd,
-        maxPlayers: settingsDraft.maxPlayers,
-        viewDistance: settingsDraft.viewDistance,
+        maxPlayers: clampedMaxPlayers,
+        viewDistance: clampedViewDistance,
         gamemode: settingsDraft.gamemode,
         difficulty: settingsDraft.difficulty,
         onlineMode: settingsDraft.onlineMode,
@@ -1039,7 +995,25 @@ function formatDateTime(iso: string) {
 </script>
 
 <style scoped>
+.dedicated-panel-host { display: contents; }
 .dedicated-panel { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: grid; gap: 20px; padding: 24px; }
+.create-dialog { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 18px; color: var(--xmcl-ink); max-width: 480px; padding: 0; width: calc(100% - 32px); }
+.create-dialog::backdrop { background: color-mix(in srgb, var(--xmcl-ink) 64%, transparent); backdrop-filter: blur(3px); }
+.create-dialog form { display: grid; gap: 14px; padding: 28px; position: relative; }
+.create-dialog h2 { font-size: 24px; letter-spacing: -.035em; line-height: 1.1; margin: 0; }
+.dialog-close { background: transparent; border: 0; color: var(--xmcl-muted); cursor: pointer; font-size: 24px; padding: 4px; position: absolute; right: 14px; top: 10px; }
+.create-summary { background: color-mix(in srgb, var(--xmcl-ink) 4%, transparent); border: 1px solid var(--xmcl-line); border-radius: 12px; display: grid; gap: 6px; padding: 12px 14px; }
+.create-summary-top { align-items: center; display: flex; gap: 8px; justify-content: space-between; font-size: 11px; }
+.create-summary-region { color: var(--xmcl-orange); font-weight: 850; letter-spacing: .08em; text-transform: uppercase; }
+.create-summary-specs { color: var(--xmcl-muted); font-weight: 700; }
+.create-summary-price { align-items: baseline; display: flex; flex-wrap: wrap; gap: 6px; }
+.create-summary-price strong { font-size: 24px; letter-spacing: -.04em; }
+.create-summary-price span { color: var(--xmcl-muted); font-size: 12px; }
+.create-summary-hourly { color: var(--xmcl-orange) !important; font-weight: 750; }
+.create-field { display: grid; gap: 6px; }
+.create-field > span { color: var(--xmcl-muted); font-size: 11px; font-weight: 750; }
+.create-field > input { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 8px; color: var(--xmcl-ink); font: inherit; font-size: 13px; padding: 10px 12px; width: 100%; }
+.create-dialog-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 4px; }
 .dedicated-header { align-items: end; display: flex; gap: 24px; justify-content: space-between; }
 .dedicated-header h2 { font-size: 26px; letter-spacing: -.035em; margin: 4px 0 6px; }
 .dedicated-subtitle { color: var(--xmcl-muted); font-size: 13px; line-height: 1.5; max-width: 640px; margin: 0; }

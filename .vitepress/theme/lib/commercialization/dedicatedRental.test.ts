@@ -3,7 +3,12 @@ import test from 'node:test'
 import {
   advanceDedicatedRentalStep,
   DedicatedRentalApiClient,
+  DEFAULT_DEDICATED_FALLBACK_OFFERS,
+  DEFAULT_EXAMPLE_WEEKLY_HOURS,
+  estimateMonthlyTotalForWeeklyHours,
   formatDedicatedAddress,
+  groupDedicatedOffersByRegion,
+  inferNearestDedicatedRegion,
   isDedicatedTransitionalStage,
   sanitizeSubdomainSuggestion,
   type DedicatedRentalApi,
@@ -230,4 +235,52 @@ test('sanitizeSubdomainSuggestion normalizes valid names and rejects short/reser
   assert.equal(sanitizeSubdomainSuggestion('admin'), '')
   assert.equal(sanitizeSubdomainSuggestion('www'), '')
   assert.equal(sanitizeSubdomainSuggestion('a'.repeat(40)), 'a'.repeat(32))
+})
+
+test('estimateMonthlyTotalForWeeklyHours calculates base + 4 weeks of hourly play', () => {
+  const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
+  assert.equal(DEFAULT_EXAMPLE_WEEKLY_HOURS, 4)
+  // Silicon Valley (4 hrs/wk = 16 hrs/mo)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-siliconvalley')!), 835)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-siliconvalley')!), 1243)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-siliconvalley')!), 1715)
+  // Taipei II (4 hrs/wk = 16 hrs/mo)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-taipei')!), 915)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-taipei')!), 1387)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-taipei')!), 1923)
+  // Custom weekly hours
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-frankfurt')!, 6), 499 + 24 * 24)
+})
+
+test('groupDedicatedOffersByRegion groups 5 regions in tier order with min hourly rate', () => {
+  const groups = groupDedicatedOffersByRegion(DEFAULT_DEDICATED_FALLBACK_OFFERS)
+  assert.equal(groups.length, 5)
+  const sv = groups.find((g) => g.regionCode === 'us-siliconvalley-2')!
+  assert.equal(sv.regionName, 'Silicon Valley II')
+  assert.equal(sv.minHourlyMinor, 21)
+  assert.deepEqual(sv.offers.map((o) => o.tier), ['camp', 'lodge', 'village'])
+})
+
+test('inferNearestDedicatedRegion prioritizes backend recommendation, then timezone, then locale', () => {
+  const available = ['cn-taiwan-2', 'ger-frankfurt-1', 'us-siliconvalley-2', 'sgp-singapore-1', 'br-saopaulo-1']
+  assert.equal(
+    inferNearestDedicatedRegion({ recommendedRegionCode: 'ger-frankfurt-1', timeZone: 'Asia/Shanghai', availableRegionCodes: available }),
+    'ger-frankfurt-1',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ timeZone: 'America/Los_Angeles', availableRegionCodes: available }),
+    'us-siliconvalley-2',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ timeZone: 'Asia/Singapore', availableRegionCodes: available }),
+    'sgp-singapore-1',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ locale: 'pt-BR', availableRegionCodes: available }),
+    'br-saopaulo-1',
+  )
+  assert.equal(
+    inferNearestDedicatedRegion({ locale: 'zh-CN', availableRegionCodes: available }),
+    'cn-taiwan-2',
+  )
 })

@@ -677,6 +677,7 @@ commercial:
       recommended: 常规整合包
       perMonth: / 月
       flatMonthly: 含 20 GB 中继流量 · 超出后 $0.08 / GB
+      weeklyValuePitch: "每周玩 {hours} 小时，每月仅需约 {price}"
       runtime: 运行时 {price} / 小时 · 可随时暂停
       hosted: XMCL 托管
       runsOn: 运行位置
@@ -837,6 +838,13 @@ commercial:
     startError: 无法启动服务器。
     stopError: 无法停止服务器。
     regionLabel: 服务器区域
+    mapHint: 点击地图上的节点即可对比各区域费率
+    nearestBadge: 最近
+    autoSelectedNearest: 已自动就近选择
+    switchToNearest: "切回最近节点：{region}"
+    fromPerHour: "{price}/小时起"
+    createDialogEyebrow: 新建云端服务器
+    createDialogTitle: "创建 {plan}"
     recommended: 推荐
     regionComingSoon: 即将开放
     console: 控制台
