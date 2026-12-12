@@ -562,7 +562,7 @@ export function inferNearestDedicatedRegion(input: {
   return 'cn-taiwan-2'
 }
 
-export const DEFAULT_EXAMPLE_WEEKLY_HOURS = 4
+export const DEFAULT_EXAMPLE_WEEKLY_HOURS = 8
 
 export function estimateMonthlyTotalForWeeklyHours(
   offer: Pick<DedicatedRentalOffer, 'monthlyBaseMinor' | 'hourlyMinor'>,

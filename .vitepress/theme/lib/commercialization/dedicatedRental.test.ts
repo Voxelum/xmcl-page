@@ -250,25 +250,25 @@ test('getDedicatedTierLimits returns tier-specific view distance and player caps
 
 test('estimateMonthlyTotalForWeeklyHours calculates base + 4 weeks of hourly play', () => {
   const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
-  assert.equal(DEFAULT_EXAMPLE_WEEKLY_HOURS, 4)
-  // Silicon Valley (4 hrs/wk = 16 hrs/mo)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-sjc')!), 835)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-sjc')!), 1243)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-sjc')!), 1715)
-  // Taipei II (4 hrs/wk = 16 hrs/mo)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-tpe')!), 915)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-tpe')!), 1387)
-  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-tpe')!), 1923)
+  assert.equal(DEFAULT_EXAMPLE_WEEKLY_HOURS, 8)
+  // Silicon Valley (8 hrs/wk = 32 hrs/mo)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-sjc')!), 1171)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-sjc')!), 1787)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-sjc')!), 2531)
+  // Taipei II (8 hrs/wk = 32 hrs/mo)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-tpe')!), 1331)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-lodge-tpe')!), 2075)
+  assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-tpe')!), 2947)
   // Custom weekly hours
   assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-fra')!, 6), 499 + 24 * 24)
 })
 
 test('estimateMonthlySavingsForWeeklyHours compares against generic monthly hosting baselines', () => {
   const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
-  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-sjc')!), 955)
-  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-tpe')!), 875)
-  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-lodge-sjc')!), 1137)
-  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-village-sjc')!), 1785)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-sjc')!), 619)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-tpe')!), 459)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-lodge-sjc')!), 593)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-village-sjc')!), 969)
   assert.equal(
     estimateMonthlySavingsForWeeklyHours({
       ...byId.get('together-camp-sjc')!,
