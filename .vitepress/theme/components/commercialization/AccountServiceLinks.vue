@@ -1,5 +1,10 @@
 <template>
   <section class="service-links" :aria-label="t('commercial.accountLinks.title')">
+    <a class="service-link dashboard" href="../dashboard">
+      <span class="icon server" aria-hidden="true">⌘</span>
+      <span><small>XMCL TOGETHER</small><strong>{{ t('commercial.dashboard.navTitle') }}</strong><span>{{ t('commercial.dashboard.navDescription') }}</span></span>
+      <span class="arrow" aria-hidden="true">→</span>
+    </a>
     <a class="service-link plus" href="../">
       <span class="icon" aria-hidden="true">✦</span>
       <span><small>XMCL TOGETHER</small><strong>{{ t('commercial.accountLinks.plusTitle') }}</strong><span>{{ t('commercial.accountLinks.plusDescription') }}</span></span>
@@ -19,8 +24,9 @@ const { t } = useI18n()
 </script>
 
 <style scoped>
-.service-links { display: grid; gap: 12px; grid-template-columns: repeat(2, 1fr); margin: 0 auto 72px; max-width: 760px; }
+.service-links { display: grid; gap: 12px; grid-template-columns: repeat(3, 1fr); margin: 0 auto 72px; max-width: 1040px; }
 .service-link { align-items: center; background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 12px; color: var(--xmcl-ink); display: grid; gap: 14px; grid-template-columns: auto 1fr auto; padding: 20px; text-decoration: none; transition: border-color .2s ease, transform .2s ease; }
+.service-link.dashboard { background: linear-gradient(135deg, var(--xmcl-panel), color-mix(in srgb, var(--xmcl-orange) 10%, var(--xmcl-panel))); }
 .service-link.plus { background: linear-gradient(135deg, var(--xmcl-panel), color-mix(in srgb, var(--xmcl-lime) 12%, var(--xmcl-panel))); }
 .service-link:hover { border-color: var(--xmcl-ink); transform: translateY(-2px); }
 .service-link > span:nth-child(2) { display: grid; gap: 4px; }

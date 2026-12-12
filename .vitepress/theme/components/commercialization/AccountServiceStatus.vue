@@ -6,7 +6,8 @@
         <h2>{{ t('commercial.billing.title') }}</h2>
       </div>
       <div class="header-actions">
-        <a class="together-link" href="../">{{ t('commercial.plus.eyebrow') }} →</a>
+        <a class="together-link" href="../dashboard">{{ t('commercial.dashboard.navTitle') }} →</a>
+        <a class="together-link secondary-link" href="../">{{ t('commercial.plus.eyebrow') }} →</a>
         <button type="button" :disabled="loading || !accountSession.session" @click="refresh">
           {{ t('commercial.common.refresh') }}
         </button>

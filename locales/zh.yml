@@ -515,6 +515,47 @@ commercial:
     refresh: 刷新
     refreshing: 正在刷新…
     signIn: 登录
+  dashboard:
+    eyebrow: XMCL TOGETHER · 控制台
+    navTitle: Together 控制台
+    navDescription: 管理运行中的专属云服、Together Home 状态、额度与好友拼单链接。
+    title: Together 控制台
+    subtitle: 集中管理你的 Together Home 中继订阅、专属云服、月度额度与账单。
+    openDashboard: 打开 Together 控制台
+    goToDashboard: 前往控制台
+    activeBanner: 已启用 Together 服务
+    signedInNote: 已登录 XMCL Together
+    chipHome: Together Home
+    serversCount: '专属云服：{count} 台'
+    billingLink: 充值 / 账单
+    explorePlans: 浏览方案
+    accountLink: 账户设置
+    signInTitle: 登录后打开 Together 控制台
+    signInDescription: 登录你的 XMCL 账户以管理专属云服、Together Home 中继和月度额度。
+    backToTogether: 返回 Together 首页
+    periodEndsOn: '当前计费周期将于 {date} 结束'
+    homeSectionEyebrow: 中继与 AI 排障
+    homeSectionTitle: Together Home
+    homePerks: '包含每月 20 GB 全球 TURN 中继流量 + {escalations} 次 AI 深度排障额度'
+    homeNotSubscribedDesc: 订阅 Together Home 即可获得稳定的全球 TURN 中继连接与每月 AI 排障额度。
+    billingSourceLabel: 扣费方式
+    billingSourceWallet: XMCL 钱包余额
+    renewsOnLabel: 当前周期到期日
+    endsOnLabel: 将于此日期终止
+    statusActive: 生效中
+    statusPaymentDue: 待补足余额
+    statusNotSubscribed: 未订阅
+    addFundsToRecover: 充值以恢复服务
+    extendWithPass: 购买直充通行证续期
+    subscribeHome: '订阅 Together Home（{price}/月）'
+    lodgeSectionEyebrow: 专属云服
+    lodgeSectionTitle: Together Lodge
+    launchServer: 创建新服务器
+    emptyServersTitle: 暂无运行中的专属云服
+    emptyServersDesc: 创建一个按游玩时长计费的 Together Lodge 专属云服，好友离线暂停时不扣运行时长费。
+    footerBilling: 账单与流水
+    footerAccount: 账户与 OAuth 绑定
+    footerPlans: 方案与定价
   billing:
     eyebrow: XMCL 账单
     title: 账单与余额

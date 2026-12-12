@@ -1,6 +1,6 @@
 <template>
   <div v-if="enabled" class="dedicated-panel-host">
-    <section v-if="services.length || notice" ref="panelRootRef" class="dedicated-panel">
+    <section v-if="!dialogOnly && (services.length || notice || showEmptyState)" ref="panelRootRef" class="dedicated-panel">
       <header class="dedicated-header">
         <div>
           <p class="eyebrow">{{ t('commercial.dedicated.eyebrow') }}</p>
@@ -352,6 +352,17 @@
         </div>
       </article>
       </section>
+
+      <!-- Empty state for Dashboard -->
+      <div v-else-if="showEmptyState && !loading" class="dedicated-empty-state">
+        <div>
+          <h3>{{ t('commercial.dashboard.emptyServersTitle') }}</h3>
+          <p>{{ t('commercial.dashboard.emptyServersDesc') }}</p>
+        </div>
+        <a :href="togetherPlansUrl" class="banner-cta">
+          {{ t('commercial.dashboard.launchServer') }} →
+        </a>
+      </div>
     </section>
 
     <!-- Create Server Modal Dialog -->
@@ -565,14 +576,20 @@ import {
 } from '../../lib/commercialization/dedicatedRental'
 import { createAccountSessionAuth } from '../../lib/commercialization/dpopFetch'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   apiBaseUrl: string
   enabled: boolean
   balance?: BillingBalance
-}>()
+  dialogOnly?: boolean
+  showEmptyState?: boolean
+}>(), {
+  dialogOnly: false,
+  showEmptyState: false,
+})
 
 const emit = defineEmits<{
   balanceChanged: []
+  serviceCreated: [serviceId: string]
   catalogLoaded: [payload: {
     offers: DedicatedRentalOffer[]
     recommendedRegionCode?: string
@@ -925,6 +942,7 @@ async function submitCreateDialog() {
     closeCreateDialog()
     await refresh()
     emit('balanceChanged')
+    emit('serviceCreated', created.serviceId)
     highlightedServiceId.value = created.serviceId
     panelRootRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   } catch (err) {
@@ -996,7 +1014,10 @@ async function pollStarterOrder() {
       closeCreateDialog()
       await refresh()
       emit('balanceChanged')
-      if (createdId) highlightedServiceId.value = createdId
+      if (createdId) {
+        emit('serviceCreated', createdId)
+        highlightedServiceId.value = createdId
+      }
       noticeError.value = false
       notice.value = t('commercial.dedicated.starterFulfilled')
       panelRootRef.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -1014,12 +1035,15 @@ async function pollStarterOrder() {
   }
 }
 
+const togetherBasePath = computed(() => `/${locale.value}/together`)
+const togetherPlansUrl = computed(() => `${togetherBasePath.value}/#plans`)
+
 function billingTopUpUrl(amountMinor: number, currency = 'USD'): string {
   const params = new URLSearchParams({
     amountMinor: String(Math.max(500, amountMinor)),
     currency,
   })
-  return `./billing?${params}`
+  return `${togetherBasePath.value}/billing?${params}`
 }
 
 function graceCountdown(service: DedicatedRentalServiceRecord): string {
@@ -1034,8 +1058,9 @@ function graceCountdown(service: DedicatedRentalServiceRecord): string {
 }
 
 function buildFundShareUrl(shareCode: string): string {
-  if (typeof window === 'undefined') return `./fund?code=${encodeURIComponent(shareCode)}`
-  const url = new URL('./fund', window.location.href)
+  const path = `${togetherBasePath.value}/fund`
+  if (typeof window === 'undefined') return `${path}?code=${encodeURIComponent(shareCode)}`
+  const url = new URL(path, window.location.origin)
   url.searchParams.set('code', shareCode)
   return url.toString()
 }
@@ -1665,6 +1690,19 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   justify-content: flex-end;
   padding-top: 14px;
 }
+.dedicated-empty-state {
+  align-items: center;
+  background: var(--xmcl-paper);
+  border: 1px dashed var(--xmcl-line);
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 24px 22px;
+}
+.dedicated-empty-state h3 { font-size: 16px; margin: 0 0 4px; }
+.dedicated-empty-state p { color: var(--xmcl-muted); font-size: 13px; margin: 0; }
 @media (max-width: 960px) {
   .progress-stepper, .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

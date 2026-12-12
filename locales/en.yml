@@ -625,6 +625,47 @@ commercial:
     refresh: Refresh
     refreshing: Refreshing…
     signIn: Sign in
+  dashboard:
+    eyebrow: XMCL TOGETHER · DASHBOARD
+    navTitle: Together Dashboard
+    navDescription: Manage active servers, Home relay status, allowances, and friend chip-in links.
+    title: Together Dashboard
+    subtitle: Manage your Together Home relay, active cloud servers, allowances, and billing in one place.
+    openDashboard: Open Together Dashboard
+    goToDashboard: Go to Dashboard
+    activeBanner: Active Together services
+    signedInNote: Signed in to XMCL Together
+    chipHome: Together Home
+    serversCount: 'Cloud Servers: {count}'
+    billingLink: Add Funds / Billing
+    explorePlans: Explore Plans
+    accountLink: Account
+    signInTitle: Sign in to open Together Dashboard
+    signInDescription: Sign in with your XMCL account to manage active servers, Together Home relay, and allowances.
+    backToTogether: Back to Together
+    periodEndsOn: 'Current billing period ends on {date}'
+    homeSectionEyebrow: RELAY & TROUBLESHOOTING
+    homeSectionTitle: Together Home
+    homePerks: '20 GB global TURN relay + {escalations} AI troubleshooting escalations / month'
+    homeNotSubscribedDesc: Subscribe to Together Home for reliable global TURN relay and monthly AI troubleshooting escalations.
+    billingSourceLabel: Billing source
+    billingSourceWallet: XMCL Wallet
+    renewsOnLabel: Current period ends
+    endsOnLabel: Cancels on
+    statusActive: Active
+    statusPaymentDue: Payment Due
+    statusNotSubscribed: Not Subscribed
+    addFundsToRecover: Add Funds to Recover
+    extendWithPass: Extend with Pass
+    subscribeHome: 'Subscribe to Together Home ({price}/mo)'
+    lodgeSectionEyebrow: DEDICATED CLOUD SERVERS
+    lodgeSectionTitle: Together Lodge
+    launchServer: Launch New Server
+    emptyServersTitle: No active cloud servers yet
+    emptyServersDesc: Launch a pay-as-you-play Together Lodge server and only pay for runtime while your friends are online.
+    footerBilling: Billing & Ledger
+    footerAccount: Account & OAuth Identities
+    footerPlans: Plans & Pricing
   billing:
     eyebrow: XMCL BILLING
     title: Billing & balance
