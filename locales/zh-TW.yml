@@ -526,32 +526,33 @@ commercial:
       eyebrow: 選擇方案
       title: 決定世界運行在哪裡。
       description: 四種方案服務於同一件事：讓你和朋友順利維護並遊玩同一個 Modpack 世界。
-      recommended: 常規整合包
+      recommended: 推薦方案
       perMonth: / 月
       flatMonthly: 含 20 GB 中繼流量 · 超出後 $0.08 / GB
       weeklyValuePitch: "每週玩 {hours} 小時，每月僅需約 {price}"
-      runtime: 運行時 {price} / 小時 · 可隨時暫停
+      weeklySavings: "比一般傳統包月服約省 {savings}/月"
+      signInToCreate: 登入後建立
+      runtime: '+ {price} / 小時（僅開機計費 · 隨時暫停）'
       hosted: XMCL 託管
-      runsOn: 運行位置
-      bestFor: 適合
-      connection: 連線
-      memory: 記憶體
-      cpu: CPU
-      storage: 持久儲存
+      techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB 儲存'
       aiIncluded: 贈送 AI 服務
       aiIncludedDescription: 協助製作整合包、排查問題和維護伺服器
       home:
         location: 好友主機
-        description: 透過全球中繼增強的連線服務，專為 P2P 直連困難或不穩定的朋友準備；20 GB 通常足夠 3 位朋友每月連線約 65 小時。
-        runsOn: 你自己的電腦
-        bestFor: 偶爾一起玩的朋友
-        connection: 300+ 全球中繼節點
+        players: 適合 2–4 位好友 · 偶爾連線
+        description: 透過全球中繼增強的連線服務，專為 P2P 直連困難或不穩定的朋友準備。
+        highlightTitle: 3 位好友每月約 65 小時連線
+        highlightSub: 已含 20 GB 全球中繼流量
+        techSummary: 你自己的電腦 · 300+ 全球中繼 · 含 20 GB/月
       camp:
-        description: 適合 2–4 位朋友遊玩輕量整合包，小而夠用的託管起點。
+        players: 適合 2–6 人連線
+        description: 適合小圈子好友遊玩原版或輕中度整合包，輕鬆開啟專屬存檔。
       lodge:
-        description: 適合 4–6 位朋友遊玩常規整合包，效能與價格更均衡。
+        players: 適合 4–12 人連線
+        description: 適合主流整合包與活躍好友小隊，連線體驗與性價比最均衡。
       village:
-        description: 適合 6–10 位朋友遊玩大型整合包，為更多內容和同時在線玩家留出空間。
+        players: 適合 8–25 人連線
+        description: 適合大型重度整合包、大型建築與更多好友同時在線探索。
     shared:
       eyebrow: 每個方案都包含
       title: 不只是把伺服器開起來。
@@ -561,13 +562,13 @@ commercial:
       worldTitle: 世界始終屬於這群朋友
       worldDescription: Home 讓好友主機更容易連接；託管方案則保存世界和設定，需要時隨時繼續。
     runtime:
-      eyebrow: CAMP · LODGE · VILLAGE
-      title: 只為真正運行的時間付費。
-      description: 低廉的月費負責保留方案、世界、存檔和設定；伺服器開機遊玩時才按小時計費。
-      playTitle: 需要時啟動
-      playDescription: 朋友準備好後開機，按實際運行小時計費。
-      pauseTitle: 不玩就暫停
-      pauseDescription: 暫停後停止運行時計費，下次從原來的世界繼續。
+      eyebrow: 為什麼按遊玩時間計費
+      title: 只為你真正遊玩的時間付費。
+      description: 一般按月計費的伺服器供應商無論玩不玩都按 24/7 全天收費，絕大多數時間伺服器都在空轉。XMCL Together 僅用低廉月費安全保留世界存檔與設定，只有開機聯機時才按小時計費——如果每週只和朋友玩幾個小時，每個月算下來會划算得多。
+      playTitle: 朋友聚齊再開機
+      playDescription: 約好時間再一鍵啟動，只為真正開機遊玩的小時數付費。
+      pauseTitle: 不玩自動暫停，立刻停錶
+      pauseDescription: 無人在線或手動暫停後立刻停止小時計費，下次上線無縫接著玩。
     confirm:
       close: 關閉
       purchaseEyebrow: 建立新伺服器

@@ -13,13 +13,7 @@
       </div>
     </header>
 
-    <section class="catalog">
-      <header class="section-intro">
-        <p class="eyebrow">{{ t('commercial.plus.catalog.eyebrow') }}</p>
-        <h2>{{ t('commercial.plus.catalog.title') }}</h2>
-        <p>{{ t('commercial.plus.catalog.description') }}</p>
-      </header>
-
+    <section v-if="message || (!initializing && accountSession.session)" class="active-management">
       <p v-if="message" :class="['notice', { error }]" role="status">{{ message }}</p>
       <section v-if="!initializing && accountSession.session && !loading" class="account-overview">
         <article>
@@ -50,6 +44,32 @@
         @balance-changed="refresh"
         @catalog-loaded="onDedicatedCatalogLoaded"
       />
+    </section>
+
+    <section class="runtime-story">
+      <div class="runtime-copy">
+        <p class="eyebrow">{{ t('commercial.plus.runtime.eyebrow') }}</p>
+        <h2>{{ t('commercial.plus.runtime.title') }}</h2>
+        <p>{{ t('commercial.plus.runtime.description') }}</p>
+      </div>
+      <ol>
+        <li>
+          <span>1</span>
+          <div><strong>{{ t('commercial.plus.runtime.playTitle') }}</strong><p>{{ t('commercial.plus.runtime.playDescription') }}</p></div>
+        </li>
+        <li>
+          <span>2</span>
+          <div><strong>{{ t('commercial.plus.runtime.pauseTitle') }}</strong><p>{{ t('commercial.plus.runtime.pauseDescription') }}</p></div>
+        </li>
+      </ol>
+    </section>
+
+    <section id="plans" class="catalog">
+      <header class="section-intro">
+        <p class="eyebrow">{{ t('commercial.plus.catalog.eyebrow') }}</p>
+        <h2>{{ t('commercial.plus.catalog.title') }}</h2>
+        <p>{{ t('commercial.plus.catalog.description') }}</p>
+      </header>
 
       <DedicatedRegionMap
         v-if="dedicatedRentalEnabled && dedicatedRegionGroups.length"
@@ -69,31 +89,29 @@
             <small v-else-if="plan.selected" class="selected-badge">{{ t('commercial.server.current') }}</small>
             <small v-else-if="plan.recommended">{{ t('commercial.plus.catalog.recommended') }}</small>
           </div>
-          <div>
+          <div class="plan-heading">
             <h3>Together {{ plan.name }}</h3>
+            <p class="audience-pill">{{ plan.players }}</p>
             <p class="plan-description">{{ plan.description }}</p>
           </div>
-          <p class="plan-price">
-            <strong>{{ plan.price }}</strong>
-            <span>{{ t('commercial.plus.catalog.perMonth') }}</span>
-          </p>
-          <p :class="['billing-model', { metered: plan.runtime }]">
-            {{ plan.runtime || t('commercial.plus.catalog.flatMonthly') }}
-          </p>
-          <p v-if="plan.weeklyPitch" class="weekly-pitch">
-            <span aria-hidden="true">✦</span>
-            <span>{{ plan.weeklyPitch }}</span>
-          </p>
-          <dl>
-            <div v-for="spec in plan.specs" :key="spec.label" class="plan-spec">
-              <dt>{{ spec.label }}</dt>
-              <dd>{{ spec.value }}</dd>
-            </div>
-          </dl>
+          <div class="value-callout">
+            <strong class="value-primary">{{ plan.highlightTitle }}</strong>
+            <span v-if="plan.highlightSub" class="value-savings">{{ plan.highlightSub }}</span>
+          </div>
+          <div class="price-breakdown">
+            <p class="plan-price">
+              <strong>{{ plan.price }}</strong>
+              <span>{{ t('commercial.plus.catalog.perMonth') }}</span>
+            </p>
+            <p :class="['billing-caption', { metered: plan.runtime }]">
+              {{ plan.runtime || t('commercial.plus.catalog.flatMonthly') }}
+            </p>
+          </div>
           <div class="ai-included">
             <span aria-hidden="true">✦</span>
             <p><strong>{{ t('commercial.plus.catalog.aiIncluded') }}</strong>{{ t('commercial.plus.catalog.aiIncludedDescription') }}</p>
           </div>
+          <p class="tech-summary">{{ plan.techSummary }}</p>
           <div v-if="plan.id !== 'home'" class="plan-action">
             <template v-if="dedicatedRentalEnabled">
               <button
@@ -103,7 +121,7 @@
               >
                 {{ t('commercial.dedicated.subscribe') }}
               </button>
-              <a v-else :href="accountUrl">{{ t('commercial.common.signIn') }}</a>
+              <a v-else :href="accountUrl">{{ t('commercial.plus.catalog.signInToCreate') }}</a>
             </template>
             <button v-else type="button" disabled>{{ comingSoon }}</button>
           </div>
@@ -156,24 +174,6 @@
       </div>
     </section>
 
-    <section class="runtime-story">
-      <div class="runtime-copy">
-        <p class="eyebrow">{{ t('commercial.plus.runtime.eyebrow') }}</p>
-        <h2>{{ t('commercial.plus.runtime.title') }}</h2>
-        <p>{{ t('commercial.plus.runtime.description') }}</p>
-      </div>
-      <ol>
-        <li>
-          <span>1</span>
-          <div><strong>{{ t('commercial.plus.runtime.playTitle') }}</strong><p>{{ t('commercial.plus.runtime.playDescription') }}</p></div>
-        </li>
-        <li>
-          <span>2</span>
-          <div><strong>{{ t('commercial.plus.runtime.pauseTitle') }}</strong><p>{{ t('commercial.plus.runtime.pauseDescription') }}</p></div>
-        </li>
-      </ol>
-    </section>
-
     <footer class="service-legal">
       <span>{{ t('commercial.plus.serviceOperator') }}</span>
       <a :href="termsUrl" target="_blank" rel="noopener">{{ t('commercial.checkout.terms') }}</a>
@@ -190,6 +190,7 @@ import { BillingApiClient, BillingApiError, formatIsoMoney, type BillingBalance,
 import {
   DEFAULT_DEDICATED_FALLBACK_OFFERS,
   DEFAULT_EXAMPLE_WEEKLY_HOURS,
+  estimateMonthlySavingsForWeeklyHours,
   estimateMonthlyTotalForWeeklyHours,
   groupDedicatedOffersByRegion,
   inferNearestDedicatedRegion,
@@ -319,71 +320,77 @@ const catalogPlans = computed(() => {
       price: money({ currency: o.currency, amountMinor: totalMinor }),
     })
   }
+  const fmtWeeklySavings = (o: DedicatedRentalOffer | undefined) => {
+    if (!o || isMonthlyFlat(o)) return ''
+    const savingsMinor = estimateMonthlySavingsForWeeklyHours(o, DEFAULT_EXAMPLE_WEEKLY_HOURS)
+    if (savingsMinor <= 0) return ''
+    return t('commercial.plus.catalog.weeklySavings', {
+      savings: money({ currency: o.currency, amountMinor: savingsMinor }),
+    })
+  }
+  const fmtTechSummary = (o: DedicatedRentalOffer | undefined, fallback: { cpu: number; memory: number; storage: number }) =>
+    t('commercial.plus.catalog.techSummary', {
+      cpu: o?.vcpu ?? fallback.cpu,
+      memory: o?.memoryGiB ?? fallback.memory,
+      storage: o?.maxStorageGiB ?? fallback.storage,
+    })
 
   return [
     {
       id: 'home',
       name: 'Home',
       location: t('commercial.plus.catalog.home.location'),
+      players: t('commercial.plus.catalog.home.players'),
       description: t('commercial.plus.catalog.home.description'),
+      highlightTitle: t('commercial.plus.catalog.home.highlightTitle'),
+      highlightSub: t('commercial.plus.catalog.home.highlightSub'),
       price: offer.value ? money(offer.value.monthlyPrice) : '$2.99',
       runtime: '',
-      weeklyPitch: '',
+      techSummary: t('commercial.plus.catalog.home.techSummary'),
       recommended: false,
       selected: subscription.value?.status === 'active' || subscription.value?.status === 'payment_due',
-      specs: [
-        { label: t('commercial.plus.catalog.runsOn'), value: t('commercial.plus.catalog.home.runsOn') },
-        { label: t('commercial.plus.catalog.bestFor'), value: t('commercial.plus.catalog.home.bestFor') },
-        { label: t('commercial.plus.catalog.connection'), value: t('commercial.plus.catalog.home.connection') },
-      ],
     },
     {
       id: 'camp',
       name: 'Camp',
       location: campOffer?.regionName || t('commercial.plus.catalog.hosted'),
+      players: t('commercial.plus.catalog.camp.players'),
       description: t('commercial.plus.catalog.camp.description'),
+      highlightTitle: fmtWeeklyPitch(campOffer),
+      highlightSub: fmtWeeklySavings(campOffer),
       price: fmtOfferMonthly(campOffer, '$4.99'),
       runtime: fmtOfferRuntime(campOffer, '$0.21–$0.40'),
-      weeklyPitch: fmtWeeklyPitch(campOffer),
+      techSummary: fmtTechSummary(campOffer, { cpu: 2, memory: 6, storage: 10 }),
       recommended: false,
       selected: false,
-      specs: [
-        { label: t('commercial.plus.catalog.memory'), value: `${campOffer?.memoryGiB ?? 6} GiB` },
-        { label: t('commercial.plus.catalog.cpu'), value: `${campOffer?.vcpu ?? 2} vCPU` },
-        { label: t('commercial.plus.catalog.storage'), value: `${campOffer?.maxStorageGiB ?? 10} GiB` },
-      ],
     },
     {
       id: 'lodge',
       name: 'Lodge',
       location: lodgeOffer?.regionName || t('commercial.plus.catalog.hosted'),
+      players: t('commercial.plus.catalog.lodge.players'),
       description: t('commercial.plus.catalog.lodge.description'),
+      highlightTitle: fmtWeeklyPitch(lodgeOffer),
+      highlightSub: fmtWeeklySavings(lodgeOffer),
       price: fmtOfferMonthly(lodgeOffer, '$6.99'),
       runtime: fmtOfferRuntime(lodgeOffer, '$0.34–$0.64'),
-      weeklyPitch: fmtWeeklyPitch(lodgeOffer),
+      techSummary: fmtTechSummary(lodgeOffer, { cpu: 3, memory: 8, storage: 25 }),
       recommended: true,
       selected: false,
-      specs: [
-        { label: t('commercial.plus.catalog.memory'), value: `${lodgeOffer?.memoryGiB ?? 8} GiB` },
-        { label: t('commercial.plus.catalog.cpu'), value: `${lodgeOffer?.vcpu ?? 3} vCPU` },
-        { label: t('commercial.plus.catalog.storage'), value: `${lodgeOffer?.maxStorageGiB ?? 25} GiB` },
-      ],
     },
     {
       id: 'village',
       name: 'Village',
       location: villageOffer?.regionName || t('commercial.plus.catalog.hosted'),
+      players: t('commercial.plus.catalog.village.players'),
       description: t('commercial.plus.catalog.village.description'),
+      highlightTitle: fmtWeeklyPitch(villageOffer),
+      highlightSub: fmtWeeklySavings(villageOffer),
       price: fmtOfferMonthly(villageOffer, '$8.99'),
       runtime: fmtOfferRuntime(villageOffer, '$0.51–$0.96'),
-      weeklyPitch: fmtWeeklyPitch(villageOffer),
+      techSummary: fmtTechSummary(villageOffer, { cpu: 4, memory: 16, storage: 50 }),
       recommended: false,
       selected: false,
-      specs: [
-        { label: t('commercial.plus.catalog.memory'), value: `${villageOffer?.memoryGiB ?? 16} GiB` },
-        { label: t('commercial.plus.catalog.cpu'), value: `${villageOffer?.vcpu ?? 4} vCPU` },
-        { label: t('commercial.plus.catalog.storage'), value: `${villageOffer?.maxStorageGiB ?? 50} GiB` },
-      ],
     },
   ]
 })
@@ -540,7 +547,8 @@ h1, h2, h3, p { margin: 0; }
 .hero-note { border-left: 2px solid var(--xmcl-lime); display: grid; gap: 9px; padding: 8px 0 8px 18px; }
 .hero-note span { color: var(--xmcl-orange); font-size: 9px; font-weight: 850; letter-spacing: .11em; }
 .hero-note strong { font-size: 18px; line-height: 1.3; }
-.catalog { display: grid; gap: 30px; }
+.active-management { display: grid; gap: 20px; margin-bottom: clamp(28px, 4vw, 44px); }
+.catalog { display: grid; gap: 30px; margin-top: clamp(44px, 6vw, 72px); }
 .section-intro { display: grid; gap: 9px; max-width: 720px; }
 .section-intro h2, .shared-heading h2, .runtime-copy h2 { font-size: clamp(32px, 4vw, 52px); letter-spacing: -.045em; line-height: 1; }
 .section-intro > p:last-child, .shared-heading > p:last-child, .runtime-copy > p:last-child { color: var(--xmcl-muted); line-height: 1.55; }
@@ -551,8 +559,8 @@ h1, h2, h3, p { margin: 0; }
 .account-overview strong { font-size: 23px; letter-spacing: -.025em; }
 .account-overview a { color: var(--xmcl-lime); font-size: 11px; font-weight: 800; margin-top: 3px; width: fit-content; }
 .account-overview > p { border-top: 1px solid color-mix(in srgb, var(--xmcl-panel) 16%, transparent); grid-column: 1 / -1; padding: 10px 22px; }
-.plan-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.plan-card { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px; position: relative; }
+.plan-grid { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.plan-card { background: var(--xmcl-panel); border: 1px solid var(--xmcl-line); border-radius: 16px; display: flex; flex-direction: column; gap: 16px; min-width: 0; padding: 24px; position: relative; }
 .plan-card.recommended { border-color: var(--xmcl-ink); box-shadow: inset 0 4px 0 var(--xmcl-lime); }
 .plan-card.selected { border-color: var(--xmcl-ink); box-shadow: inset 0 4px 0 var(--xmcl-orange); }
 .plan-topline { align-items: center; display: flex; justify-content: space-between; min-height: 20px; }
@@ -560,28 +568,29 @@ h1, h2, h3, p { margin: 0; }
 .plan-topline small { background: var(--xmcl-lime); border-radius: 999px; color: #17211f; font-size: 9px; font-weight: 850; padding: 4px 7px; }
 .plan-topline .selected-badge { background: var(--xmcl-orange); color: white; }
 .plan-topline .ending-badge { background: color-mix(in srgb, var(--xmcl-orange) 16%, var(--xmcl-panel)); color: var(--xmcl-orange); }
+.plan-heading { display: grid; gap: 8px; }
 .plan-card h3 { font-size: 25px; letter-spacing: -.035em; }
-.plan-description { color: var(--xmcl-muted); font-size: 13px; line-height: 1.5; margin-top: 8px; min-height: 58px; }
+.audience-pill { background: color-mix(in srgb, var(--xmcl-ink) 7%, transparent); border: 1px solid color-mix(in srgb, var(--xmcl-ink) 12%, transparent); border-radius: 999px; color: var(--xmcl-ink); font-size: 11px; font-weight: 800; padding: 3px 10px; width: fit-content; }
+.plan-description { color: var(--xmcl-muted); font-size: 13px; line-height: 1.5; min-height: 58px; }
+.value-callout { background: color-mix(in srgb, var(--xmcl-lime) 24%, transparent); border: 1px solid color-mix(in srgb, var(--xmcl-ink) 14%, transparent); border-radius: 12px; display: grid; gap: 4px; padding: 12px 14px; }
+.value-primary { color: var(--xmcl-ink); font-size: 14px; font-weight: 850; letter-spacing: -.015em; line-height: 1.35; }
+.value-savings { color: #247845; font-size: 11px; font-weight: 800; line-height: 1.35; }
+.price-breakdown { display: grid; gap: 4px; }
 .plan-price { align-items: baseline; display: flex; gap: 6px; }
-.plan-price strong { font-size: 38px; letter-spacing: -.05em; }
+.plan-price strong { font-size: 30px; letter-spacing: -.045em; }
 .plan-price span { color: var(--xmcl-muted); font-size: 12px; }
-.billing-model { background: color-mix(in srgb, var(--xmcl-lime) 18%, transparent); border-radius: 8px; font-size: 12px; font-weight: 750; padding: 10px 12px; }
-.billing-model.metered { background: color-mix(in srgb, var(--xmcl-orange) 10%, transparent); color: var(--xmcl-orange); }
-.weekly-pitch { align-items: center; background: color-mix(in srgb, var(--xmcl-lime) 26%, transparent); border: 1px solid color-mix(in srgb, var(--xmcl-ink) 12%, transparent); border-radius: 8px; color: var(--xmcl-ink); display: flex; font-size: 11px; font-weight: 750; gap: 7px; line-height: 1.4; margin-top: -10px; padding: 8px 10px; }
-.weekly-pitch > span:first-child { color: #2e9b57; flex: 0 0 auto; font-size: 12px; }
-.plan-card dl { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 10px; margin: 0; padding: 14px 0; }
-.plan-spec { display: grid; grid-template-columns: 1fr auto; }
-.plan-card dt { color: var(--xmcl-muted); font-size: 11px; }
-.plan-card dd { font-size: 11px; font-weight: 750; margin: 0; text-align: right; }
+.billing-caption { color: var(--xmcl-muted); font-size: 11px; font-weight: 650; line-height: 1.45; }
+.billing-caption.metered { color: var(--xmcl-orange); }
 .ai-included { align-items: start; display: flex; gap: 10px; margin-top: auto; }
-.ai-included > span { align-items: center; background: color-mix(in srgb, var(--xmcl-orange) 12%, transparent); border-radius: 8px; color: var(--xmcl-orange); display: flex; flex: 0 0 32px; height: 32px; justify-content: center; }
+.ai-included > span { align-items: center; background: color-mix(in srgb, var(--xmcl-orange) 12%, transparent); border-radius: 8px; color: var(--xmcl-orange); display: flex; flex: 0 0 30px; height: 30px; justify-content: center; }
 .ai-included p { color: var(--xmcl-muted); font-size: 11px; line-height: 1.45; }
 .ai-included strong { color: var(--xmcl-ink); display: block; font-size: 12px; }
-.plan-action { border-top: 1px solid var(--xmcl-line); display: grid; padding-top: 16px; }
+.tech-summary { border-top: 1px solid var(--xmcl-line); color: var(--xmcl-muted); font-size: 11px; line-height: 1.4; padding-top: 12px; }
+.plan-action { display: grid; }
 .plan-action button, .plan-action a { text-align: center; width: 100%; }
 .plan-action button.secondary { border-color: var(--xmcl-line); color: var(--xmcl-ink); }
 .plan-state { color: var(--xmcl-muted); font-size: 11px; line-height: 1.45; }
-.shared-experience { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 64px; grid-template-columns: .8fr 1.2fr; margin: clamp(72px, 9vw, 120px) 0; padding: clamp(52px, 7vw, 84px) 0; }
+.shared-experience { border-bottom: 1px solid var(--xmcl-line); border-top: 1px solid var(--xmcl-line); display: grid; gap: 64px; grid-template-columns: .8fr 1.2fr; margin-top: clamp(72px, 9vw, 120px); padding: clamp(52px, 7vw, 84px) 0; }
 .shared-heading { display: grid; gap: 10px; }
 .shared-features { display: grid; grid-template-columns: 1fr 1fr; }
 .shared-features article { display: flex; gap: 18px; padding: 8px 28px; }

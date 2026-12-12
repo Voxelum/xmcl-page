@@ -5,6 +5,7 @@ import {
   DedicatedRentalApiClient,
   DEFAULT_DEDICATED_FALLBACK_OFFERS,
   DEFAULT_EXAMPLE_WEEKLY_HOURS,
+  estimateMonthlySavingsForWeeklyHours,
   estimateMonthlyTotalForWeeklyHours,
   formatDedicatedAddress,
   getDedicatedTierLimits,
@@ -260,6 +261,21 @@ test('estimateMonthlyTotalForWeeklyHours calculates base + 4 weeks of hourly pla
   assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-village-tpe')!), 1923)
   // Custom weekly hours
   assert.equal(estimateMonthlyTotalForWeeklyHours(byId.get('together-camp-fra')!, 6), 499 + 24 * 24)
+})
+
+test('estimateMonthlySavingsForWeeklyHours compares against generic monthly hosting baselines', () => {
+  const byId = new Map(DEFAULT_DEDICATED_FALLBACK_OFFERS.map((o) => [o.offerId, o]))
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-sjc')!), 955)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-camp-tpe')!), 875)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-lodge-sjc')!), 1137)
+  assert.equal(estimateMonthlySavingsForWeeklyHours(byId.get('together-village-sjc')!), 1785)
+  assert.equal(
+    estimateMonthlySavingsForWeeklyHours({
+      ...byId.get('together-camp-sjc')!,
+      billingMode: 'monthly_flat',
+    }),
+    0,
+  )
 })
 
 test('groupDedicatedOffersByRegion groups 5 regions in tier order with min hourly rate', () => {

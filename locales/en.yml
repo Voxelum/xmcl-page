@@ -717,37 +717,37 @@ commercial:
       title: Decide where the world runs.
       description: All four plans serve the same goal—helping your group maintain and
         play in one shared modpack world.
-      recommended: Most modpacks
+      recommended: Recommended
       perMonth: / month
       flatMonthly: 20 GB relay included · $0.08 / GB after
       weeklyValuePitch: "Play {hours} hrs/week — only ~{price}/mo"
-      runtime: '{price} per running hour · pause anytime'
+      weeklySavings: "Save ~{savings}/mo vs. typical monthly hosts"
+      signInToCreate: Sign in to create
+      runtime: '+ {price} / hr while running · pause anytime'
       hosted: Hosted by XMCL
-      runsOn: Runs on
-      bestFor: Best for
-      connection: Connection
-      memory: Memory
-      cpu: CPU
-      storage: Persistent storage
+      techSummary: '{cpu} vCPU · {memory} GiB RAM · {storage} GiB storage'
       aiIncluded: Complimentary AI service
       aiIncludedDescription: Help building modpacks, troubleshooting, and maintaining servers
       home:
         location: Friend-hosted
+        players: 2–4 friends · occasional play
         description: Relay-enhanced multiplayer built for friends whose P2P connections
-          are difficult or unstable; 20 GB typically gives 3 friends about 65
-          hours each month.
-        runsOn: Your own computer
-        bestFor: Groups that play occasionally
-        connection: 300+ global relay locations
+          are difficult or unstable.
+        highlightTitle: ~65 hrs/mo for 3 friends
+        highlightSub: 20 GB global relay included
+        techSummary: Your PC · 300+ global relays · 20 GB/mo
       camp:
-        description: A small but capable starting point for 2–4 friends playing a
-          lighter modpack.
+        players: 2–6 players
+        description: Cozy starting point for vanilla worlds and light-to-medium modpacks
+          with a tight-knit friend group.
       lodge:
-        description: Balanced performance and price for 4–6 friends playing a typical
-          modpack.
+        players: 4–12 players
+        description: Balanced choice for mainstream modpacks and active friend groups
+          exploring together.
       village:
-        description: Room for 6–10 friends, larger modpacks, more content, and more
-          concurrent players.
+        players: 8–25 players
+        description: Room for heavy modpacks, big builds, and larger communities playing
+          side by side.
     shared:
       eyebrow: Included with every plan
       title: More than keeping a server online.
@@ -760,15 +760,19 @@ commercial:
       worldDescription: Home makes friend hosting easier to reach; hosted plans
         preserve the world and configuration until the group returns.
     runtime:
-      eyebrow: CAMP · LODGE · VILLAGE
-      title: Pay for the hours the server actually runs.
-      description: A low monthly fee keeps the plan, world, saves, and configuration.
-        Hourly charges apply only while the server is running.
-      playTitle: Start it when needed
-      playDescription: Turn it on when friends are ready and pay for actual running hours.
-      pauseTitle: Pause when nobody is playing
-      pauseDescription: Runtime charges stop while paused; continue from the same
-        world next time.
+      eyebrow: WHY PAY AS YOU PLAY
+      title: Pay only for the hours you actually play.
+      description: Traditional monthly server hosts charge you for 24/7 uptime even
+        when your server sits empty most of the week. With XMCL Together, a small
+        monthly fee keeps your world and modpack safely saved, and hourly billing
+        only runs while friends are playing — if your group plays a few hours a
+        week, your monthly bill stays surprisingly low.
+      playTitle: Start when friends gather
+      playDescription: Turn it on when everyone is ready to play and pay only for
+        the hours the server is actually running.
+      pauseTitle: Pause automatically & stop paying
+      pauseDescription: Hourly charges stop as soon as the server pauses; pick up
+        right where your group left off next time.
     confirm:
       close: Close
       purchaseEyebrow: Create a server

@@ -571,6 +571,25 @@ export function estimateMonthlyTotalForWeeklyHours(
   return offer.monthlyBaseMinor + Math.round(weeklyHours * 4 * offer.hourlyMinor)
 }
 
+const TYPICAL_MONTHLY_HOST_BASELINE_MINOR: Record<'camp' | 'lodge' | 'village', number> = {
+  camp: 1790,
+  lodge: 2380,
+  village: 3500,
+}
+
+export function estimateMonthlySavingsForWeeklyHours(
+  offer: Pick<DedicatedRentalOffer, 'offerId' | 'tier' | 'displayName' | 'monthlyBaseMinor' | 'hourlyMinor' | 'billingMode'>,
+  weeklyHours = DEFAULT_EXAMPLE_WEEKLY_HOURS,
+): number {
+  if (offer.billingMode === 'monthly_flat' || offer.hourlyMinor <= 0) return 0
+  const tier = inferDedicatedOfferTier(offer)
+  if (tier === 'custom') return 0
+  const baseline = TYPICAL_MONTHLY_HOST_BASELINE_MINOR[tier] ?? 0
+  if (baseline <= 0) return 0
+  const estimated = estimateMonthlyTotalForWeeklyHours(offer, weeklyHours)
+  return Math.max(0, baseline - estimated)
+}
+
 export const DEFAULT_DEDICATED_FALLBACK_OFFERS: DedicatedRentalOffer[] = [
   // East Asia — Taipei II
   {
