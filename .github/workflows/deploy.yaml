@@ -67,7 +67,7 @@ jobs:
           VITE_GITHUB_TOKEN: ${{ secrets.VITE_GITHUB_TOKEN }}
           VITE_COMMERCIAL_API_BASE: https://api.xmcl.app
           VITE_BILLING_API_BASE: https://api.xmcl.app
-          VITE_DEDICATED_RENTAL_ENABLED: 'false'
+          VITE_DEDICATED_RENTAL_ENABLED: 'true'
           VITE_ADMIN_API_BASE: https://api.xmcl.app
           VITE_DISABLE_APPEARANCE: 'false'
       - uses: actions/setup-python@v5
