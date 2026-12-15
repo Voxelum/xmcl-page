@@ -25,6 +25,11 @@ const isRu = computed(() => {
   return loc === 'ru' || loc.startsWith('ru-')
 })
 
+const hasNativeBlog = computed(() => {
+  const loc = (currentLocale?.value || 'en').toLowerCase()
+  return isEn.value || isUk.value || loc === 'zh' || loc === 'fr' || loc === 'ar'
+})
+
 interface BlogNoticeTranslation {
   badge: string
   title: string
@@ -275,9 +280,9 @@ const remainingPosts = computed(() => {
 
     <!-- Blog Feed Section -->
     <section class="blog-feed">
-      <!-- Full-width Language Notice Banner: shown on other languages, hidden on en and uk -->
+      <!-- Full-width Language Notice Banner: shown on languages without native blog translations -->
       <div
-        v-if="!isEn && !isUk && currentNotice"
+        v-if="!hasNativeBlog && currentNotice"
         class="blog-lang-notice"
         :class="currentNotice.flag === 'uk' ? 'notice-uk-style' : 'notice-en-style'"
       >

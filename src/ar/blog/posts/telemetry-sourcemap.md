@@ -1,7 +1,7 @@
 ---
 date: 2023-12-18
-title: "Optimizing XMCL: Using Azure Application Insights and Azure Storage for Secure Sourcemap Management"
-description: Optimize XMCL with Azure Application Insights and Azure Storage. Learn sourcemap best practices, enhance performance monitoring, and secure production artifacts.
+title: "تحسين XMCL: استخدام Azure Application Insights وAzure Storage لإدارة خرائط المصدر بأمان"
+description: حسّن XMCL باستخدام Azure Application Insights وAzure Storage. تعلّم أفضل ممارسات خرائط المصدر (Sourcemap)، وعزّز مراقبة الأداء، واحمِ مخرجات الإنتاج.
 category: Engineering
 author: CI010
 authorRole: Core Creator & Lead Architect
@@ -9,69 +9,69 @@ authorRole: Core Creator & Lead Architect
 
 <PostDetail>
 
-Use azure applicationinsights in Electron with sourcemap configuration in azure storage blob.
+استخدام Azure Application Insights في Electron مع تهيئة خرائط المصدر (Sourcemap) في Azure Storage Blob.
 
-## Sourcemap & Debugging
+## خرائط المصدر وتصحيح الأخطاء (Sourcemap & Debugging)
 
-In XMCL, we used to ship the sourcemap in production code. With the `source-map-support` package, the Error stack becomes signifcantly useful to address the problem.
+في XMCL، كنا سابقًا نُضمّن ملفات خرائط المصدر (sourcemap) داخل شيفرة الإنتاج. ومع حزمة `source-map-support`، يصبح تتبع مكدس الأخطاء (Error stack) مفيدًا للغاية في تحديد المشكلات.
 
 <!-- image of the error stack -->
 
-We can directly know which line in source code has issue.
+يمكننا معرفة السطر الدقيق في الشيفرة المصدرية الذي تسبب في المشكلة مباشرة.
 
-However, shipping sourcemap in production making our final package larger. Basically, it **doubles** the size of the final asar build. At the same time, we need to load the sourcemap into memory, so it will also consume much memory in production usage. That's bad. :/
+ومع ذلك، فإن شحن خرائط المصدر في بيئة الإنتاج يجعل الحزمة النهائية أكبر بكثير. عمليًا، فإنه **يُضاعف** حجم حزمة `asar` النهائية. وفي الوقت نفسه، نحتاج إلى تحميل خريطة المصدر في الذاكرة، مما يؤدي إلى استهلاك كبير للذاكرة أثناء الاستخدام الفعلي. وهذا أمر سيئ. :/
 
-Therefore, we start to looking for an approach that we can not only have full & clear error stack, but also remove the sourcemap in production build.
+لذلك، بدأنا بالبحث عن نهج يتيح لنا الحصول على تتبع أخطاء كامل وواضح، مع إزالة ملفات خرائط المصدر من بناء الإنتاج في الوقت ذاته.
 
 ## Azure Application Insight
 
-The launcher is using the [Azure Application Insight](https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview) for telemetry. From the [official document](https://learn.microsoft.com/en-us/azure/azure-monitor/app/javascript-sdk-configuration#source-map), it supports the unminify the Error stack in telemetry. That looks cool, but soon we find the problem.
+يستخدم المشغّل [Azure Application Insight](https://learn.microsoft.com/en-us/azure/azure-monitor/app/app-insights-overview) للقياس عن بُعد (telemetry). ووفقًا لـ [الوثائق الرسمية](https://learn.microsoft.com/en-us/azure/azure-monitor/app/javascript-sdk-configuration#source-map)، فإنه يدعم فك تصغير (unminify) مكدس الأخطاء في بيانات القياس. بدا ذلك رائعًا، لكننا سرعان ما واجهنا مشكلة.
 
-## The Problem
+## المشكلة
 
-In official document, we seen the example that mapping the uglified **browser javascript error stack** back to source code callstack. The browser javascript error stack looks like:
+في الوثائق الرسمية، رأينا المثال الذي يعيد ربط **مكدس أخطاء JavaScript في المتصفح** المصغّر بالشيفرة المصدرية الأصلية. يبدو مكدس أخطاء المتصفح بهذا الشكل:
 
 ```
 at x (https://xyz.com/path/js/a.js:123:456)
 ```
 
-It starts with domain, and Azure can ignore the protocol and domain, directly use the path `/path/js/a.js` to lookup the corresponding `.map` file in azure storage blob `<config-container>/path/js/a.js.map`.
+إنه يبدأ بالنطاق، ويمكن لـ Azure تجاهل البروتوكول والنطاق واستخدام المسار `/path/js/a.js` مباشرة للبحث عن ملف `.map` المقابل في Azure Storage Blob ضمن `<config-container>/path/js/a.js.map`.
 
-In the launcher, our error stack is always the full disk path of the js file. Which means, the error stack path is depending on where user place the program. Example:
+أما في المشغّل، فإن مكدس الأخطاء لدينا يكون دائمًا المسار الكامل لملف JavaScript على القرص. وهذا يعني أن مسار مكدس الأخطاء يعتمد على المكان الذي وضع فيه المستخدم البرنامج. مثال:
 
 ```
 at x (C:\Users\username\x-minecraft-launcher\resources\app.asar\index.js:123:456)
 ```
 
-Is impossible to let Azure to handle this mapping.
+من المستحيل أن يتعامل Azure مع هذا الربط تلقائيًا.
 
-## Inspiration
+## الإلهام
 
-After we understand the nature of the Azure remapping logic, we think we should comeup a way to modify the callstack fitting in with the Azure logic.
+بعد أن فهمنا طبيعة منطق إعادة الربط في Azure، فكرنا أنه ينبغي علينا ابتكار طريقة لتعديل مكدس الاستدعاءات (callstack) ليتوافق مع منطق Azure.
 
-The `source-map-support` give me a spark.
+وقد أعطتني حزمة `source-map-support` الشرارة الأولى للفكرة.
 
-The `source-map-support` is doing the similar thing, except it's mapping the callstack back to source. From reading its source code, we find we could use [V8 stack trace API](https://github.com/v8/v8/wiki/Stack-Trace-API) to modify the stack to the shape we want.
+تقوم `source-map-support` بشيء مشابه، باستثناء أنها تعيد ربط مكدس الاستدعاءات بالمصدر مباشرة. ومن خلال قراءة شيفرتها المصدرية، وجدنا أنه يمكننا استخدام [واجهة V8 Stack Trace API](https://github.com/v8/v8/wiki/Stack-Trace-API) لتعديل المكدس بالشكل الذي نريده.
 
-All we need to do, is intercepting the V8 stack trace generation process, and replace the absolute file path into relative path to our sourcemap in azure storage blob.
+كل ما نحتاج إلى فعله هو اعتراض عملية توليد تتبع المكدس في V8، واستبدال المسار المطلق للملف بمسار نسبي يشير إلى خريطة المصدر الخاصة بنا في Azure Storage Blob.
 
-## Solution
+## الحل
 
-The launcher use github action to build the artifact, and we are using the github run number as the build number of the launcher. We decide to store each builds sourcemaps into the azure storage blob, and map the error stack by build number.
+يستخدم المشغّل GitHub Actions لبناء المخرجات، ونستخدم رقم تشغيل GitHub كرقم بناء للمشغّل. قررنا تخزين خرائط المصدر لكل بناء في Azure Storage Blob، وربط مكدس الأخطاء برقم البناء.
 
-It means, we store the sourcemap like
+وهذا يعني أننا نخزّن خريطة المصدر بهذا الشكل:
 
 ```
 <storage-url>/<build_number>/<file>.map
 ```
 
-and our error stack should be like
+وينبغي أن يبدو مكدس الأخطاء لدينا هكذا:
 
 ```
 at x (/<build_number>/index.js:123:456)
 ```
 
-So we first copy the intercept code from `source-map-support`
+لذلك قمنا أولًا بنسخ شيفرة الاعتراض من `source-map-support`:
 
 ```ts
 Error.prepareStackTrace = (error, stack) => {
@@ -88,9 +88,9 @@ Error.prepareStackTrace = (error, stack) => {
 
 ```
 
-In original implementation, the `wrapCallSite` is a complex function to transform the callstack to source.
+في التنفيذ الأصلي، تعد الدالة `wrapCallSite` دالة معقدة لتحويل مكدس الاستدعاءات إلى المصدر.
 
-We only want a simple one:
+أما نحن فنحتاج فقط إلى دالة بسيطة:
 
 
 ```ts
@@ -114,6 +114,6 @@ const wrapCallSite = (frame: any) => {
 }
 ```
 
-The `cloneCallSite` is from original implementation.
+والدالة `cloneCallSite` مأخوذة من التنفيذ الأصلي.
 
 </PostDetail>

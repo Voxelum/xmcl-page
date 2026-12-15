@@ -39,10 +39,13 @@ export default () => {
     for (const slug of slugMap.keys()) {
       const candidates = allPosts.value.filter(p => (p.slug || p.href.replace(/^\/posts\//, '')) === slug)
       let chosen: Post | undefined
-      if (currentLoc === 'ru' || currentLoc === 'uk') {
+      if (currentLoc === 'ru') {
         chosen = candidates.find(p => p.locale === 'uk') || candidates.find(p => p.locale === 'en') || candidates[0]
       } else {
-        chosen = candidates.find(p => p.locale === 'en') || candidates.find(p => p.locale === 'uk') || candidates[0]
+        chosen = candidates.find(p => p.locale === currentLoc)
+          || candidates.find(p => p.locale === 'en')
+          || candidates.find(p => p.locale === 'uk')
+          || candidates[0]
       }
       if (chosen) {
         result.push(chosen)

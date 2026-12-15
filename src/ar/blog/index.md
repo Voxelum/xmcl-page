@@ -1,7 +1,7 @@
 ---
 layout: home
-title: XMCL Blogs
-description: XMCL Blogs. Share the journey of XMCL development.
+title: مدونة XMCL
+description: مدونة XMCL. نشارككم رحلة تطوير XMCL وآخر التحديثات.
 ---
 
 <Posts/>
