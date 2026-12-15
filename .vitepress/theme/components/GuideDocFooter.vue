@@ -13,6 +13,8 @@ const isDoc = computed(() => {
 const currentLang = computed(() => (lang.value || 'en').toLowerCase())
 const isUk = computed(() => currentLang.value.startsWith('uk'))
 const isRu = computed(() => currentLang.value.startsWith('ru'))
+const isZhTw = computed(() => currentLang.value.startsWith('zh-tw'))
+const isZh = computed(() => currentLang.value.startsWith('zh') && !isZhTw.value)
 
 const t = computed(() => {
   if (isUk.value) {
@@ -35,6 +37,17 @@ const t = computed(() => {
       communityDesc: 'Если руководство не помогло решить проблему, обратитесь к сообществу или сообщите об ошибке лаунчера:',
       discordBtn: 'Discord сообщество',
       issuesBtn: 'GitHub Issues (Лаунчер)',
+    }
+  }
+  if (isZh.value) {
+    return {
+      docsErrorTitle: '在文档中发现了错误？',
+      docsErrorDesc: '所有指南和文章均已开源。您可以直接在 GitHub 上提出修改建议、反馈错别字或参与贡献：',
+      docsRepoBtn: 'GitHub (xmcl-page)',
+      communityTitle: '没有找到答案或需要帮助？',
+      communityDesc: '如果文档未能解决你的问题，欢迎向社区提问或向开发者提交 Bug 反馈：',
+      discordBtn: 'Discord 社区',
+      issuesBtn: 'GitHub Issues (启动器)',
     }
   }
   return {
