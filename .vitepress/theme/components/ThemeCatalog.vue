@@ -195,10 +195,10 @@ async function fetchRegistry(url: string): Promise<Theme[]> {
   return registry.themes
 }
 
-async function downloadTheme(theme: Theme) {
+async function downloadTheme(theme: Theme, format: 'xtheme' | 'zip' = 'xtheme') {
   const key = getKey(theme)
   const url = resolveAssetUrl(theme.packageUrl)
-  const filename = `${theme.id}-${theme.version}.xtheme`
+  const filename = `${theme.id}.${format}`
   downloading.value[key] = true
   recordDownload(theme)
   try {
@@ -355,7 +355,7 @@ onBeforeUnmount(() => {
             <div class="theme-card-body">
               <div class="theme-card-meta">
                 <span>{{ theme.author }}</span>
-                <span>v{{ theme.version }}<template v-if="theme.bytes"> · {{ formatBytes(theme.bytes) }}</template></span>
+                <span v-if="theme.bytes">{{ formatBytes(theme.bytes) }}</span>
               </div>
 
               <h2>{{ theme.name }}</h2>
@@ -374,15 +374,27 @@ onBeforeUnmount(() => {
                 <span v-if="theme.hasCustomCss" class="theme-chip accent">css</span>
               </div>
 
-              <button
-                type="button"
-                class="theme-download-btn"
-                :disabled="downloading[getKey(theme)]"
-                @click="downloadTheme(theme)"
-              >
-                <span>{{ downloading[getKey(theme)] ? tr('themes.downloading', 'Downloading…') : tr('themes.download', 'Download .xtheme') }}</span>
-                <span aria-hidden="true">↓</span>
-              </button>
+              <div class="theme-download-row">
+                <button
+                  type="button"
+                  class="theme-download-btn"
+                  :disabled="downloading[getKey(theme)]"
+                  @click="downloadTheme(theme, 'xtheme')"
+                >
+                  <span>{{ downloading[getKey(theme)] ? tr('themes.downloading', 'Downloading…') : tr('themes.download', 'Download .xtheme') }}</span>
+                  <span aria-hidden="true">↓</span>
+                </button>
+                <button
+                  type="button"
+                  class="theme-download-zip-btn"
+                  :disabled="downloading[getKey(theme)]"
+                  :title="tr('themes.downloadZip', 'Download .zip')"
+                  @click="downloadTheme(theme, 'zip')"
+                >
+                  <span>.ZIP</span>
+                  <span aria-hidden="true">↓</span>
+                </button>
+              </div>
             </div>
           </article>
         </section>
@@ -795,6 +807,12 @@ html:not(.dark) .theme-downloads-count span {
   color: var(--theme-orange);
 }
 
+.theme-download-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
 .theme-download-btn {
   align-items: center;
   background: var(--theme-lime);
@@ -802,6 +820,7 @@ html:not(.dark) .theme-downloads-count span {
   color: #17211f;
   cursor: pointer;
   display: inline-flex;
+  flex: 1;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -810,7 +829,33 @@ html:not(.dark) .theme-downloads-count span {
   padding: 12px 16px;
   text-transform: uppercase;
   transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
-  width: 100%;
+}
+
+.theme-download-zip-btn {
+  align-items: center;
+  background: transparent;
+  border: 1px solid var(--theme-line);
+  color: var(--theme-ink);
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 6px;
+  letter-spacing: 0.08em;
+  padding: 12px 14px;
+  text-transform: uppercase;
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.theme-download-zip-btn:hover:not(:disabled) {
+  border-color: var(--theme-orange);
+  color: var(--theme-orange);
+}
+
+.theme-download-zip-btn:disabled {
+  cursor: wait;
+  opacity: 0.6;
 }
 
 .theme-download-btn:hover:not(:disabled) {

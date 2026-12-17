@@ -611,8 +611,8 @@ commercial:
         description: Mehr Raum für 6–10 Freunde
         große Modpacks und mehr gleichzeitige Spieler.: null
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: In jedem Tarif enthalten
       title: Mehr als nur einen Server starten.
@@ -939,3 +939,4 @@ themes:
   close: Schließen
   prev: Zurück
   next: Weiter
+  downloadZip: .zip herunterladen

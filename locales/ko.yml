@@ -514,8 +514,8 @@ commercial:
       village:
         description: 대형 모드팩과 더 많은 동시 접속자를 위한 친구 6~10명용 여유 있는 플랜입니다.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: 모든 플랜에 제공
       title: 서버를 켜는 것 이상의 서비스.
@@ -820,3 +820,4 @@ themes:
   close: 닫기
   prev: 이전
   next: 다음
+  downloadZip: .zip 다운로드

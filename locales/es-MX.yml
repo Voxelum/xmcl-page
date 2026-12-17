@@ -841,8 +841,8 @@ commercial:
         description: Espacio para 6–10 amigos, modpacks más grandes, más contenido y más
           jugadores simultáneos.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Incluido en cada plan
       title: Mucho más que mantener un servidor encendido.
@@ -994,3 +994,4 @@ themes:
   close: Cerrar
   prev: Anterior
   next: Siguiente
+  downloadZip: Descargar .zip

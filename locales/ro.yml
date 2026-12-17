@@ -849,8 +849,8 @@ commercial:
         description: Spațiu pentru 6–10 prieteni, pachete de moduri mai mari, mai mult
           conținut și mai mulți jucători simultan.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Inclus în fiecare plan
       title: Mai mult decât a ține un server online.
@@ -1005,3 +1005,4 @@ themes:
   close: Închide
   prev: Înapoi
   next: Înainte
+  downloadZip: Download .zip

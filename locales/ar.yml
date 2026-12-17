@@ -579,8 +579,8 @@ commercial:
       village:
         description: مساحة لـ6 إلى 10 أصدقاء وحزم أكبر وعدد أكبر من اللاعبين المتزامنين.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: متاح مع كل خطة
       title: أكثر من مجرد تشغيل خادم.
@@ -888,3 +888,4 @@ themes:
   close: إغلاق
   prev: السابق
   next: التالي
+  downloadZip: Download .zip

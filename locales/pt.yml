@@ -748,8 +748,8 @@ commercial:
       village:
         description: Espaço para 6–10 amigos, modpacks maiores e mais jogadores simultâneos.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Incluído em cada plano
       title: Mais do que manter um servidor online.
@@ -960,3 +960,4 @@ themes:
   close: Fechar
   prev: Anterior
   next: Próximo
+  downloadZip: Baixar .zip

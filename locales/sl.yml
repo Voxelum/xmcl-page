@@ -830,8 +830,8 @@ commercial:
         description: Prostor za 6–10 prijateljev, večje pakete modov, več vsebine in več
           sočasnih igralcev.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Vključeno v vsak paket
       title: Več kot le ohranjanje strežnika na spletu.
@@ -981,3 +981,4 @@ themes:
   close: Zapri
   prev: Nazaj
   next: Naprej
+  downloadZip: Download .zip

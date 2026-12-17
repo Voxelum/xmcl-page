@@ -844,8 +844,8 @@ commercial:
         description: Χώρος για 6–10 φίλους, μεγαλύτερα modpacks, περισσότερο περιεχόμενο
           και περισσότερους ταυτόχρονους παίκτες.
       dedicatedAiIncluded: "{count} free AI troubleshooting issues / mo"
-      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P, servers, and modpacks;
-        extra issues billed pay-as-you-go from balance
+      dedicatedAiIncludedDescription: Unlimited follow-up turns per issue for P2P,
+        servers, and modpacks; extra issues billed pay-as-you-go from balance
     shared:
       eyebrow: Περιλαμβάνεται σε κάθε πακέτο
       title: Κάτι περισσότερο από το να μένει ένας server online.
@@ -1000,3 +1000,4 @@ themes:
   close: Κλείσιμο
   prev: Προηγ.
   next: Επόμ.
+  downloadZip: Download .zip
