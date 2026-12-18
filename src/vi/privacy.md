@@ -5,7 +5,7 @@ description: Thông báo quyền riêng tư cho trang web XMCL và trình khởi
 
 # Thông báo Quyền riêng tư của Dự án Mã nguồn mở XMCL
 
-**Ngày có hiệu lực: 22 tháng 11 năm 2026 · Phiên bản: OP3-2026-11-22**
+**Ngày có hiệu lực: 18 tháng 12 năm 2026 · Phiên bản: OP4-2026-12-18**
 
 Thông báo này áp dụng cho trang web công khai của XMCL ([xmcl.app](https://xmcl.app)) và trình khởi chạy XMCL miễn phí, mã nguồn mở. Thông báo không áp dụng cho các tính năng trả phí, tài khoản, thanh toán, AI hoặc dịch vụ báo hiệu/TURN nhiều người chơi do XMCL Together cung cấp; các dịch vụ đó được điều chỉnh riêng bởi [Chính sách Quyền riêng tư XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL tuân thủ nghiêm ngặt nguyên tắc tối thiểu hóa dữ liệu:
 - **Cookie Thực sự Cần thiết:** Chúng tôi chỉ lưu duy nhất một cookie chức năng cục bộ (`nf_lang`) thực sự cần thiết để ghi nhớ ngôn ngữ giao diện ưa thích của bạn. Chúng tôi không sử dụng cookie tiếp thị, quảng cáo hay theo dõi hành vi của bên thứ ba.
 
 ### Trình khởi chạy Mã nguồn mở
-- **Dữ liệu đo từ xa & Chẩn đoán Tự nguyện (Opt-in):** Dữ liệu đo từ xa phục vụ chẩn đoán được **tắt theo mặc định**. Chỉ khi bạn chủ động bật tính năng đo từ xa trong cài đặt trình khởi chạy (đồng ý rõ ràng), trình khởi chạy mới có thể xử lý:
-  - Mã định danh cài đặt/thiết bị giả danh được tạo ngẫu nhiên;
-  - Các sự kiện vòng đời ứng dụng (khởi chạy trò chơi, mã thoát bình thường/lỗi, phiên bản ứng dụng);
-  - Loại nhà cung cấp xác thực (ví dụ: Microsoft hoặc mã định danh xác thực ngoại tuyến);
-  - Thông số cơ bản của môi trường chạy (hệ điều hành, phiên bản môi trường Java, kiến trúc CPU);
-  - Nhật ký lỗi sự cố (crash logs) và dấu vết ngăn xếp (stack traces).
-- **Làm sạch Dữ liệu & Thông tin Đăng nhập:** Nhật ký sự cố được lọc bỏ đường dẫn tệp nhạy cảm, tên người dùng và mã thông báo hệ thống ở mức khả thi. Chúng tôi **không bao giờ** xử lý hoặc lưu trữ mật khẩu, thông tin xác thực hay mã thông báo phiên tài khoản Microsoft/Mojang của bạn.
+- **Dữ liệu đo từ xa & Chẩn đoán Sử dụng (Bật theo mặc định — Dễ dàng từ chối / Opt-out):** Để chẩn đoán sự cố, đo lường độ ổn định và cải thiện độ tin cậy của trình khởi chạy, dữ liệu đo từ xa giả danh được **bật theo mặc định** (`disableTelemetry: false`) và gửi đến **Microsoft Azure Application Insights (Đông Á — Hồng Kông)**. Bạn có thể **tắt dữ liệu đo từ xa bất cứ lúc nào** tại **Cài đặt → Chung → Tắt dữ liệu đo từ xa** (**Settings → General → Disable Telemetry**) (Opt-out). Khi dữ liệu đo từ xa đang hoạt động, trình khởi chạy có thể xử lý:
+  - Một mã UUID giả danh ngẫu nhiên được tạo cục bộ (`clientToken`), **hoàn toàn không liên kết với tài khoản người dùng** hoặc danh tính thực của bạn;
+  - Các sự kiện vòng đời ứng dụng, kết quả khởi chạy trò chơi, mã thoát và phiên bản trình khởi chạy;
+  - Loại nhà cung cấp xác thực (ví dụ: loại xác thực Microsoft hoặc ngoại tuyến — **không bao giờ** bao gồm thông tin đăng nhập tài khoản);
+  - Thông số môi trường chạy (hệ điều hành, phiên bản môi trường Java, kiến trúc CPU, nhận diện GPU);
+  - Nhật ký lỗi sự cố (crash logs), dấu vết ngăn xếp (stack traces) và các tuyến điều hướng giao diện / lựa chọn thiết lập ban đầu được lấy mẫu (áp dụng lấy mẫu sự kiện để giảm thiểu khối lượng dữ liệu, ví dụ: 25% thao tác người dùng, 5% siêu dữ liệu nền/tài nguyên).
+- **Làm sạch Dữ liệu & Những gì Chúng tôi Không bao giờ Thu thập:** Bộ lọc làm sạch sự kiện sẽ loại bỏ các URL chứa mã thông báo (token), đường dẫn tệp nhạy cảm và tên người dùng cục bộ ở mức khả thi. Chúng tôi **không bao giờ** thu thập hoặc lưu trữ mật khẩu tài khoản Microsoft/Mojang, mã thông báo OAuth/phiên đăng nhập, danh sách dạng văn bản thuần của các thế giới hoặc gói mod cá nhân của bạn, và chúng tôi **không bao giờ** gửi dữ liệu đo từ xa khi gỡ cài đặt.
 
 ---
 
@@ -50,17 +50,17 @@ Chúng tôi tránh việc lưu trữ vô thời hạn:
 
 ## 4. Bên Xử lý Dữ liệu Phụ & Chuyển Dữ liệu Cá nhân ra Nước ngoài
 
-XMCL sử dụng các nhà cung cấp hạ tầng toàn cầu để phân phối tệp tải xuống, trang web và chẩn đoán tùy chọn:
+XMCL sử dụng các nhà cung cấp hạ tầng toàn cầu để phân phối tệp tải xuống, trang web và dữ liệu chẩn đoán trình khởi chạy:
 
 | Nhà cung cấp | Vai trò & Dữ liệu được Xử lý | Khu vực Xử lý | Chính sách Quyền riêng tư |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Phân tích web không cookie, chẩn đoán trình khởi chạy tùy chọn | Hồng Kông (Đông Á), Hoa Kỳ, Liên minh Châu Âu (EU) | [Quyền riêng tư Microsoft](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Phân tích web không cookie, dữ liệu đo từ xa giả danh & chẩn đoán sự cố trình khởi chạy | Hồng Kông (Đông Á), Hoa Kỳ, Liên minh Châu Âu (EU) | [Quyền riêng tư Microsoft](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, định tuyến biên, bảo vệ chống DDoS | Mạng Biên Toàn cầu / Hoa Kỳ | [Quyền riêng tư Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Lưu trữ mã nguồn, bản phát hành, theo dõi sự cố | Hoa Kỳ | [Quyền riêng tư GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Lưu trữ và phân phối trang web | Hoa Kỳ / Mạng Biên Toàn cầu | [Quyền riêng tư Vercel](https://vercel.com/legal/privacy-policy) |
 
 - **Thông báo Chuyển Dữ liệu ra Nước ngoài & Biện pháp Bảo vệ:** Khi dữ liệu kỹ thuật được chuyển ra khỏi lãnh thổ Việt Nam, Khu vực Kinh tế Châu Âu (EEA), Vương quốc Anh hoặc Thụy Sĩ, chúng tôi áp dụng mã hóa khi truyền tải, nguyên tắc tối thiểu hóa dữ liệu, Điều khoản Hợp đồng Tiêu chuẩn của Ủy ban Châu Âu (SCCs), Thỏa thuận IDTA của Vương quốc Anh và các biện pháp bảo vệ tương đương phù hợp với **Nghị định số 13/2023/NĐ-CP** của Việt Nam.
-- **Quyền Từ chối:** Bạn có thể từ chối việc chuyển dữ liệu chẩn đoán của trình khởi chạy ra nước ngoài đơn giản bằng cách giữ nguyên trạng thái tắt của tính năng đo từ xa (trạng thái mặc định).
+- **Quyền Từ chối Chuyển Dữ liệu Đo từ xa ra Nước ngoài:** Bạn có thể dừng mọi hoạt động truyền dữ liệu chẩn đoán của trình khởi chạy bất cứ lúc nào bằng cách bật **Tắt dữ liệu đo từ xa** (**Disable Telemetry**) trong **Cài đặt → Chung** (**Settings → General**).
 - **Không Bán Dữ liệu:** Chúng tôi không bao giờ bán thông tin cá nhân hoặc chia sẻ dữ liệu cho mục đích quảng cáo hành vi liên ngữ cảnh.
 
 ---
@@ -73,7 +73,7 @@ XMCL sử dụng các nhà cung cấp hạ tầng toàn cầu để phân phối
 - **Bảo vệ Dữ liệu Trẻ em (Điều 20 Nghị định 13/2023/NĐ-CP):** Việc xử lý dữ liệu cá nhân của trẻ em phải có sự đồng ý của trẻ em (từ đủ 7 tuổi trở lên) và của cha, mẹ hoặc người giám hộ theo quy định pháp luật.
 
 ### Liên minh Châu Âu / EEA (GDPR), Vương quốc Anh (UK GDPR) và Hoa Kỳ (COPPA, CCPA / CPRA)
-- **EU / EEA & Vương quốc Anh:** Cơ sở pháp lý gồm sự đồng ý (Điều 6(1)(a) GDPR) cho đo từ xa tùy chọn và lợi ích hợp pháp (Điều 6(1)(f) GDPR) cho bảo mật hạ tầng và phân tích không cookie. Bạn có đầy đủ các quyền theo Điều 15–22 GDPR và quyền khiếu nại lên cơ quan giám sát quốc gia hoặc ICO Vương quốc Anh ([ico.org.uk](https://ico.org.uk)).
+- **EU / EEA & Vương quốc Anh:** Cơ sở pháp lý gồm **Lợi ích Hợp pháp** (Điều 6(1)(f) GDPR) cho chẩn đoán sự cố giả danh, độ tin cậy của trình khởi chạy, bảo mật hạ tầng và phân tích web tổng hợp không cookie — được cân bằng bởi nguyên tắc tối thiểu hóa dữ liệu nghiêm ngặt, mã UUID ngẫu nhiên không liên kết, lấy mẫu sự kiện, làm sạch dữ liệu, lưu trữ tối đa 90 ngày và nút từ chối một chạm; **Sự đồng ý** (Điều 6(1)(a) GDPR) khi được yêu cầu rõ ràng cho các tính năng tùy chọn. Theo Điều 21 GDPR, bạn có quyền phản đối và tắt dữ liệu đo từ xa bất cứ lúc nào mà không chịu bất lợi nào tại **Cài đặt → Chung → Tắt dữ liệu đo từ xa** (**Settings → General → Disable Telemetry**). Bạn cũng có đầy đủ các quyền theo Điều 15–22 GDPR và quyền khiếu nại lên cơ quan giám sát quốc gia hoặc ICO Vương quốc Anh ([ico.org.uk](https://ico.org.uk)).
 - **Hoa Kỳ (COPPA & CCPA / CPRA):** XMCL không nhắm đến trẻ em dưới 13 tuổi và không bán hay chia sẻ dữ liệu cá nhân cho quảng cáo hành vi. Cha mẹ hoặc người giám hộ có thể liên hệ [cijhn@hotmail.com](mailto:cijhn@hotmail.com) để yêu cầu xóa ngay lập tức.
 
 ### Các Khu vực Pháp lý Khác
@@ -83,7 +83,7 @@ XMCL sử dụng các nhà cung cấp hạ tầng toàn cầu để phân phối
 
 ## 6. Cách Thực hiện Quyền của Bạn
 
-Để thực hiện quyền truy cập, chỉnh sửa, xóa dữ liệu hoặc rút lại sự đồng ý, vui lòng liên hệ **CI010** qua email **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Để thực hiện quyền truy cập, chỉnh sửa, xóa dữ liệu hoặc phản đối xử lý, bạn có thể tắt trực tiếp dữ liệu đo từ xa tại **Cài đặt → Chung → Tắt dữ liệu đo từ xa** (**Settings → General → Disable Telemetry**) hoặc liên hệ **CI010** qua email **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

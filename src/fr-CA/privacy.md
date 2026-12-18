@@ -5,7 +5,7 @@ description: Avis de confidentialité pour le site Web XMCL et le lanceur open s
 
 # Avis de confidentialité du projet open source XMCL
 
-**Date d'entrée en vigueur : 22 novembre 2026 · Version : OP3-2026-11-22**
+**Date d'entrée en vigueur : 18 décembre 2026 · Version : OP4-2026-12-18**
 
 Le présent avis couvre le site Web public XMCL ([xmcl.app](https://xmcl.app)) ainsi que le lanceur XMCL gratuit et open source. Il ne couvre pas les fonctionnalités payantes, les comptes, la facturation, l'intelligence artificielle ni les services de signalisation/TURN multijoueur fournis par XMCL Together, qui sont régis séparément par la [Politique de confidentialité de XMCL Together](./together/privacy).
 
@@ -32,13 +32,13 @@ XMCL applique des principes stricts de minimisation des renseignements personnel
 - **Témoin strictement nécessaire :** Nous enregistrons uniquement un seul témoin fonctionnel local (`nf_lang`), strictement nécessaire pour mémoriser votre préférence de langue d'interface. Nous n'utilisons aucun témoin tiers de marketing, de publicité ou de suivi comportemental.
 
 ### Lanceur open source
-- **Télémétrie et diagnostics facultatifs (adhésion volontaire / opt-in) :** La télémétrie de diagnostic est **désactivée par défaut**. Seulement si vous activez explicitement la télémétrie dans les paramètres du lanceur (consentement préalable), le lanceur peut traiter :
-  - un identifiant d'installation/d'appareil pseudonyme généré aléatoirement ;
-  - des événements du cycle de vie de l'application (lancement du jeu, codes de sortie normaux ou d'erreur, version de l'application) ;
-  - le type de fournisseur d'authentification (par exemple, identifiant d'authentification Microsoft ou hors ligne) ;
-  - les caractéristiques de base de l'environnement d'exécution (système d'exploitation, version de Java, architecture du processeur) ;
-  - les journaux de plantage et traces d'exécution (stack traces).
-- **Nettoyage et identifiants :** Les diagnostics de plantage sont expurgés, dans la mesure du possible, des chemins de fichiers sensibles, noms d'utilisateur et jetons système. Nous ne traitons ni ne conservons **jamais** vos mots de passe, identifiants ou jetons de session de compte Microsoft/Mojang.
+- **Télémétrie de diagnostic et d'utilisation (activée par défaut — désactivation facile / opt-out) :** Afin de diagnostiquer les plantages, mesurer la stabilité et améliorer la fiabilité du lanceur, une télémétrie pseudonymisée est **activée par défaut** (`disableTelemetry: false`) et transmise à **Microsoft Azure Application Insights (East Asia — Hong Kong)**. Vous pouvez **désactiver la télémétrie en tout temps** dans **Paramètres → Général → Désactiver la télémétrie** (*Settings → General → Disable Telemetry*, opt-out). Lorsque la télémétrie est active, le lanceur peut traiter :
+  - un identifiant UUID pseudonyme généré localement et aléatoirement (`clientToken`), **explicitement non lié à votre compte utilisateur** ni à votre identité réelle ;
+  - des événements du cycle de vie de l'application, les résultats de lancement du jeu, les codes de sortie et la version du lanceur ;
+  - le type de fournisseur d'authentification (par exemple, authentification Microsoft ou hors ligne — **jamais** les identifiants de compte) ;
+  - les caractéristiques de l'environnement d'exécution (système d'exploitation, version du runtime Java, architecture du processeur, détection du GPU) ;
+  - les journaux de plantage, les traces d'exécution (stack traces) ainsi que des parcours de navigation de l'interface et choix d'intégration échantillonnés (soumis à un échantillonnage d'événements, par exemple 25 % des actions utilisateur et 5 % des métadonnées d'arrière-plan/ressources, afin de minimiser le volume de renseignements).
+- **Nettoyage strict et renseignements jamais recueillis :** Des filtres de nettoyage suppriment, dans la mesure du possible, les URL contenant des jetons, les chemins de fichiers locaux sensibles et les noms d'utilisateur locaux. Nous ne recueillons ni ne conservons **jamais** vos mots de passe de compte Microsoft/Mojang, vos jetons OAuth/de session, ni la liste en clair de vos mondes personnels ou modpacks, et nous n'envoyons **jamais** de rapport lors de la désinstallation.
 
 ---
 
@@ -52,17 +52,17 @@ Nous évitons toute conservation illimitée :
 
 ## 4. Fournisseurs de services et transferts hors Québec / internationaux
 
-XMCL fait appel à des fournisseurs d'infrastructure mondiaux pour offrir les téléchargements, les pages Web et les diagnostics facultatifs. Ces renseignements techniques peuvent donc être communiqués et traités **à l'extérieur du Québec et du Canada** :
+XMCL fait appel à des fournisseurs d'infrastructure mondiaux pour offrir les téléchargements, les pages Web et les diagnostics du lanceur. Ces renseignements techniques peuvent donc être communiqués et traités **à l'extérieur du Québec et du Canada** :
 
 | Fournisseur | Rôle et renseignements traités | Régions de traitement | Politique de confidentialité |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Mesure d'audience Web sans témoin, diagnostics facultatifs du lanceur | Hong Kong (Asie de l'Est), États-Unis, UE | [Confidentialité Microsoft](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Mesure d'audience Web sans témoin, télémétrie pseudonymisée et diagnostics de plantage du lanceur | Hong Kong (Asie de l'Est), États-Unis, UE | [Confidentialité Microsoft](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, routage périphérique (edge), protection DDoS | Réseau Edge mondial / États-Unis | [Confidentialité Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Hébergement du code source, versions publiées, suivi des anomalies | États-Unis | [Confidentialité GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Hébergement et diffusion du site Web | États-Unis / Réseau Edge mondial | [Confidentialité Vercel](https://vercel.com/legal/privacy-policy) |
 
 - **Garanties applicables aux transferts hors Québec et internationaux :** Avant de communiquer des renseignements personnels à l'extérieur du Québec, du Canada, de l'EEE, du Royaume-Uni ou de la Suisse, nous appliquons des mesures de protection contractuelles, techniques et organisationnelles adéquates (incluant le chiffrement TLS en transit, la minimisation des données, les Clauses contractuelles types de l'UE [CCT / SCC], l'accord britannique UK IDTA/Addendum et les garanties prévues à l'article 17 de la *Loi sur le secteur privé* du Québec).
-- **Droit de refus :** Vous pouvez refuser le transfert transfrontalier des diagnostics du lanceur en laissant simplement la télémétrie désactivée (son état par défaut).
+- **Droit de retrait des transferts transfrontaliers de télémétrie :** Vous pouvez interrompre toutes les transmissions de diagnostic du lanceur en tout temps en activant **Désactiver la télémétrie** dans **Paramètres → Général**.
 - **Aucune vente de renseignements :** Nous ne vendons jamais de renseignements personnels et ne les partageons pas à des fins de publicité comportementale intercontextuelle.
 
 ---
@@ -71,16 +71,17 @@ XMCL fait appel à des fournisseurs d'infrastructure mondiaux pour offrir les t�
 
 ### Canada (LPRPDE / PIPEDA) et Québec (Loi 25)
 - **Lois applicables :** Le traitement des renseignements personnels des résidents du Canada est régi par la *Loi sur la protection des renseignements personnels et les documents électroniques* (**LPRPDE / PIPEDA**) ainsi que par les lois provinciales essentiellement similaires applicables, notamment au Québec la *Loi sur la protection des renseignements personnels dans le secteur privé* (RLRQ, c. P-39.1, telle que modifiée par la **Loi 25**).
-- **Âge du consentement au Québec :** Au Québec, le consentement à la collecte de renseignements personnels d'un mineur de **moins de 14 ans** doit être donné par le titulaire de l'autorité parentale ou le tuteur. Les mineurs de 14 ans et plus peuvent consentir eux-mêmes à la télémétrie technique facultative (les services payants XMCL Together demeurent soumis aux exigences de majorité légale décrites dans la politique Together).
+- **Âge du consentement au Québec :** Au Québec, le consentement à la collecte de renseignements personnels d'un mineur de **moins de 14 ans** doit être donné par le titulaire de l'autorité parentale ou le tuteur. Les parents ou tuteurs peuvent désactiver la télémétrie technique en tout temps dans **Paramètres → Général → Désactiver la télémétrie** (les services payants XMCL Together demeurent soumis aux exigences de majorité légale décrites dans la politique Together).
 - **Vos droits en vertu de la LPRPDE et de la Loi 25 :** Vous avez le droit :
   - d'accéder à vos renseignements personnels et d'en demander la rectification s'ils sont inexacts, incomplets ou équivoques ;
-  - de retirer votre consentement en tout temps ;
+  - de vous opposer à la télémétrie du lanceur ou de retirer votre consentement en tout temps (notamment via **Paramètres → Général → Désactiver la télémétrie**) ;
   - au Québec, d'exercer votre **droit à la portabilité** (obtenir une copie de vos renseignements personnels informatisés dans un format technologique structuré et couramment utilisé) et votre **droit à la désindexation / cessation de diffusion** lorsque la loi le prévoit ;
   - d'être informé des décisions fondées exclusivement sur un traitement automatisé, le cas échéant (XMCL n'utilise pas de prise de décision automatisée produisant des effets juridiques sur le site public ou le lanceur open source) ;
   - de déposer une plainte auprès du **Commissariat à la protection de la vie privée du Canada (CPVP)** à l'adresse [https://www.priv.gc.ca](https://www.priv.gc.ca) ou, au Québec, auprès de la **Commission d'accès à l'information du Québec (CAI)** à l'adresse [https://www.cai.gouv.qc.ca](https://www.cai.gouv.qc.ca).
 
 ### Union européenne et EEE (RGPD)
-- **Bases légales :** Consentement (art. 6(1)(a) RGPD) pour la télémétrie de diagnostic facultative ; intérêts légitimes (art. 6(1)(f) RGPD) pour la sécurité de l'infrastructure, la disponibilité et la mesure d'audience agrégée sans témoin.
+- **Bases légales :** **Intérêts légitimes (art. 6(1)(f) RGPD)** pour les diagnostics de plantage pseudonymisés, la fiabilité du lanceur, la sécurité de l'infrastructure et la mesure d'audience agrégée sans témoin, encadrés par une minimisation stricte des données, des UUID aléatoires non liés, un échantillonnage des événements, un nettoyage systématique, une conservation maximale de 90 jours et un bouton de désactivation en un clic ; **Consentement (art. 6(1)(a) RGPD)** lorsqu'il est explicitement demandé pour des fonctionnalités facultatives.
+- **Droit d'opposition / retrait (art. 21 RGPD) :** Vous pouvez vous opposer à la télémétrie du lanceur et la désactiver en tout temps sans préjudice via **Paramètres → Général → Désactiver la télémétrie**.
 - **Âge du consentement :** 16 ans (ou l'âge numérique applicable dans l'État membre, de 13 à 15 ans).
 - **Vos droits :** Droits d'accès, de rectification, d'effacement, de limitation, de portabilité, d'opposition, de retrait du consentement et de plainte auprès de votre autorité de contrôle nationale.
 
@@ -98,7 +99,7 @@ XMCL fait appel à des fournisseurs d'infrastructure mondiaux pour offrir les t�
 
 ## 6. Exercice de vos droits
 
-Pour exercer vos droits d'accès, de rectification, de suppression, de portabilité, de désindexation ou de retrait de consentement, veuillez communiquer avec le responsable de la protection des renseignements personnels (**CI010**) par courriel à **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**. Nous répondrons dans les délais prescrits par la loi applicable (généralement dans les 30 jours au Canada et au Québec).
+Pour exercer vos droits d'accès, de rectification, de suppression, de portabilité, de désindexation, d'opposition ou de retrait de consentement, désactivez directement la télémétrie dans **Paramètres → Général → Désactiver la télémétrie** ou communiquez avec le responsable de la protection des renseignements personnels (**CI010**) par courriel à **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**. Nous répondrons dans les délais prescrits par la loi applicable (généralement dans les 30 jours au Canada et au Québec).
 
 ---
 

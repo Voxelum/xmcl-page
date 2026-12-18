@@ -5,7 +5,7 @@ description: Datenschutzerklärung für die XMCL-Website und den Open-Source-Lau
 
 # Datenschutzerklärung für das XMCL Open-Source-Projekt
 
-**Gültig ab: 22. November 2026 · Version: OP3-2026-11-22**
+**Gültig ab: 18. Dezember 2026 · Version: OP4-2026-12-18**
 
 Diese Datenschutzerklärung gilt für die öffentliche XMCL-Website ([xmcl.app](https://xmcl.app)) und den kostenlosen Open-Source-XMCL-Launcher. Sie gilt nicht für kostenpflichtige Funktionen, Benutzerkonten, Abrechnungen, KI-Funktionen oder Multiplayer-Signaling-/TURN-Dienste von XMCL Together, die gesondert durch die [XMCL Together Datenschutzerklärung](./together/privacy) geregelt werden.
 
@@ -30,13 +30,13 @@ XMCL folgt strikten Grundsätzen der Datenminimierung (Art. 5 Abs. 1 lit. c DSGV
 - **Technisch notwendiges Cookie:** Wir speichern lediglich ein einziges lokal funktionales Cookie (`nf_lang`), das technisch unbedingt erforderlich ist (§ 25 Abs. 2 Nr. 2 TDDDG), um Ihre gewählte Spracheinstellung der Benutzeroberfläche zu speichern. Wir verwenden keine Marketing-, Werbe- oder Verhaltens-Tracking-Cookies von Drittanbietern.
 
 ### Open-Source-Launcher
-- **Optionale Telemetrie und Diagnose (Opt-in):** Die Diagnosetelemetrie ist **standardmäßig deaktiviert**. Nur wenn Sie die Telemetrie in den Launcher-Einstellungen ausdrücklich aktivieren (Opt-in), kann der Launcher folgende Daten verarbeiten:
-  - eine zufällig generierte, pseudonyme Installations-/Gerätekennung;
-  - Anwendungslebenszyklus-Ereignisse (Spielstart, normale/fehlerhafte Beendigungscodes, Anwendungsversion);
-  - Art des Authentifizierungsanbieters (z. B. Microsoft- oder Offline-Authentifizierungskennung);
-  - grundlegende Laufzeitumgebungsdaten (Betriebssystem, Java-Laufzeitversion, CPU-Architektur);
-  - Absturzberichte (Crash-Logs) und Stack-Traces.
-- **Bereinigung und Zugangsdaten:** Absturzdiagnosen werden, soweit technisch möglich, von sensiblen Dateipfaden, Benutzernamen und System-Tokens bereinigt. Wir verarbeiten oder speichern **niemals** Ihre Microsoft-/Mojang-Kontopasswörter, Zugangsdaten oder Sitzungstokens.
+- **Diagnose- und Nutzungstelemetrie (standardmäßig aktiviert — einfaches Opt-out):** Um Abstürze zu diagnostizieren, die Stabilität zu messen und die Zuverlässigkeit des Launchers zu verbessern, ist die pseudonymisierte Telemetrie **standardmäßig aktiviert** (`disableTelemetry: false`) und wird an **Microsoft Azure Application Insights (East Asia — Hongkong)** übermittelt. Sie können die Telemetrie **jederzeit deaktivieren** unter **Einstellungen → Allgemein → Telemetrie deaktivieren** (**Settings → General → Disable Telemetry**, Opt-out). Solange die Telemetrie aktiviert ist, kann der Launcher folgende Daten verarbeiten:
+  - eine lokal generierte, zufällige pseudonyme UUID (`clientToken`), die **ausdrücklich nicht mit Ihrem Benutzerkonto** oder Ihrer realen Identität verknüpft ist;
+  - Anwendungslebenszyklus-Ereignisse, Spielstartergebnisse, Beendigungscodes (Exit-Codes) und die Launcher-Version;
+  - Art des Authentifizierungsanbieters (z. B. Microsoft- oder Offline-Authentifizierung — **niemals** Kontozugangsdaten);
+  - Laufzeitumgebungsdaten (Betriebssystem, Java-Laufzeitversion, CPU-Architektur, GPU-Erkennung);
+  - Absturzberichte (Crash-Logs), Stack-Traces sowie stichprobenartige UI-Navigationsrouten und Onboarding-Auswahlen (mit Ereignis-Sampling, z. B. 25 % der Benutzeraktionen und 5 % der Hintergrund-/Ressourcen-Metadaten, um das Datenvolumen zu minimieren).
+- **Datenbereinigung und was wir niemals erheben:** Bereinigungsfilter entfernen, soweit technisch möglich, URLs mit Tokens, sensible lokale Dateipfade und Benutzernamen. Wir erheben oder speichern **niemals** Ihre Microsoft-/Mojang-Kontopasswörter, OAuth-/Sitzungstokens oder Klartextlisten Ihrer persönlichen Welten oder Modpacks, und wir senden **niemals** Telemetrie bei einer Deinstallation.
 
 ---
 
@@ -50,17 +50,17 @@ Wir vermeiden eine unbefristete Datenspeicherung:
 
 ## 4. Auftragsverarbeiter und internationale Datenübermittlungen
 
-XMCL nutzt globale Infrastrukturanbieter zur Bereitstellung von Downloads, Webseiten und optionalen Diagnosen:
+XMCL nutzt globale Infrastrukturanbieter zur Bereitstellung von Downloads, Webseiten und Launcher-Diagnosen:
 
 | Anbieter | Rolle & verarbeitete Daten | Verarbeitungsregionen | Datenschutzerklärung |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Cookielose Webanalyse, optionale Launcher-Diagnosen | Hongkong (Ostasien), Vereinigte Staaten, EU | [Microsoft Datenschutz](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Cookielose Webanalyse, pseudonymisierte Launcher-Telemetrie & Absturzdiagnosen | Hongkong (Ostasien), Vereinigte Staaten, EU | [Microsoft Datenschutz](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, Edge-Routing, DDoS-Schutz | Globales Edge-Netzwerk / Vereinigte Staaten | [Cloudflare Datenschutz](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Quellcode-Hosting, Releases, Issue-Tracker | Vereinigte Staaten | [GitHub Datenschutz](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Website-Hosting und Auslieferung | Vereinigte Staaten / Globales Edge-Netzwerk | [Vercel Datenschutz](https://vercel.com/legal/privacy-policy) |
 
 - **Übermittlungsgarantien:** Bei der Übermittlung technischer Daten in Drittländer außerhalb des EWR, des Vereinigten Königreichs oder der Schweiz stützen wir uns auf die von der Europäischen Kommission genehmigten Standardvertragsklauseln (SCCs gemäß Art. 46 Abs. 2 lit. c DSGVO), das UK International Data Transfer Agreement (IDTA) / Addendum sowie gleichwertige gesetzliche Garantien.
-- **Recht auf Ablehnung:** Sie können die grenzüberschreitende Übermittlung von Launcher-Diagnosedaten jederzeit ablehnen, indem Sie die Telemetrie deaktiviert lassen (Standardeinstellung).
+- **Recht auf Deaktivierung grenzüberschreitender Telemetrie:** Sie können sämtliche Diagnoseübermittlungen des Launchers jederzeit beenden, indem Sie unter **Einstellungen → Allgemein** (**Settings → General**) die Option **Telemetrie deaktivieren** (**Disable Telemetry**) aktivieren.
 - **Kein Verkauf von Daten:** Wir verkaufen niemals personenbezogene Daten und geben diese nicht für kontextübergreifende verhaltensbasierte Werbung weiter.
 
 ---
@@ -68,7 +68,8 @@ XMCL nutzt globale Infrastrukturanbieter zur Bereitstellung von Downloads, Webse
 ## 5. Regionsspezifische Bestimmungen und Betroffenenrechte
 
 ### Europäische Union, EWR und Deutschland (DSGVO / BDSG)
-- **Rechtsgrundlagen:** Einwilligung (Art. 6 Abs. 1 lit. a DSGVO) für optionale Diagnosetelemetrie; berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO) für Infrastruktursicherheit, Verfügbarkeit und cookielose aggregierte Analyse.
+- **Rechtsgrundlagen:** **Berechtigte Interessen (Art. 6 Abs. 1 lit. f DSGVO)** für pseudonymisierte Absturzdiagnosen, Launcher-Zuverlässigkeit, Infrastruktursicherheit und cookielose aggregierte Webanalyse — abgewogen durch strikte Datenminimierung, nicht verknüpfte zufällige UUIDs, Ereignis-Sampling, Bereinigung, 90-tägige Speicherdauer und eine Ein-Klick-Opt-out-Option; **Einwilligung (Art. 6 Abs. 1 lit. a DSGVO)**, soweit diese für optionale Funktionen ausdrücklich eingeholt wird.
+- **Widerspruchsrecht / Opt-out (Art. 21 DSGVO):** Sie können der Verarbeitung jederzeit ohne Nachteile widersprechen und die Launcher-Telemetrie unter **Einstellungen → Allgemein → Telemetrie deaktivieren** (**Settings → General → Disable Telemetry**) deaktivieren.
 - **Digitales Einwilligungsalter:** In Deutschland beträgt das digitale Einwilligungsalter gemäß Art. 8 Abs. 1 DSGVO **16 Jahre** (in anderen EU-Mitgliedstaaten ggf. 13–15 Jahre). Minderjährige unterhalb dieser Altersgrenze benötigen die Einwilligung oder Zustimmung der Träger der elterlichen Verantwortung.
 - **Ihre Rechte:** Gemäß Art. 15–22 DSGVO haben Sie das Recht auf Auskunft, Berichtigung, Löschung („Recht auf Vergessenwerden“), Einschränkung der Verarbeitung, Datenübertragbarkeit, Widerspruch gegen die Verarbeitung, jederzeitigen Widerruf einer erteilten Einwilligung (Art. 7 Abs. 3 DSGVO) sowie das Recht auf Beschwerde bei einer Datenschutzaufsichtsbehörde (z. B. dem Bundesbeauftragten für den Datenschutz und die Informationsfreiheit – BfDI – oder der zuständigen Landesdatenschutzbehörde).
 
@@ -86,7 +87,7 @@ XMCL nutzt globale Infrastrukturanbieter zur Bereitstellung von Downloads, Webse
 
 ## 6. Ausübung Ihrer Rechte
 
-Um Ihre Rechte auf Auskunft, Berichtigung, Löschung oder Widerruf der Einwilligung auszuüben, wenden Sie sich bitte an **CI010** unter **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Um Ihre Rechte auf Auskunft, Berichtigung, Löschung oder Widerspruch auszuüben, deaktivieren Sie die Telemetrie direkt unter **Einstellungen → Allgemein → Telemetrie deaktivieren** (**Settings → General → Disable Telemetry**) oder wenden Sie sich an **CI010** unter **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 
