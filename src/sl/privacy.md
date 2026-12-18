@@ -5,7 +5,7 @@ description: Obvestilo o zasebnosti za spletno mesto XMCL in odprtokodni zaganja
 
 # Obvestilo o zasebnosti odprtokodnega projekta XMCL
 
-**Datum začetka veljavnosti: 22. november 2026 · Različica: OP3-2026-11-22**
+**Datum začetka veljavnosti: 18. december 2026 · Različica: OP4-2026-12-18**
 
 To obvestilo zajema javno spletno mesto XMCL ([xmcl.app](https://xmcl.app)) ter brezplačni, odprtokodni zaganjalnik XMCL. Ne zajema plačljivih funkcij, računov, obračunavanja, storitev umetne inteligence (UI) ali večigralskih storitev signalizacije/TURN, ki jih zagotavlja XMCL Together; te so ločeno urejene v [Pravilniku o zasebnosti XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL strogo spoštuje načelo najmanjšega obsega podatkov:
 - **Nujno potreben piškotek:** Shranjujemo samo en lokalni funkcionalni piškotek (`nf_lang`), ki je nujno potreben za pomnjenje vaše izbire jezika vmesnika. Ne uporabljamo trženjskih, oglaševalskih ali vedenjskih sledilnih piškotkov tretjih oseb.
 
 ### Odprtokodni zaganjalnik
-- **Izbirna telemetrija in diagnostika (privzeto izklopljena):** Diagnostična telemetrija je **privzeto onemogočena**. Samo če v nastavitvah zaganjalnika izrecno omogočite telemetrijo (privolitev oz. opt-in), lahko zaganjalnik obdeluje:
-  - naključno ustvarjen, psevdonimiziran identifikator namestitve/naprave;
-  - dogodke življenjskega cikla aplikacije (zagon igre, običajne izhodne kode in kode napak, različica aplikacije);
-  - vrsto ponudnika preverjanja pristnosti (npr. Microsoft ali identifikator preverjanja pristnosti brez povezave);
-  - osnovne specifikacije izvajalnega okolja (operacijski sistem, različica izvajalnega okolja Java, arhitektura procesorja);
-  - dnevnike sesutij in sledi sklada napak (stack traces).
-- **Čiščenje podatkov in poverilnice:** Iz diagnostike sesutij se, kjer je to izvedljivo, odstranijo občutljive poti datotek, uporabniška imena in sistemski žetoni. Vaših gesel, poverilnic ali sejnih žetonov za račune Microsoft/Mojang **nikoli** ne obdelujemo in ne shranjujemo.
+- **Diagnostična in uporabniška telemetrija (privzeto omogočena — enostavna izključitev / Opt-out):** Za diagnosticiranje sesutij, merjenje stabilnosti in izboljšanje zanesljivosti zaganjalnika je psevdonimizirana telemetrija **privzeto omogočena** (`disableTelemetry: false`) in se pošilja v **Microsoft Azure Application Insights (Vzhodna Azija — Hongkong)**. Telemetrijo lahko **kadarkoli onemogočite** v **Nastavitve → Splošno → Onemogoči telemetrijo** (**Settings → General → Disable Telemetry** — Opt-out). Ko je telemetrija aktivna, lahko zaganjalnik obdeluje:
+  - lokalno ustvarjen, naključen psevdonimiziran UUID (`clientToken`), ki **izrecno ni povezan z vašim uporabniškim računom** ali resnično identiteto;
+  - dogodke življenjskega cikla aplikacije, izide zagona igre, izhodne kode in različico zaganjalnika;
+  - vrsto ponudnika preverjanja pristnosti (npr. Microsoft ali vrsta preverjanja pristnosti brez povezave — **nikoli** poverilnic računa);
+  - specifikacije izvajalnega okolja (operacijski sistem, različica izvajalnega okolja Java, arhitektura procesorja, zaznavanje grafične kartice GPU);
+  - dnevnike sesutij, sledi sklada napak (stack traces) ter vzorčene poti navigacije v uporabniškem vmesniku zaganjalnika / izbire ob začetni nastavitvi (predmet vzorčenja dogodkov, npr. 25 % uporabniških dejanj, 5 % metapodatkov v ozadju/virov, za zmanjšanje obsega podatkov).
+- **Čiščenje podatkov in česa nikoli ne zbiramo:** Strogi čistilniki dogodkov, kjer je to izvedljivo, odstranijo naslove URL z žetoni, občutljive poti datotek in lokalna uporabniška imena. Vaših gesel za račune Microsoft/Mojang, žetonov OAuth/sejnih žetonov ali nešifriranih seznamov vaših osebnih svetov ali paketov modifikacij (modpacks) **nikoli** ne zbiramo in ne shranjujemo, prav tako **nikoli** ne pošiljamo poročil telemetrije ob odstranitvi programa.
 
 ---
 
@@ -50,17 +50,17 @@ Izogibamo se neomejenim rokom hrambe:
 
 ## 4. Podizvajalci obdelave in mednarodni prenosi podatkov
 
-XMCL uporablja globalne ponudnike infrastrukture za zagotavljanje prenosov, spletnih strani in izbirne diagnostike:
+XMCL uporablja globalne ponudnike infrastrukture za zagotavljanje prenosov, spletnih strani in diagnostike zaganjalnika:
 
 | Ponudnik | Vloga in obdelovani podatki | Regije obdelave | Pravilnik o zasebnosti |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Spletna analitika brez piškotkov, izbirna diagnostika zaganjalnika | Hongkong (Vzhodna Azija), Združene države Amerike, EU | [Microsoft Privacy](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Spletna analitika brez piškotkov, psevdonimizirana telemetrija in diagnostika sesutij zaganjalnika | Hongkong (Vzhodna Azija), Združene države Amerike, EU | [Microsoft Privacy](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, robno usmerjanje, zaščita pred napadi DDoS | Globalno robno omrežje / Združene države Amerike | [Cloudflare Privacy](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Gostovanje izvorne kode, izdaje, sledilnik težav | Združene države Amerike | [GitHub Privacy](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Gostovanje in dostava spletnega mesta | Združene države Amerike / Globalno robno omrežje | [Vercel Privacy](https://vercel.com/legal/privacy-policy) |
 
 - **Zaščitni ukrepi pri prenosu:** Kadar se tehnični podatki prenašajo zunaj EGP, Združenega kraljestva ali Švice, se opiramo na standardne pogodbene klavzule (SCC), ki jih je odobrila Evropska komisija, sporazum UK IDTA / dodatek ter enakovredne zakonske zaščitne ukrepe.
-- **Pravica do zavrnitve:** Čezmejni prenos diagnostičnih podatkov zaganjalnika lahko zavrnete preprosto tako, da pustite telemetrijo onemogočeno (njeno privzeto stanje).
+- **Pravica do izključitve čezmejne telemetrije:** Vse diagnostične prenose zaganjalnika lahko kadarkoli ustavite tako, da omogočite **Onemogoči telemetrijo** (**Disable Telemetry**) v **Nastavitve → Splošno** (**Settings → General**).
 - **Brez prodaje podatkov:** Osebnih podatkov nikoli ne prodajamo in jih ne delimo za medkontekstno vedenjsko oglaševanje.
 
 ---
@@ -68,7 +68,8 @@ XMCL uporablja globalne ponudnike infrastrukture za zagotavljanje prenosov, sple
 ## 5. Regionalne določbe in zakonske pravice
 
 ### Slovenija in Evropska unija / EGP (GDPR in ZVOP-2)
-- **Pravne podlage:** Privolitev (člen 6(1)(a) GDPR) za izbirno diagnostično telemetrijo; zakoniti interesi (člen 6(1)(f) GDPR) za varnost infrastrukture, razpoložljivost in združeno analitiko brez piškotkov. Obdelava poteka v skladu s Splošno uredbo o varstvu podatkov (GDPR) in slovenskim **Zakonom o varstvu osebnih podatkov (ZVOP-2)**.
+- **Pravne podlage:** **Zakoniti interesi (člen 6(1)(f) GDPR)** za psevdonimizirano diagnostiko sesutij, zanesljivost zaganjalnika, varnost infrastrukture in združeno spletno analitiko brez piškotkov, uravnoteženi s strogim načelom najmanjšega obsega podatkov, nepovezanimi naključnimi UUID-ji, vzorčenjem dogodkov, čiščenjem podatkov, 90-dnevno hrambo in stikalom za izključitev z enim klikom; **Privolitev (člen 6(1)(a) GDPR)**, kjer je izrecno zahtevana za izbirne funkcije. Obdelava poteka v skladu s Splošno uredbo o varstvu podatkov (GDPR) in slovenskim **Zakonom o varstvu osebnih podatkov (ZVOP-2)**.
+- **Pravica do ugovora / izključitve (člen 21 GDPR):** Telemetriji zaganjalnika lahko kadarkoli brez kakršnihkoli negativnih posledic ugovarjate in jo onemogočite prek **Nastavitve → Splošno → Onemogoči telemetrijo** (**Settings → General → Disable Telemetry**).
 - **Starost za digitalno privolitev:** V Republiki Sloveniji v skladu z 8. členom ZVOP-2 starostna meja za samostojno privolitev v zvezi s storitvami informacijske družbe znaša **15 let** (v drugih državah članicah EU med 13 in 16 let). Mladoletniki pod to starostjo potrebujejo privolitev starša ali zakonitega zastopnika.
 - **Vaše pravice:** Na podlagi členov 15–22 GDPR in določb ZVOP-2 imate pravico do dostopa, popravka, izbrisa (»pravica do pozabe«), omejitve obdelave, prenosljivosti podatkov, ugovora, preklica privolitve kadarkoli ter pravico do vložitve pritožbe pri nadzornem organu.
 - **Nadzorni organ v Sloveniji:** **Informacijski pooblaščenec Republike Slovenije** ([https://www.ip-rs.si](https://www.ip-rs.si)).
@@ -87,7 +88,7 @@ XMCL uporablja globalne ponudnike infrastrukture za zagotavljanje prenosov, sple
 
 ## 6. Uveljavljanje vaših pravic
 
-Za uveljavljanje pravice do dostopa, popravka, izbrisa ali preklica privolitve se obrnite na upravljavca **CI010** na naslov **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Za uveljavljanje pravice do dostopa, popravka, izbrisa ali ugovora onemogočite telemetrijo neposredno v **Nastavitve → Splošno → Onemogoči telemetrijo** (**Settings → General → Disable Telemetry**) ali se obrnite na upravljavca **CI010** na naslov **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

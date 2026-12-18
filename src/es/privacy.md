@@ -5,7 +5,7 @@ description: Aviso de privacidad para el sitio web de XMCL y el lanzador de cód
 
 # Aviso de privacidad del proyecto de código abierto XMCL
 
-**Fecha de entrada en vigor: 22 de noviembre de 2026 · Versión: OP3-2026-11-22**
+**Fecha de entrada en vigor: 18 de diciembre de 2026 · Versión: OP4-2026-12-18**
 
 Este aviso cubre el sitio web público de XMCL ([xmcl.app](https://xmcl.app)) y el lanzador gratuito y de código abierto XMCL. No cubre las funciones de pago, cuentas, facturación, inteligencia artificial ni servicios de señalización/TURN multijugador proporcionados por XMCL Together, que se rigen por separado mediante la [Política de privacidad de XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL aplica estrictos principios de minimización de datos (art. 5.1.c del RGPD)
 - **Cookie estrictamente necesaria:** Almacenamos únicamente una sola cookie funcional local (`nf_lang`), estrictamente necesaria para recordar su preferencia de idioma de la interfaz. No utilizamos cookies de terceros de marketing, publicidad ni seguimiento conductual.
 
 ### Lanzador de código abierto
-- **Telemetría y diagnósticos opcionales (Opt-in):** La telemetría de diagnóstico está **desactivada de forma predeterminada**. Solo si usted habilita explícitamente la telemetría en la configuración del lanzador (consentimiento previo), el lanzador podrá tratar:
-  - un identificador seudónimo de instalación/dispositivo generado aleatoriamente;
-  - eventos del ciclo de vida de la aplicación (inicio del juego, códigos de salida normales o de error, versión de la aplicación);
-  - tipo de proveedor de autenticación (por ejemplo, identificador de autenticación de Microsoft o sin conexión);
-  - especificaciones básicas del entorno de ejecución (sistema operativo, versión de Java, arquitectura de CPU);
-  - registros de errores (crash logs) y trazas de pila (stack traces).
-- **Depuración y credenciales:** Los diagnósticos de fallos se limpian, en la medida de lo posible, de rutas de archivos sensibles, nombres de usuario y tokens del sistema. **Nunca** tratamos ni almacenamos sus contraseñas, credenciales ni tokens de sesión de cuentas de Microsoft/Mojang.
+- **Telemetría de diagnóstico y uso (activada de forma predeterminada — exclusión voluntaria sencilla / Opt-out):** Para diagnosticar fallos, medir la estabilidad y mejorar la fiabilidad del lanzador, la telemetría seudonimizada está **activada de forma predeterminada** (`disableTelemetry: false`) y se transmite a **Microsoft Azure Application Insights (East Asia — Hong Kong)**. Puede **desactivar la telemetría en cualquier momento** en **Configuración → General → Desactivar telemetría** (*Settings → General → Disable Telemetry*, Opt-out). Cuando la telemetría está activa, el lanzador puede tratar:
+  - un identificador UUID seudónimo generado local y aleatoriamente (`clientToken`) que **no está vinculado explícitamente a su cuenta de usuario** ni a su identidad real;
+  - eventos del ciclo de vida de la aplicación, resultados de inicio del juego, códigos de salida y versión del lanzador;
+  - tipo de proveedor de autenticación (por ejemplo, autenticación de Microsoft o sin conexión — **nunca** credenciales de cuenta);
+  - especificaciones del entorno de ejecución (sistema operativo, versión del entorno de ejecución Java, arquitectura de CPU, detección de GPU);
+  - registros de errores (crash logs), trazas de pila (stack traces) y rutas de navegación de la interfaz / selecciones de incorporación muestreadas (sujetas a muestreo de eventos —por ejemplo, 25 % de las acciones de usuario y 5 % de metadatos en segundo plano o de recursos— para minimizar el volumen de datos).
+- **Depuración estricta y datos que nunca recopilamos:** Los filtros de depuración eliminan, en la medida de lo posible, las URL con tokens, las rutas locales sensibles y los nombres de usuario locales. **Nunca** recopilamos ni almacenamos sus contraseñas de cuentas de Microsoft/Mojang, tokens OAuth o de sesión, ni listas en texto plano de sus mundos personales o modpacks, y **nunca** enviamos telemetría ni informes al desinstalar.
 
 ---
 
@@ -50,17 +50,17 @@ Evitamos plazos de conservación indefinidos:
 
 ## 4. Encargados del tratamiento y transferencias internacionales de datos
 
-XMCL utiliza proveedores globales de infraestructura para ofrecer descargas, páginas web y diagnósticos opcionales:
+XMCL utiliza proveedores globales de infraestructura para ofrecer descargas, páginas web y diagnósticos del lanzador:
 
 | Proveedor | Función y datos tratados | Regiones de tratamiento | Política de privacidad |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Analítica web sin cookies, diagnósticos opcionales del lanzador | Hong Kong (Asia Oriental), Estados Unidos, UE | [Privacidad de Microsoft](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Analítica web sin cookies, telemetría seudonimizada y diagnósticos de fallos del lanzador | Hong Kong (Asia Oriental), Estados Unidos, UE | [Privacidad de Microsoft](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, enrutamiento perimetral (edge), protección DDoS | Red Edge global / Estados Unidos | [Privacidad de Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Alojamiento de código fuente, lanzamientos, gestor de incidencias | Estados Unidos | [Privacidad de GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Alojamiento y distribución del sitio web | Estados Unidos / Red Edge global | [Privacidad de Vercel](https://vercel.com/legal/privacy-policy) |
 
 - **Garantías de transferencia:** Cuando se transfieren datos técnicos fuera del EEE, el Reino Unido o Suiza, nos basamos en las Cláusulas Contractuales Tipo (SCC) aprobadas por la Comisión Europea (art. 46 del RGPD), el UK International Data Transfer Agreement (IDTA) / Addendum y garantías legales equivalentes.
-- **Derecho de oposición/rechazo:** Puede rechazar la transferencia transfronteriza de diagnósticos del lanzador simplemente manteniendo desactivada la telemetría (su estado predeterminado).
+- **Derecho de oposición a la telemetría transfronteriza:** Puede detener todas las transmisiones de diagnóstico del lanzador en cualquier momento activando **Desactivar telemetría** en **Configuración → General**.
 - **Sin venta de datos:** Nunca vendemos datos personales ni los compartimos para publicidad conductual en contextos cruzados.
 
 ---
@@ -68,7 +68,8 @@ XMCL utiliza proveedores globales de infraestructura para ofrecer descargas, pá
 ## 5. Disposiciones regionales y derechos legales
 
 ### Unión Europea, EEE y España (RGPD y LOPDGDD)
-- **Bases jurídicas:** Consentimiento (art. 6.1.a RGPD) para la telemetría de diagnóstico opcional; interés legítimo (art. 6.1.f RGPD) para la seguridad de la infraestructura, la disponibilidad y la analítica agregada sin cookies.
+- **Bases jurídicas:** **Interés legítimo (art. 6.1.f del RGPD)** para los diagnósticos de fallos seudonimizados, la fiabilidad del lanzador, la seguridad de la infraestructura y la analítica web agregada sin cookies, equilibrado mediante minimización estricta de datos, UUID aleatorios no vinculados, muestreo de eventos, depuración de datos, conservación máxima de 90 días y un interruptor de exclusión en un clic; **Consentimiento (art. 6.1.a del RGPD)** cuando se solicite explícitamente para funciones opcionales.
+- **Derecho de oposición / exclusión voluntaria (art. 21 del RGPD):** Puede oponerse a la telemetría del lanzador y desactivarla en cualquier momento sin perjuicio alguno en **Configuración → General → Desactivar telemetría**.
 - **Edad de consentimiento digital:** En España, la edad de consentimiento digital es de **14 años** conforme al art. 7 de la Ley Orgánica 3/2018 de Protección de Datos Personales y garantía de los derechos digitales (**LOPDGDD**) y el art. 8 del RGPD (13–16 años en otros Estados miembros de la UE). Los menores por debajo de dicha edad requieren el consentimiento de los titulares de la patria potestad o tutela.
 - **Sus derechos:** Conforme a los artículos 15 a 22 del RGPD y la LOPDGDD, usted tiene derecho a acceder, rectificar, suprimir («derecho al olvido»), limitar el tratamiento, la portabilidad de los datos, oponerse al tratamiento, retirar su consentimiento en cualquier momento y presentar una reclamación ante la **Agencia Española de Protección de Datos (AEPD)** en [https://www.aepd.es](https://www.aepd.es) o ante su autoridad nacional de control.
 
@@ -86,7 +87,7 @@ XMCL utiliza proveedores globales de infraestructura para ofrecer descargas, pá
 
 ## 6. Ejercicio de sus derechos
 
-Para ejercer sus derechos de acceso, rectificación, supresión o retirada del consentimiento, póngase en contacto con **CI010** en **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Para ejercer sus derechos de acceso, rectificación, supresión u oposición, desactive directamente la telemetría en **Configuración → General → Desactivar telemetría** o póngase en contacto con **CI010** en **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

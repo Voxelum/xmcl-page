@@ -5,7 +5,7 @@ description: Obavijest o privatnosti za mrežnu stranicu XMCL i pokretač otvore
 
 # Obavijest o privatnosti projekta otvorenog koda XMCL
 
-**Datum stupanja na snagu: 22. studenoga 2026. · Verzija: OP3-2026-11-22**
+**Datum stupanja na snagu: 18. prosinca 2026. · Verzija: OP4-2026-12-18**
 
 Ova obavijest odnosi se na javnu mrežnu stranicu XMCL ([xmcl.app](https://xmcl.app)) i besplatni pokretač otvorenog koda XMCL. Ne odnosi se na plaćene značajke, korisničke račune, naplatu, AI značajke ni usluge signalizacije/TURN-a za višeigrački način koje pruža XMCL Together, a koje su zasebno uređene u [Pravilima privatnosti XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL primjenjuje stroga načela smanjenja količine podataka:
 - **Nužni funkcionalni kolačić:** Pohranjujemo samo jedan lokalni funkcionalni kolačić (`nf_lang`) koji je strogo nužan za pamćenje vašeg odabranog jezika sučelja. Ne koristimo kolačiće trećih strana za marketing, oglašavanje ili praćenje ponašanja.
 
 ### Pokretač otvorenog koda
-- **Dobrovoljna (opt-in) telemetrija i dijagnostika:** Dijagnostička telemetrija **onemogućena je prema zadanim postavkama**. Samo ako izričito omogućite telemetriju u postavkama pokretača (opt-in), pokretač može obrađivati:
-  - nasumično generirani, pseudonimizirani identifikator instalacije/uređaja;
-  - događaje životnog ciklusa aplikacije (pokretanje igre, normalni/greškovni izlazni kodovi, verzija aplikacije);
-  - vrstu pružatelja autentifikacije (npr. Microsoft ili izvanmrežni identifikator autentifikacije);
-  - osnovne tehničke podatke o okruženju izvođenja (operacijski sustav, verzija Java okruženja, arhitektura procesora);
-  - zapisnike rušenja i tragove stoga (stack traces).
-- **Uklanjanje osjetljivih podataka i vjerodajnica:** Dijagnostički podaci o rušenju pročišćavaju se od osjetljivih putanja datoteka, korisničkih imena i sistemskih tokena gdje god je to tehnički izvedivo. **Nikada** ne obrađujemo niti pohranjujemo vaše lozinke, vjerodajnice ili sesijske tokene za Microsoft/Mojang račune.
+- **Dijagnostička i uporabna telemetrija (omogućena prema zadanim postavkama — jednostavno isključivanje / Opt-out):** Radi dijagnosticiranja rušenja, mjerenja stabilnosti i poboljšanja pouzdanosti pokretača, pseudonimizirana telemetrija **omogućena je prema zadanim postavkama** (`disableTelemetry: false`) i šalje se u **Microsoft Azure Application Insights (Istočna Azija — Hong Kong)**. Telemetriju možete **onemogućiti u bilo kojem trenutku** u **Postavke → Općenito → Onemogući telemetriju** (**Settings → General → Disable Telemetry** — Opt-out). Kada je telemetrija aktivna, pokretač može obrađivati:
+  - lokalno generirani, nasumični pseudonimizirani UUID (`clientToken`) koji **izričito nije povezan s vašim korisničkim računom** niti stvarnim identitetom;
+  - događaje životnog ciklusa aplikacije, ishode pokretanja igre, izlazne kodove i verziju pokretača;
+  - vrstu pružatelja autentifikacije (npr. Microsoft ili izvanmrežna vrsta autentifikacije — **nikada** vjerodajnice računa);
+  - tehničke podatke o okruženju izvođenja (operacijski sustav, verzija Java okruženja, arhitektura procesora, otkrivanje grafičke kartice GPU);
+  - zapisnike rušenja, tragove stoga (stack traces) te uzorkovane rute navigacije korisničkim sučeljem pokretača / odabire pri početnom postavljanju (podložno uzorkovanju događaja, npr. 25 % korisničkih radnji, 5 % pozadinskih/resursnih metapodataka, radi smanjenja količine podataka).
+- **Pročišćavanje podataka i što nikada ne prikupljamo:** Strogi filtri za pročišćavanje događaja uklanjaju URL-ove s tokenima, osjetljive putanje datoteka i lokalna korisnička imena gdje god je to tehnički izvedivo. **Nikada** ne prikupljamo niti pohranjujemo lozinke vaših Microsoft/Mojang računa, OAuth/sesijske tokene, nešifrirane popise vaših osobnih svjetova ili paketa modova (modpacks) te **nikada** ne šaljemo izvješća telemetrije prilikom deinstalacije.
 
 ---
 
@@ -50,17 +50,17 @@ Izbjegavamo neograničene rokove čuvanja podataka:
 
 ## 4. Izvršitelji obrade i međunarodni prijenos podataka
 
-XMCL koristi globalne pružatelje infrastrukture za isporuku preuzimanja, mrežnih stranica i opcionalne dijagnostike:
+XMCL koristi globalne pružatelje infrastrukture za isporuku preuzimanja, mrežnih stranica i dijagnostike pokretača:
 
 | Pružatelj | Uloga i obrađeni podaci | Regije obrade | Pravila privatnosti |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Mrežna analitika bez kolačića, opcionalna dijagnostika pokretača | Hong Kong (Istočna Azija), Sjedinjene Američke Države, EU | [Microsoft Privacy](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Mrežna analitika bez kolačića, pseudonimizirana telemetrija i dijagnostika rušenja pokretača | Hong Kong (Istočna Azija), Sjedinjene Američke Države, EU | [Microsoft Privacy](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, rubno usmjeravanje, zaštita od DDoS napada | Globalna rubna mreža / Sjedinjene Američke Države | [Cloudflare Privacy](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Pohrana izvornog koda, izdanja, sustav prijava problema | Sjedinjene Američke Države | [GitHub Privacy](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Hosting i isporuka mrežne stranice | Sjedinjene Američke Države / Globalna rubna mreža | [Vercel Privacy](https://vercel.com/legal/privacy-policy) |
 
 - **Zaštitne mjere pri prijenosu:** Kada se tehnički podaci prenose izvan Europskog gospodarskog prostora (EGP), Ujedinjenog Kraljevstva ili Švicarske, oslanjamo se na Standardne ugovorne klauzule (SCC) koje je odobrila Europska komisija, britanski IDTA/Dodatak te ekvivalentne zakonske zaštitne mjere.
-- **Pravo na odbijanje:** Prijenos dijagnostike pokretača preko granice možete odbiti jednostavno tako da telemetriju ostavite onemogućenom (što je zadano stanje).
+- **Pravo na isključivanje prekogranične telemetrije:** Sve dijagnostičke prijenose pokretača možete zaustaviti u bilo kojem trenutku uključivanjem opcije **Onemogući telemetriju** (**Disable Telemetry**) u **Postavke → Općenito** (**Settings → General**).
 - **Zabrana prodaje podataka:** Nikada ne prodajemo osobne podatke niti ih dijelimo za bihevioralno oglašavanje na različitim kontekstima.
 
 ---
@@ -68,7 +68,8 @@ XMCL koristi globalne pružatelje infrastrukture za isporuku preuzimanja, mrežn
 ## 5. Regionalne odredbe i zakonska prava
 
 ### Hrvatska, Europska unija i EGP (GDPR i Zakon o provedbi Opće uredbe o zaštiti podataka)
-- **Pravne osnove:** Privola (čl. 6. st. 1. t. (a) GDPR-a) za opcionalnu dijagnostičku telemetriju; legitimni interesi (čl. 6. st. 1. t. (f) GDPR-a) za sigurnost infrastrukture, dostupnost i agregiranu analitiku bez kolačića.
+- **Pravne osnove:** **Legitimni interesi (čl. 6. st. 1. t. (f) GDPR-a)** za pseudonimiziranu dijagnostiku rušenja, pouzdanost pokretača, sigurnost infrastrukture i agregiranu mrežnu analitiku bez kolačića, uravnoteženi strogim smanjenjem količine podataka, nepovezanim nasumičnim UUID-ovima, uzorkovanjem događaja, pročišćavanjem podataka, rokom pohrane od 90 dana i prekidačem za isključivanje jednim klikom; **Privola (čl. 6. st. 1. t. (a) GDPR-a)** kada se izričito traži za opcionalne značajke.
+- **Pravo na prigovor / isključivanje (čl. 21. GDPR-a):** Telemetriji pokretača možete prigovoriti i onemogućiti je u bilo kojem trenutku bez ikakvih štetnih posljedica putem **Postavke → Općenito → Onemogući telemetriju** (**Settings → General → Disable Telemetry**).
 - **Dobna granica za digitalnu privolu:** U Republici Hrvatskoj, sukladno **Zakonu o provedbi Opće uredbe o zaštiti podataka**, dobna granica za davanje privole djeteta u vezi s uslugama informacijskog društva iznosi **16 godina** (ili primjenjiva dobna granica u drugoj državi članici EU-a, 13–15 godina). Maloljetnici mlađi od te dobi trebaju privolu roditelja ili zakonskog skrbnika.
 - **Vaša prava:** Na temelju članaka 15.–22. GDPR-a imate pravo na pristup podacima, ispravak, brisanje („pravo na zaborav”), ograničenje obrade, prenosivost podataka, prigovor, povlačenje privole u bilo kojem trenutku (bez utjecaja na zakonitost obrade prije povlačenja) te pravo na podnošenje pritužbe nadzornom tijelu.
 - **Nadzorno tijelo u Republici Hrvatskoj:** **Agencija za zaštitu osobnih podataka (AZOP)**, dostupna na [azop.hr](https://azop.hr).
@@ -87,7 +88,7 @@ XMCL koristi globalne pružatelje infrastrukture za isporuku preuzimanja, mrežn
 
 ## 6. Ostvarivanje vaših prava
 
-Za ostvarivanje prava na pristup, ispravak, brisanje ili povlačenje privole obratite se voditelju obrade **CI010** putem e-pošte na **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Za ostvarivanje prava na pristup, ispravak, brisanje ili prigovor onemogućite telemetriju izravno u **Postavke → Općenito → Onemogući telemetriju** (**Settings → General → Disable Telemetry**) ili se obratite voditelju obrade **CI010** putem e-pošte na **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

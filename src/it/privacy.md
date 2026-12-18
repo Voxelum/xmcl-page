@@ -5,7 +5,7 @@ description: Informativa sulla privacy per il sito web XMCL e il launcher open s
 
 # Informativa sulla privacy del progetto open source XMCL
 
-**Data di entrata in vigore: 22 novembre 2026 · Versione: OP3-2026-11-22**
+**Data di entrata in vigore: 18 dicembre 2026 · Versione: OP4-2026-12-18**
 
 La presente informativa riguarda il sito web pubblico di XMCL ([xmcl.app](https://xmcl.app)) e il launcher XMCL gratuito e open source. Non riguarda funzionalità a pagamento, account, fatturazione, intelligenza artificiale o servizi di segnalazione/TURN multigiocatore forniti da XMCL Together, disciplinati separatamente dall'[Informativa sulla privacy di XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL applica rigorosi principi di minimizzazione dei dati (art. 5, par. 1, lett.
 - **Cookie strettamente necessario:** Memorizziamo esclusivamente un unico cookie tecnico locale (`nf_lang`), strettamente necessario per ricordare la preferenza di lingua dell'interfaccia. Non utilizziamo cookie di terze parti per marketing, pubblicità o profilazione comportamentale.
 
 ### Launcher open source
-- **Telemetria e diagnostica opzionali (Opt-in):** La telemetria diagnostica è **disattivata per impostazione predefinita**. Solo qualora l'utente abiliti esplicitamente la telemetria nelle impostazioni del launcher (consenso esplicito), il launcher può trattare:
-  - un identificativo pseudonimo di installazione/dispositivo generato casualmente;
-  - eventi del ciclo di vita dell'applicazione (avvio del gioco, codici di uscita normali o di errore, versione dell'applicazione);
-  - tipologia di provider di autenticazione (es. identificativo di autenticazione Microsoft o offline);
-  - specifiche di base dell'ambiente di esecuzione (sistema operativo, versione del runtime Java, architettura della CPU);
-  - registri di arresto anomalo (crash log) e stack trace.
-- **Sanitizzazione e credenziali:** I dati diagnostici di crash vengono depurati, per quanto tecnicamente possibile, da percorsi di file sensibili, nomi utente e token di sistema. Non trattiamo né memorizziamo **mai** password, credenziali o token di sessione degli account Microsoft/Mojang.
+- **Telemetria diagnostica e di utilizzo (attiva per impostazione predefinita — disattivazione semplice / Opt-out):** Per diagnosticare gli arresti anomali, misurare la stabilità e migliorare l'affidabilità del launcher, la telemetria pseudonimizzata è **attiva per impostazione predefinita** (`disableTelemetry: false`) e trasmessa a **Microsoft Azure Application Insights (East Asia — Hong Kong)**. È possibile **disattivare la telemetria in qualsiasi momento** in **Impostazioni → Generali → Disattiva telemetria** (*Settings → General → Disable Telemetry*, Opt-out). Quando la telemetria è attiva, il launcher può trattare:
+  - un identificativo UUID pseudonimo generato localmente e casualmente (`clientToken`) che **non è esplicitamente collegato al tuo account utente** né alla tua identità reale;
+  - eventi del ciclo di vita dell'applicazione, esiti dell'avvio del gioco, codici di uscita e versione del launcher;
+  - tipologia di provider di autenticazione (es. autenticazione Microsoft o offline — **mai** credenziali dell'account);
+  - specifiche dell'ambiente di esecuzione (sistema operativo, versione del runtime Java, architettura della CPU, rilevamento GPU);
+  - registri di arresto anomalo (crash log), stack trace e percorsi di navigazione dell'interfaccia / selezioni di onboarding campionati (soggetti a campionamento degli eventi, ad es. 25% delle azioni utente e 5% dei metadati in background/risorse, per minimizzare il volume dei dati).
+- **Sanitizzazione rigorosa e dati mai raccolti:** Filtri di sanitizzazione rimuovono, per quanto tecnicamente possibile, URL contenenti token, percorsi di file locali sensibili e nomi utente locali. Non raccogliamo né memorizziamo **mai** password di account Microsoft/Mojang, token OAuth o di sessione, né elenchi in chiaro dei tuoi mondi personali o modpack, e non inviamo **mai** report o telemetria al momento della disinstallazione.
 
 ---
 
@@ -50,17 +50,17 @@ Evitiamo tempi di conservazione indefiniti:
 
 ## 4. Responsabili del trattamento e trasferimenti internazionali di dati
 
-XMCL si avvale di fornitori di infrastrutture globali per erogare download, pagine web e diagnostica opzionale:
+XMCL si avvale di fornitori di infrastrutture globali per erogare download, pagine web e diagnostica del launcher:
 
 | Fornitore | Ruolo e dati trattati | Regioni di trattamento | Informativa privacy |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Analisi web senza cookie, diagnostica opzionale del launcher | Hong Kong (Asia orientale), Stati Uniti, UE | [Privacy Microsoft](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Analisi web senza cookie, telemetria pseudonimizzata e diagnostica crash del launcher | Hong Kong (Asia orientale), Stati Uniti, UE | [Privacy Microsoft](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, routing edge, protezione DDoS | Rete Edge globale / Stati Uniti | [Privacy Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Hosting del codice sorgente, rilasci, issue tracker | Stati Uniti | [Privacy GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Hosting e distribuzione del sito web | Stati Uniti / Rete Edge globale | [Privacy Vercel](https://vercel.com/legal/privacy-policy) |
 
 - **Garanzie per i trasferimenti:** Qualora dati tecnici siano trasferiti al di fuori dello SEE, del Regno Unito o della Svizzera, ci basiamo sulle Clausole Contrattuali Tipo (SCC) approvate dalla Commissione europea (art. 46 GDPR), sull'UK International Data Transfer Agreement (IDTA) / Addendum e su garanzie legali equivalenti.
-- **Diritto di rifiuto:** È possibile rifiutare il trasferimento transfrontaliero della diagnostica del launcher semplicemente mantenendo disattivata la telemetria (stato predefinito).
+- **Diritto di opposizione alla telemetria transfrontaliera:** È possibile interrompere tutte le trasmissioni diagnostiche del launcher in qualsiasi momento abilitando **Disattiva telemetria** in **Impostazioni → Generali**.
 - **Nessuna vendita di dati:** Non vendiamo mai dati personali né li condividiamo per pubblicità comportamentale cross-context.
 
 ---
@@ -68,7 +68,8 @@ XMCL si avvale di fornitori di infrastrutture globali per erogare download, pagi
 ## 5. Disposizioni regionali e diritti legali
 
 ### Unione Europea, SEE e Italia (GDPR e Codice Privacy)
-- **Basi giuridiche:** Consenso (art. 6, par. 1, lett. a) GDPR) per la telemetria diagnostica opzionale; legittimo interesse (art. 6, par. 1, lett. f) GDPR) per sicurezza dell'infrastruttura, disponibilità e analisi aggregata senza cookie.
+- **Basi giuridiche:** **Legittimo interesse (art. 6, par. 1, lett. f) GDPR)** per la diagnostica crash pseudonimizzata, l'affidabilità del launcher, la sicurezza dell'infrastruttura e l'analisi web aggregata senza cookie, bilanciato da una rigorosa minimizzazione dei dati, UUID casuali non collegati, campionamento degli eventi, sanitizzazione, conservazione massima di 90 giorni e disattivazione con un clic; **Consenso (art. 6, par. 1, lett. a) GDPR)** laddove espressamente richiesto per funzionalità facoltative.
+- **Diritto di opposizione / Opt-out (art. 21 GDPR):** L'utente può opporsi alla telemetria del launcher e disattivarla in qualsiasi momento senza pregiudizio tramite **Impostazioni → Generali → Disattiva telemetria**.
 - **Età del consenso digitale:** In Italia l'età per il consenso digitale è pari a **14 anni** ai sensi dell'art. 2-quinquies del D.Lgs. 196/2003 (**Codice Privacy**) e dell'art. 8 del GDPR (13–16 anni negli altri Stati membri UE). I minori al di sotto di tale soglia necessitano del consenso o dell'autorizzazione di chi esercita la responsabilità genitoriale.
 - **Diritti dell'interessato:** Ai sensi degli articoli 15–22 del GDPR e del Codice Privacy, l'utente ha diritto di accesso, rettifica, cancellazione («diritto all'oblio»), limitazione del trattamento, portabilità dei dati, opposizione, revoca del consenso in qualsiasi momento e di proporre reclamo al **Garante per la protezione dei dati personali** all'indirizzo [https://www.garanteprivacy.it](https://www.garanteprivacy.it) o alla propria autorità nazionale di controllo.
 
@@ -86,7 +87,7 @@ XMCL si avvale di fornitori di infrastrutture globali per erogare download, pagi
 
 ## 6. Esercizio dei diritti
 
-Per esercitare i diritti di accesso, rettifica, cancellazione o revoca del consenso, contattare **CI010** all'indirizzo **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Per esercitare i diritti di accesso, rettifica, cancellazione o opposizione, disattivare direttamente la telemetria in **Impostazioni → Generali → Disattiva telemetria** oppure contattare **CI010** all'indirizzo **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

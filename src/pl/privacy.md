@@ -5,7 +5,7 @@ description: Informacja o prywatności dla strony internetowej XMCL i otwartoźr
 
 # Informacja o prywatności projektu open source XMCL
 
-**Data wejścia w życie: 22 listopada 2026 r. · Wersja: OP3-2026-11-22**
+**Data wejścia w życie: 18 grudnia 2026 r. · Wersja: OP4-2026-12-18**
 
 Niniejsza informacja dotyczy publicznej strony internetowej XMCL ([xmcl.app](https://xmcl.app)) oraz bezpłatnego, otwartoźródłowego launchera XMCL. Nie obejmuje ona płatnych funkcji, kont, rozliczeń, sztucznej inteligencji ani usług sygnalizacji/TURN dla trybu wieloosobowego świadczonych przez XMCL Together, które reguluje odrębna [Polityka prywatności XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL stosuje ścisłą zasadę minimalizacji danych (art. 5 ust. 1 lit. c RODO):
 - **Plik cookie ściśle niezbędny:** Przechowujemy wyłącznie jeden lokalny funkcjonalny plik cookie (`nf_lang`), ściśle niezbędny do zapamiętania wybranego języka interfejsu. Nie stosujemy plików cookie podmiotów trzecich do celów marketingowych, reklamowych ani śledzenia behawioralnego.
 
 ### Otwartoźródłowy launcher
-- **Opcjonalna telemetria i diagnostyka (Opt-in):** Telemetria diagnostyczna jest **domyślnie wyłączona**. Wyłącznie wtedy, gdy użytkownik wyraźnie włączy telemetrię w ustawieniach launchera (zgoda opt-in), launcher może przetwarzać:
-  - losowo wygenerowany, pseudonimizowany identyfikator instalacji/urządzenia;
-  - zdarzenia cyklu życia aplikacji (uruchomienie gry, normalne lub błędne kody zakończenia, wersja aplikacji);
-  - typ dostawcy uwierzytelniania (np. identyfikator uwierzytelniania Microsoft lub trybu offline);
-  - podstawowe parametry środowiska uruchomieniowego (system operacyjny, wersja środowiska Java, architektura procesora);
-  - dzienniki awarii (crash logs) oraz ślady stosu (stack traces).
-- **Oczyszczanie danych i dane uwierzytelniające:** Raporty awarii są, w miarę technicznych możliwości, oczyszczane z wrażliwych ścieżek plików, nazw użytkowników i tokenów systemowych. **Nigdy** nie przetwarzamy ani nie przechowujemy haseł, danych logowania ani tokenów sesji kont Microsoft/Mojang.
+- **Telemetria diagnostyczna i użytkowa (domyślnie włączona — łatwa rezygnacja / Opt-out):** Aby diagnozować awarie, mierzyć stabilność i poprawiać niezawodność launchera, pseudonimizowana telemetria jest **domyślnie włączona** (`disableTelemetry: false`) i przesyłana do **Microsoft Azure Application Insights (East Asia — Hongkong)**. Możesz **wyłączyć telemetrię w dowolnym momencie** w **Ustawienia → Ogólne → Wyłącz telemetrię** (**Settings → General → Disable Telemetry**, Opt-out). Gdy telemetria jest aktywna, launcher może przetwarzać:
+  - wygenerowany lokalnie losowy pseudonimizowany identyfikator UUID (`clientToken`), który **wyraźnie nie jest powiązany z Twoim kontem użytkownika** ani rzeczywistą tożsamością;
+  - zdarzenia cyklu życia aplikacji, wyniki uruchamiania gry, kody zakończenia oraz wersję launchera;
+  - typ dostawcy uwierzytelniania (np. uwierzytelnianie Microsoft lub tryb offline — **nigdy** dane logowania);
+  - parametry środowiska uruchomieniowego (system operacyjny, wersja środowiska Java, architektura procesora, wykrywanie karty graficznej / GPU);
+  - dzienniki awarii (crash logs), ślady stosu (stack traces) oraz próbkowane ścieżki nawigacji interfejsu i wybory konfiguracji początkowej (z zastosowaniem próbkowania zdarzeń, np. 25% działań użytkownika i 5% metadanych w tle/zasobów w celu minimalizacji ilości danych).
+- **Oczyszczanie danych i dane, których nigdy nie zbieramy:** Mechanizmy oczyszczania zdarzeń usuwają w miarę technicznych możliwości adresy URL zawierające tokeny, wrażliwe lokalne ścieżki plików oraz nazwy użytkowników. **Nigdy** nie zbieramy ani nie przechowujemy haseł do kont Microsoft/Mojang, tokenów OAuth/sesji, otwartych list Twoich prywatnych światów lub paczek modów, ani **nigdy** nie wysyłamy raportów podczas odinstalowywania launchera.
 
 ---
 
@@ -50,17 +50,17 @@ Unikamy bezterminowego przechowywania danych:
 
 ## 4. Podmioty przetwarzające i międzynarodowe przekazywanie danych
 
-XMCL korzysta z globalnych dostawców infrastruktury w celu udostępniania pobrań, stron internetowych i opcjonalnej diagnostyki:
+XMCL korzysta z globalnych dostawców infrastruktury w celu udostępniania pobrań, stron internetowych i diagnostyki launchera:
 
 | Dostawca | Rola i przetwarzane dane | Regiony przetwarzania | Polityka prywatności |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Analityka internetowa bez plików cookie, opcjonalna diagnostyka launchera | Hongkong (Azja Wschodnia), Stany Zjednoczone, UE | [Prywatność Microsoft](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Analityka internetowa bez plików cookie, pseudonimizowana telemetria launchera i diagnostyka awarii | Hongkong (Azja Wschodnia), Stany Zjednoczone, UE | [Prywatność Microsoft](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, routing brzegowy (edge), ochrona przed DDoS | Globalna sieć Edge / Stany Zjednoczone | [Prywatność Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Hosting kodu źródłowego, wydania, system śledzenia błędów | Stany Zjednoczone | [Prywatność GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Hosting i dystrybucja strony internetowej | Stany Zjednoczone / Globalna sieć Edge | [Prywatność Vercel](https://vercel.com/legal/privacy-policy) |
 
 - **Zabezpieczenia przekazywania danych:** W przypadku przekazywania danych technicznych poza EOG, Wielką Brytanię lub Szwajcarię opieramy się na Standardowych Klauzulach Umownych (SCC) zatwierdzonych przez Komisję Europejską (art. 46 RODO), brytyjskim porozumieniu UK International Data Transfer Agreement (IDTA) / Addendum oraz równoważnych zabezpieczeniach ustawowych.
-- **Prawo do odmowy:** Użytkownik może odmówić transgranicznego przekazywania danych diagnostycznych launchera, pozostawiając telemetrię wyłączoną (stan domyślny).
+- **Prawo do rezygnacji z transgranicznej telemetrii:** Możesz w dowolnym momencie zatrzymać wszelkie transmisje danych diagnostycznych launchera, włączając opcję **Wyłącz telemetrię** (**Disable Telemetry**) w **Ustawienia → Ogólne** (**Settings → General**).
 - **Brak sprzedaży danych:** Nigdy nie sprzedajemy danych osobowych ani nie udostępniamy ich na potrzeby międzykontekstowej reklamy behawioralnej.
 
 ---
@@ -68,7 +68,8 @@ XMCL korzysta z globalnych dostawców infrastruktury w celu udostępniania pobra
 ## 5. Postanowienia regionalne i prawa ustawowe
 
 ### Unia Europejska, EOG i Polska (RODO)
-- **Podstawy prawne:** Zgoda (art. 6 ust. 1 lit. a RODO) w przypadku opcjonalnej telemetrii diagnostycznej; prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO) w zakresie bezpieczeństwa infrastruktury, dostępności oraz zagregowanej analityki bez plików cookie.
+- **Podstawy prawne:** **Prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO)** dla pseudonimizowanej diagnostyki awarii, niezawodności launchera, bezpieczeństwa infrastruktury oraz zagregowanej analityki bez plików cookie — zrównoważony ścisłą minimalizacją danych, niepowiązanym losowym identyfikatorem UUID, próbkowaniem zdarzeń, oczyszczaniem danych, 90-dniowym okresem przechowywania i przełącznikiem rezygnacji dostępnym jednym kliknięciem; **zgoda (art. 6 ust. 1 lit. a RODO)** w przypadkach, gdy jest wyraźnie wymagana dla funkcji opcjonalnych.
+- **Prawo do sprzeciwu / rezygnacji (art. 21 RODO):** Możesz w dowolnym momencie wnieść sprzeciw i wyłączyć telemetrię launchera bez żadnych negatywnych konsekwencji w **Ustawienia → Ogólne → Wyłącz telemetrię** (**Settings → General → Disable Telemetry**).
 - **Wiek zgody cyfrowej:** W Polsce wiek wyrażenia zgody cyfrowej wynosi **16 lat** zgodnie z art. 8 ust. 1 RODO (w innych państwach członkowskich UE 13–15 lat). Osoby małoletnie poniżej tego progu wymagają zgody lub aprobaty osoby sprawującej władzę rodzicielską lub opiekę.
 - **Prawa użytkownika:** Na mocy art. 15–22 RODO przysługuje prawo dostępu do danych, ich sprostowania, usunięcia („prawo do bycia zapomnianym”), ograniczenia przetwarzania, przenoszenia danych, wniesienia sprzeciwu, cofnięcia zgody w dowolnym momencie oraz wniesienia skargi do **Prezesa Urzędu Ochrony Danych Osobowych (UODO)** pod adresem [https://uodo.gov.pl](https://uodo.gov.pl) lub innego właściwego organu nadzorczego.
 
@@ -86,7 +87,7 @@ XMCL korzysta z globalnych dostawców infrastruktury w celu udostępniania pobra
 
 ## 6. Wykonywanie praw
 
-W celu wykonania praw dostępu, sprostowania, usunięcia danych lub cofnięcia zgody prosimy o kontakt z **CI010** pod adresem **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+W celu wykonania praw dostępu, sprostowania, usunięcia danych lub wniesienia sprzeciwu wyłącz telemetrię bezpośrednio w **Ustawienia → Ogólne → Wyłącz telemetrię** (**Settings → General → Disable Telemetry**) lub skontaktuj się z **CI010** pod adresem **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

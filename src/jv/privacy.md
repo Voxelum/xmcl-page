@@ -5,7 +5,7 @@ description: Wara-wara privasi kanggé situs web lan launcher sumber terbuka XMC
 
 # Wara-Wara Privasi Proyek Sumber Terbuka XMCL
 
-**Tanggal Berlaku: 22 November 2026 · Versi: OP3-2026-11-22**
+**Tanggal Berlaku: 18 Desember 2026 · Versi: OP4-2026-12-18**
 
 Wara-wara punika nyakup situs web umum XMCL ([xmcl.app](https://xmcl.app)) lan launcher XMCL sumber terbuka ingkang gratis. Wara-wara punika boten nyakup fitur bayaran, akun, tagihan, AI, utawi layanan signaling/TURN multiplayer ingkang dipunsedhiyakaken déning XMCL Together, ingkang dipunatur kanthi kapisah wonten ing [Kabijakan Privasi XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL ngetrapaken prinsip minimalisasi data ingkang ketat:
 - **Kuki Fungsional ingkang Sanget Dipunbetahaken:** Kita namung nyimpen satunggal kuki fungsional lokal (`nf_lang`) ingkang sanget dipunbetahaken kanggé ngémut pilihan basa antarmuka Panjenengan. Kita boten ngginakaken kuki pamasaran, iklan, utawi pelacakan perilaku pihak katelu.
 
 ### Launcher Sumber Terbuka
-- **Telemetri lan Diagnostik Opsional (Opt-in):** Telemetri diagnostik **dipunpatèni kanthi gawan (disabled by default)**. Namung menawi Panjenengan kanthi eksplisit ngaktifaken telemetri wonten ing setelan launcher (Opt-in), launcher saged mroses:
-  - Pengidentifikasi instalasi/piranti samaran (*pseudonymous*) ingkang dipundamel kanthi acak;
-  - Kadadosan siklus urip aplikasi (miwiti game, kode metu normal/kalepatan, versi aplikasi);
-  - Jinis panyedhiya autentikasi (upaminipun Microsoft utawi pengidentifikasi autentikasi offline);
-  - Spesifikasi lingkungan runtime dhasar (sistem operasi, versi Java runtime, arsitektur CPU);
-  - Log *crash* lan *stack trace* kalepatan.
-- **Pembersihan Data lan Kredensial:** Diagnostik *crash* dipunresiki saking jalur berkas sensitif, jeneng panganggo, lan token sistem sak-sagedipun. Kita **boten nate** mroses utawi nyimpen sandhi, kredensial, utawi token sesi akun Microsoft/Mojang Panjenengan.
+- **Telemetri Diagnostik & Panggunaan (Aktif Kanthi Gawan — Gampil Dipunpatèni / Opt-out):** Kanggé ndhiagnosis *crash*, ngukur stabilitas, lan ningkataken kapitadosan launcher, telemetri samaran (*pseudonymized*) **aktif kanthi gawan** (`disableTelemetry: false`) lan dipunkintun dhateng **Microsoft Azure Application Insights (Asia Wétan — Hong Kong)**. Panjenengan saged **matèni telemetri kapan kémawon** wonten ing **Setelan → Umum → Patèni Telemetri** (**Settings → General → Disable Telemetry**) (Opt-out). Nalika telemetri aktif, launcher saged mroses:
+  - UUID samaran acak ingkang dipundamel kanthi lokal (`clientToken`) ingkang **kanthi tegas boten kagandhèng kaliyan akun panganggo** utawi identitas sejatos Panjenengan;
+  - Kadadosan siklus urip aplikasi, asil miwiti game, kode metu, lan versi launcher;
+  - Jinis panyedhiya autentikasi (upaminipun jinis autentikasi Microsoft utawi offline — **boten nate** kredensial akun);
+  - Spesifikasi lingkungan runtime (sistem operasi, versi Java runtime, arsitektur CPU, deteksi GPU);
+  - Log *crash*, *stack trace*, lan jalur navigasi UI launcher / pilihan *onboarding* ingkang dipunsampel (tundhuk dhateng *event sampling* kanggé nyuda volume data, upaminipun 25% tumindak panganggo, 5% metadata latar wingking/sumber daya).
+- **Pembersihan Data lan Ingkang Boten Nate Kita Kempalaken:** Pembersih kadadosan (*event sanitizers*) mbusak URL ingkang ngandhut token, jalur berkas sensitif, lan jeneng panganggo lokal sak-sagedipun. Kita **boten nate** ngempalaken utawi nyimpen sandhi akun Microsoft/Mojang, token OAuth/sesi, dhaptar teks biasa saking donya (*worlds*) utawi *modpack* pribadi Panjenengan, lan kita **boten nate** ngintun laporan telemetri nalika *uninstall*.
 
 ---
 
@@ -50,17 +50,17 @@ Kita nggadhahi jadwal panyimpenan ingkang cetha lan boten nyimpen data tanpa wat
 
 ## 4. Sub-prosesor lan Transfer Data Pribadi Lintas Wates Negara
 
-XMCL ngginakaken panyedhiya infrastruktur global kanggé nyedhiyakaken undhuhan, kaca web, lan diagnostik opsional:
+XMCL ngginakaken panyedhiya infrastruktur global kanggé nyedhiyakaken undhuhan, kaca web, lan diagnostik launcher:
 
 | Panyedhiya | Peran lan Data ingkang Dipunproses | Wilayah Pemrosesan | Kabijakan Privasi |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Analitik web tanpa kuki, diagnostik launcher opsional | Hong Kong (Asia Wétan / East Asia), Amérika Sarékat, Uni Eropa (EU) | [Microsoft Privacy](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Analitik web tanpa kuki, telemetri launcher samaran & diagnostik *crash* | Hong Kong (Asia Wétan / East Asia), Amérika Sarékat, Uni Eropa (EU) | [Microsoft Privacy](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, *edge routing*, pelindungan DDoS | Jaringan Edge Global / Amérika Sarékat | [Cloudflare Privacy](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Hosting kode sumber, rilis, *issue tracker* | Amérika Sarékat | [GitHub Privacy](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Hosting lan pangiriman situs web | Amérika Sarékat / Edge Global | [Vercel Privacy](https://vercel.com/legal/privacy-policy) |
 
 - **Pangamanan Transfer Lintas Negara:** Nalika data teknis dipuntransfer dhateng njawi wilayah hukum Républik Indonésia, EEA, Inggris, utawi Swiss, kita nyandharaken dhateng perlindungan hukum ingkang setara utawi langkung inggil, *Standard Contractual Clauses* (SCCs) Uni Eropa, UK IDTA / Addendum, lan syarat transfer data pribadi lintas negara miturut **Pasal 56 UU No. 27 Tahun 2022 (UU PDP)**, kalebet enkripsi TLS nalika transmisi.
-- **Hak Nolak Transfer:** Panjenengan saged nolak transfer lintas negara kanggé diagnostik launcher kanthi tetep matèni telemetri (kahanan gawanipun).
+- **Hak Nolak (Opt-Out) Telemetri Lintas Negara:** Panjenengan saged mandheken sedaya pangiriman diagnostik launcher kapan kémawon kanthi ngaktifaken **Patèni Telemetri** (**Disable Telemetry**) wonten ing **Setelan → Umum** (**Settings → General**).
 - **Boten Sade Data:** Kita boten nate nyadé data pribadi utawi mbagi data kanggé iklan perilaku lintas konteks.
 
 ---
@@ -68,7 +68,7 @@ XMCL ngginakaken panyedhiya infrastruktur global kanggé nyedhiyakaken undhuhan,
 ## 5. Ketentuan Wilayah lan Hak Hukum Subjek Data
 
 ### Républik Indonésia (UU No. 27 Tahun 2022 babagan Pelindungan Data Pribadi — UU PDP)
-- **Dasar Pemrosesan Data (Pasal 20 UU PDP):** Persetujuan ingkang sah kanthi eksplisit kanggé telemetri diagnostik opsional; lan pemenuhan kepentingan ingkang sah (*legitimate interests*) kanggé keamanan infrastruktur, kasedhiyan layanan, saha analitik agregat tanpa kuki.
+- **Dasar Pemrosesan Data (Pasal 20 UU PDP):** Pemenuhan kepentingan ingkang sah (*legitimate interests*) kanggé diagnostik *crash* samaran, kapitadosan launcher, keamanan infrastruktur, saha analitik agregat tanpa kuki — ingkang dipunimbangaken kaliyan minimalisasi data ingkang ketat, UUID acak tanpa kaitan akun, *event sampling*, pembersihan data, retensi 90 dinten, lan tombol *opt-out* satunggal klik wonten ing **Setelan → Umum → Patèni Telemetri** (**Settings → General → Disable Telemetry**); saha persetujuan ingkang sah kanthi eksplisit menawi dipunsuwun kanggé fitur opsional.
 - **Pelindungan Data Anak (Pasal 25 UU PDP) lan Umur Dewasa:** Kanggé panganggo ing Indonésia, pemrosesan data pribadi anak (ing sangandhapipun umur **18 taun**) kedah pikantuk persetujuan saking tiyang sepuh utawi wali anak ingkang sah. Tiyang sepuh utawi wali saged ngubungi [cijhn@hotmail.com](mailto:cijhn@hotmail.com) kanggé pambusakan data kanthi rikat.
 - **Hak Subjek Data Pribadi (Pasal 5–13 UU PDP):** Panjenengan gadhah hak kanggé:
   - Pikantuk informasi babagan kajelasan identitas, dhasar kepentingan hukum, lan tujuan panggunaan data pribadi;
@@ -81,7 +81,8 @@ XMCL ngginakaken panyedhiya infrastruktur global kanggé nyedhiyakaken undhuhan,
   - Ngajokaken pengaduan dhateng lembaga pelindungan data pribadi ing Indonésia.
 
 ### Uni Eropa & EEA (GDPR)
-- **Dasar Hukum:** Persetujuan (Pasal 6(1)(a) GDPR) kanggé telemetri diagnostik opsional; Kepentingan ingkang Sah (Pasal 6(1)(f) GDPR) kanggé keamanan infrastruktur, kasedhiyan, lan analitik agregat tanpa kuki.
+- **Dasar Hukum:** **Kepentingan ingkang Sah (Pasal 6(1)(f) GDPR)** kanggé diagnostik *crash* samaran, kapitadosan launcher, keamanan infrastruktur, lan analitik web agregat tanpa kuki, ingkang dipunimbangaken kaliyan minimalisasi data ingkang ketat, UUID acak tanpa kaitan akun, *event sampling*, pembersihan data, retensi 90 dinten, lan tombol *opt-out* satunggal klik; **Persetujuan (Pasal 6(1)(a) GDPR)** menawi dipunsuwun kanthi eksplisit kanggé fitur opsional.
+- **Hak Nolak / Opt-Out (Pasal 21 GDPR):** Panjenengan saged nolak lan matèni telemetri launcher kapan kémawon tanpa karugian lumantar **Setelan → Umum → Patèni Telemetri** (**Settings → General → Disable Telemetry**).
 - **Umur Persetujuan:** 16 taun (utawi umur persetujuan digital Negara Anggota ingkang berlaku, 13–15 taun).
 - **Hak Panjenengan:** Miturut Pasal 15–22 GDPR, Panjenengan gadhah hak akses, pambeneran, pambusakan ("hak kanggé dipunlalekaken"), pambatesan pemrosesan, portabilitas data, kabotan, narik persetujuan kapan kémawon, lan ngajokaken keluhan dhateng Otoritas Pengawas Pelindungan Data nasional.
 
@@ -99,7 +100,7 @@ XMCL ngginakaken panyedhiya infrastruktur global kanggé nyedhiyakaken undhuhan,
 
 ## 6. Cara Ngginakaken Hak Panjenengan
 
-Kanggé ngginakaken hak akses, pambeneran, pambusakan, utawi panarikan persetujuan, mangga ngubungi Pengendali Data Pribadi **CI010** wonten ing **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Kanggé ngginakaken hak akses, pambeneran, pambusakan, utawi kabotan, mangga patèni telemetri langsung wonten ing **Setelan → Umum → Patèni Telemetri** (**Settings → General → Disable Telemetry**) utawi ngubungi Pengendali Data Pribadi **CI010** wonten ing **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 

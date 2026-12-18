@@ -5,7 +5,7 @@ description: Notă de informare privind confidențialitatea pentru site-ul XMCL 
 
 # Notă de informare privind confidențialitatea proiectului open-source XMCL
 
-**Data intrării în vigoare: 22 noiembrie 2026 · Versiune: OP3-2026-11-22**
+**Data intrării în vigoare: 18 decembrie 2026 · Versiune: OP4-2026-12-18**
 
 Prezenta notă de informare acoperă site-ul public XMCL ([xmcl.app](https://xmcl.app)) și launcher-ul gratuit, open-source XMCL. Aceasta nu acoperă funcționalitățile plătite, conturile, facturarea, serviciile AI sau serviciile de semnalizare multiplayer / TURN furnizate prin XMCL Together, care sunt reglementate separat prin [Politica de confidențialitate XMCL Together](./together/privacy).
 
@@ -30,13 +30,13 @@ XMCL respectă principii stricte de reducere la minimum a datelor (data minimiza
 - **Cookie strict necesar:** Stocăm un singur cookie funcțional local (`nf_lang`), strict necesar pentru a reține preferința dumneavoastră privind limba interfeței. Nu utilizăm cookie-uri terțe de marketing, publicitate sau urmărire comportamentală.
 
 ### Launcher-ul open-source
-- **Telemetrie și diagnosticare opționale (Opt-in):** Telemetria de diagnosticare este **dezactivată implicit**. Doar dacă activați în mod explicit telemetria în setările launcher-ului (Opt-in), acesta poate prelucra:
-  - un identificator aleatoriu, pseudonimizat al instalării/dispozitivului;
-  - evenimente din ciclul de viață al aplicației (lansarea jocului, coduri de ieșire normale/de eroare, versiunea aplicației);
-  - tipul furnizorului de autentificare (de ex., identificator de autentificare Microsoft sau offline);
-  - specificații de bază ale mediului de rulare (sistem de operare, versiune Java runtime, arhitectură CPU);
-  - jurnale de erori (crash logs) și stive de apeluri (stack traces).
-- **Igienizare și acreditări:** Rapoartele de diagnosticare a erorilor sunt curățate de căi sensibile de fișiere, nume de utilizator și token-uri de sistem ori de câte ori este fezabil tehnic. Nu prelucrăm și nu stocăm **niciodată** parolele, acreditările sau token-urile de sesiune ale conturilor dumneavoastră Microsoft/Mojang.
+- **Telemetrie de diagnosticare și utilizare (activată implicit — dezactivare ușoară / Opt-out):** Pentru a diagnostica erorile, a măsura stabilitatea și a îmbunătăți fiabilitatea launcher-ului, telemetria pseudonimizată este **activată implicit** (`disableTelemetry: false`) și transmisă către **Microsoft Azure Application Insights (Asia de Est — Hong Kong)**. Puteți **dezactiva telemetria în orice moment** din **Setări → General → Dezactivare telemetrie** (**Settings → General → Disable Telemetry** — Opt-out). Atunci când telemetria este activă, launcher-ul poate prelucra:
+  - un UUID pseudonimizat aleatoriu generat local (`clientToken`), care **nu este legat în mod explicit de contul dumneavoastră de utilizator** sau de identitatea dumneavoastră reală;
+  - evenimente din ciclul de viață al aplicației, rezultate ale lansării jocului, coduri de ieșire și versiunea launcher-ului;
+  - tipul furnizorului de autentificare (de ex., autentificare Microsoft sau offline — **niciodată** acreditările contului);
+  - specificații ale mediului de rulare (sistem de operare, versiune Java runtime, arhitectură CPU, detectare GPU);
+  - jurnale de erori (crash logs), stive de apeluri (stack traces) și rute eșantionate de navigare în interfața launcher-ului / selecții de configurare inițială (supuse eșantionării evenimentelor, de ex. 25% pentru acțiunile utilizatorului și 5% pentru metadatele de fundal/resurse, pentru a minimiza volumul de date).
+- **Igienizare și date pe care nu le colectăm niciodată:** Mecanismele stricte de igienizare a evenimentelor elimină URL-urile care conțin token-uri, căile sensibile de fișiere și numele de utilizator locale acolo unde este fezabil tehnic. Nu colectăm și nu stocăm **niciodată** parolele conturilor dumneavoastră Microsoft/Mojang, token-urile OAuth/de sesiune, liste în clar ale lumilor sau pachetelor dumneavoastră personale de moduri (modpacks) și **nu** trimitem niciodată rapoarte de telemetrie la dezinstalare.
 
 ---
 
@@ -50,17 +50,17 @@ Evităm stocarea pe durată nedeterminată:
 
 ## 4. Persoane împuternicite (Sub-procesatori) și transferuri internaționale de date
 
-XMCL utilizează furnizori globali de infrastructură pentru livrarea descărcărilor, a paginilor web și a diagnosticării opționale:
+XMCL utilizează furnizori globali de infrastructură pentru livrarea descărcărilor, a paginilor web și a diagnosticării launcher-ului:
 
 | Furnizor | Rol și date prelucrate | Regiuni de prelucrare | Politica de confidențialitate |
 | :--- | :--- | :--- | :--- |
-| **Microsoft Azure (Application Insights)** | Analiză web fără cookie-uri, diagnosticare opțională a launcher-ului | Hong Kong (Asia de Est), Statele Unite, UE | [Confidențialitate Microsoft](https://privacy.microsoft.com/privacystatement) |
+| **Microsoft Azure (Application Insights)** | Analiză web fără cookie-uri, telemetrie pseudonimizată și diagnosticare erori ale launcher-ului | Hong Kong (Asia de Est), Statele Unite, UE | [Confidențialitate Microsoft](https://privacy.microsoft.com/privacystatement) |
 | **Cloudflare** | CDN, rutare edge, protecție DDoS | Rețea Global Edge / Statele Unite | [Confidențialitate Cloudflare](https://www.cloudflare.com/privacypolicy/) |
 | **GitHub** | Găzduire cod sursă, lansări, issue tracker | Statele Unite | [Confidențialitate GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement) |
 | **Vercel** | Găzduire și livrare site web | Statele Unite / Global Edge | [Confidențialitate Vercel](https://vercel.com/legal/privacy-policy) |
 
 - **Garanții pentru transferuri:** Atunci când datele tehnice sunt transferate în afara SEE, Regatului Unit sau Elveției, ne bazăm pe Clauzele Contractuale Standard (SCC) aprobate de Comisia Europeană, Acordul / Actul adițional britanic privind transferul internațional de date (IDTA) și garanții legale echivalente.
-- **Dreptul de a refuza:** Puteți refuza transferul transfrontalier al datelor de diagnosticare ale launcher-ului pur și simplu păstrând telemetria dezactivată (starea sa implicită).
+- **Dreptul de a dezactiva telemetria transfrontalieră:** Puteți opri în orice moment toate transmisiile de diagnosticare ale launcher-ului activând **Dezactivare telemetrie** (**Disable Telemetry**) în **Setări → General** (**Settings → General**).
 - **Fără vânzare de date:** Nu vindem niciodată date cu caracter personal și nu le partajăm pentru publicitate comportamentală cross-context.
 
 ---
@@ -69,7 +69,8 @@ XMCL utilizează furnizori globali de infrastructură pentru livrarea descărcă
 
 ### România și Uniunea Europeană / SEE (GDPR și Legea nr. 190/2018)
 Prelucrarea datelor pentru utilizatorii din România este reglementată de **Regulamentul (UE) 2016/679 (GDPR)** și de **Legea nr. 190/2018** privind măsuri de punere în aplicare a GDPR.
-- **Temeiuri juridice:** Consimțământul (art. 6 alin. (1) lit. a) GDPR) pentru telemetria opțională de diagnosticare; interesul legitim (art. 6 alin. (1) lit. f) GDPR) pentru securitatea infrastructurii, disponibilitatea serviciului și analiza agregată fără cookie-uri.
+- **Temeiuri juridice:** **Interesul legitim (art. 6 alin. (1) lit. f) GDPR)** pentru diagnosticarea pseudonimizată a erorilor, fiabilitatea launcher-ului, securitatea infrastructurii și analiza web agregată fără cookie-uri, echilibrat prin reducerea strictă la minimum a datelor, UUID-uri aleatorii nelegate de cont, eșantionarea evenimentelor, igienizare, stocare de maximum 90 de zile și opțiune de dezactivare cu un singur clic; **Consimțământul (art. 6 alin. (1) lit. a) GDPR)** acolo unde este solicitat în mod explicit pentru funcționalități opționale.
+- **Dreptul la opoziție / Dezactivare (art. 21 GDPR):** Vă puteți opune și puteți dezactiva telemetria launcher-ului în orice moment, fără niciun prejudiciu, din **Setări → General → Dezactivare telemetrie** (**Settings → General → Disable Telemetry**).
 - **Vârsta de consimțământ digital:** În România, vârsta minimă pentru exprimarea valabilă a consimțământului digital în legătură cu serviciile societății informaționale este de **16 ani** (conform art. 8 GDPR aplicabil în România). Minorii sub 16 ani necesită consimțământul sau autorizarea titularului răspunderii părintești.
 - **Drepturile dumneavoastră:** În temeiul articolelor 15–22 din GDPR, beneficiați de dreptul de acces, dreptul la rectificare, dreptul la ștergerea datelor („dreptul de a fi uitat”), dreptul la restricționarea prelucrării, dreptul la portabilitatea datelor, dreptul la opoziție, dreptul de a vă retrage consimțământul în orice moment (fără a afecta legalitatea prelucrării anterioare) și dreptul de a depune o plângere la autoritatea de supraveghere competentă.
 - **Autoritatea de supraveghere din România:** Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (**ANSPDCP**), website: [https://www.dataprotection.ro](https://www.dataprotection.ro).
@@ -81,7 +82,7 @@ Respectăm drepturi echivalente ale persoanelor vizate în temeiul legislațiilo
 
 ## 6. Exercitarea drepturilor dumneavoastră
 
-Pentru a vă exercita drepturile de acces, rectificare, ștergere, opoziție sau retragere a consimțământului, contactați **CI010** la adresa **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
+Pentru a vă exercita drepturile de acces, rectificare, ștergere sau opoziție, dezactivați telemetria direct în **Setări → General → Dezactivare telemetrie** (**Settings → General → Disable Telemetry**) sau contactați **CI010** la adresa **[cijhn@hotmail.com](mailto:cijhn@hotmail.com)**.
 
 ---
 
