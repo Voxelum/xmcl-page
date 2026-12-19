@@ -41,7 +41,7 @@
 - Официальный рекомендуемый способ установки для **Arch Linux**, **Fedora**, **Ubuntu**, **Debian** и **Steam Deck (SteamOS)**.
 - Обеспечивает полную изоляцию, безопасность и автоматические обновления через Flathub:
   ```sh
-  flatpak install flathub app.xmcl.XMCL
+  flatpak install flathub app.xmcl.voxelum
   ```
 
 ### 2. AppImage — Универсальный автономный файл

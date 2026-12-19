@@ -76,7 +76,7 @@ sudo xattr -c /Applications/XMCL.app
 - Офіційний рекомендований спосіб встановлення для **Arch Linux**, **Fedora**, **Ubuntu**, **Debian** та **Steam Deck (SteamOS)**.
 - Забезпечує стабільну роботу, автоматичну ізоляцію та зручні оновлення через Flathub:
   ```sh
-  flatpak install flathub app.xmcl.XMCL
+  flatpak install flathub app.xmcl.voxelum
   ```
 
 ### 2. AppImage — Універсальний портативний файл
