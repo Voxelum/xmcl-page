@@ -76,7 +76,7 @@ On Linux, XMCL focuses on modern universal packaging formats (Snap is not suppor
 - The official, primary recommended distribution format for **Arch Linux**, **Fedora**, **Ubuntu**, **Debian**, and **Steam Deck (SteamOS)**.
 - Provides complete sandboxing, automatic isolation, and seamless updates via Flathub:
   ```sh
-  flatpak install flathub app.xmcl.XMCL
+  flatpak install flathub app.xmcl.voxelum
   ```
 
 ### 2. AppImage — Universal & Standalone

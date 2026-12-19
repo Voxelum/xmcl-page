@@ -64,7 +64,7 @@ sudo xattr -cr /Applications/XMCL.app
 Flatpak является официально поддерживаемым основным форматом для Linux (включая Arch Linux, Fedora, Ubuntu и SteamOS). Обновите его через системный центр приложений или командой в консоли:
 
 ```sh
-flatpak update app.xmcl.XMCL
+flatpak update app.xmcl.voxelum
 ```
 
 ### 3. Автономные архивы и бинарные пакеты

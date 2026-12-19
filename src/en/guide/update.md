@@ -64,7 +64,7 @@ sudo xattr -cr /Applications/XMCL.app
 Flatpak is the officially maintained, primary distribution format on Linux (including Arch Linux, Fedora, Ubuntu, and SteamOS). Update it via your system Software Center (GNOME Software, KDE Discover) or run:
 
 ```sh
-flatpak update app.xmcl.XMCL
+flatpak update app.xmcl.voxelum
 ```
 
 ### 3. Native Tarball & Distribution Packages
